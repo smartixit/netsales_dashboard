@@ -75,11 +75,11 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         shell: bash
         run: |
-          git add $(cat changed-dart-files.txt)
+          git add $(cat changed-dart-files.txt) pubspec.lock
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "style(platform-dashboard): format Forui dashboard sources"
+            git commit -m "build(platform-dashboard): format sources and lock compatible dependencies"
             git push origin "HEAD:refs/heads/${HEAD_REF}"
             gh workflow run platform-dashboard-quality.yml --ref "${HEAD_REF}" -f verify_only=true
           fi
