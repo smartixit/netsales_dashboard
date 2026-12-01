@@ -4,7 +4,6 @@ import 'package:forui_assets/forui_assets.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/core/services/theme_service.dart';
-import 'package:netsales_dashboard/widgets/charts/adapters/netsales_charts_theme_adapter.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
@@ -92,6 +91,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             onAction: onRefresh,
           ),
           if (isRefreshing) const LinearProgressIndicator(),
+          _buildTrendCards(data),
+          const SizedBox(height: 22),
           if (metrics.isEmpty) const CustomStateView.empty(
             title: 'لا توجد مؤشرات متاحة',
             subtitle: 'لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.',
@@ -99,8 +100,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             metrics: metrics, maximumColumns: 4, minimumCardWidth: 220,
             spacing: 16, runSpacing: 16,
           ),
-          const SizedBox(height: 22),
-          _buildTrendCards(data),
           const SizedBox(height: 22),
           _buildAttention(data),
           const SizedBox(height: 22),
@@ -149,51 +148,70 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   }
 
   Widget _buildTrendCards(PlatformDashboardOverviewEntity data) {
-    final subscription = data.charts.subscriptionTrend;
+    final subscriptions = data.charts.subscriptionTrend;
     final activity = data.charts.operationalActivity;
-    return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth > 900;
-      final first = _trendCard('اتجاه الاشتراكات', 'الاشتراكات الجديدة حسب الفترة', subscription);
-      final second = _trendCard('النشاط التشغيلي', 'السجلات أو تذاكر الدعم حسب الصلاحيات', activity);
-      return Flex(
-        direction: wide ? Axis.horizontal : Axis.vertical,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (wide) Expanded(child: first) else first,
-          SizedBox(width: wide ? 16 : 0, height: wide ? 0 : 16),
-          if (wide) Expanded(child: second) else second,
-        ],
-      );
-    });
-  }
-
-  Widget _trendCard(String title, String description, List<PlatformTrendPointEntity> points) {
+    final hasData = subscriptions.isNotEmpty || activity.isNotEmpty;
     final chartSeries = <dashboard_chart.ChartSeries>[
       dashboard_chart.ChartSeries(
-        id: title, name: title,
-        data: points.map((point) => dashboard_chart.ChartDataPoint(
+        id: 'subscriptions',
+        name: 'الاشتراكات',
+        color: const Color(0xFF3B82F6),
+        data: subscriptions.map((point) => dashboard_chart.ChartDataPoint(
+          x: point.label, y: point.value,
+        )).toList(growable: false),
+      ),
+      dashboard_chart.ChartSeries(
+        id: 'activity',
+        name: 'النشاط التشغيلي',
+        color: const Color(0xFF9CA3AF),
+        data: activity.map((point) => dashboard_chart.ChartDataPoint(
           x: point.label, y: point.value,
         )).toList(growable: false),
       ),
     ];
     return ChartCard(
-      title: title, description: description, height: 250,
-      state: points.isEmpty ? ChartState.empty : ChartState.data,
+      title: 'نظرة عامة على النشاط',
+      description: 'الاتجاهات الزمنية الفعلية التي أعادها الخادم للفترة المحددة',
+      height: 330,
+      state: hasData ? ChartState.data : ChartState.empty,
       stateMessage: 'لا توجد بيانات للفترة المحددة',
       series: chartSeries,
       chart: SfCartesianChart(
         plotAreaBorderWidth: 0,
-        primaryXAxis: const CategoryAxis(isVisible: true, majorGridLines: MajorGridLines(width: 0)),
-        primaryYAxis: const NumericAxis(majorGridLines: MajorGridLines(width: .5)),
+        legend: const Legend(isVisible: true, position: LegendPosition.bottom),
+        tooltipBehavior: TooltipBehavior(enable: true),
+        primaryXAxis: const CategoryAxis(
+          majorGridLines: MajorGridLines(width: 0),
+        ),
+        primaryYAxis: const NumericAxis(
+          minimum: 0,
+          majorGridLines: MajorGridLines(width: .5),
+        ),
         series: <CartesianSeries<PlatformTrendPointEntity, String>>[
           SplineAreaSeries<PlatformTrendPointEntity, String>(
-            dataSource: points,
+            name: 'الاشتراكات',
+            dataSource: subscriptions,
             xValueMapper: (point, _) => point.label,
             yValueMapper: (point, _) => point.value,
-            borderWidth: 2,
+            borderColor: const Color(0xFF3B82F6),
+            borderWidth: 2.4,
             gradient: const LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0x552D7FF9), Color(0x002D7FF9)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x553B82F6), Color(0x003B82F6)],
+            ),
+          ),
+          SplineAreaSeries<PlatformTrendPointEntity, String>(
+            name: 'النشاط التشغيلي',
+            dataSource: activity,
+            xValueMapper: (point, _) => point.label,
+            yValueMapper: (point, _) => point.value,
+            borderColor: const Color(0xFF9CA3AF),
+            borderWidth: 2.2,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x559CA3AF), Color(0x009CA3AF)],
             ),
           ),
         ],
