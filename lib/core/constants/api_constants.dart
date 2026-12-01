@@ -27,7 +27,7 @@ abstract final class ApiConstants {
   // ==========================================================================
   // 2. المصادقة والجلسات والحساب الشخصي (Authentication & Profile)
   // ==========================================================================
-  static const String login = '/auth/login-dashboard';
+  static const String login = '/auth/login-to-dashboard';
   static const String registerNetwork = '/auth/register-network';
   static const String registerPos = '/auth/register-pos';
   static const String passwordRequestReset = '/auth/password/request-reset';
