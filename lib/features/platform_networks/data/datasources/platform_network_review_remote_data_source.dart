@@ -3,6 +3,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 abstract interface class PlatformNetworkReviewRemoteDataSource {
   Future<PlatformNetworkReviewPageEntity> getPendingNetworks({
     String? cursor,
+    String? search,
   });
 
   Future<PlatformNetworkReviewEntity> getNetwork(int networkId);
