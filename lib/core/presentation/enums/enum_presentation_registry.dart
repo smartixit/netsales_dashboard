@@ -19,6 +19,7 @@ import 'package:netsales_dashboard/core/enums/wallet_operation_type.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_interval.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
@@ -686,6 +687,49 @@ class EnumPresentationRegistry {
         fallbackLabel: label,
       ),
     };
+  }
+
+  static EnumPresentation resolveBillingTrialRedemptionStatus(
+    BillingTrialRedemptionStatus status, {
+    String? serverLabel,
+    bool english = false,
+  }) {
+    final fallback = switch (status) {
+      BillingTrialRedemptionStatus.reserved =>
+        english ? 'Reserved, awaiting trial start' : 'محجوزة بانتظار بدء التجربة',
+      BillingTrialRedemptionStatus.pendingApproval =>
+        english ? 'Pending platform approval' : 'بانتظار موافقة المنصة',
+      BillingTrialRedemptionStatus.active =>
+        english ? 'Trial in progress' : 'تجربة قيد الاستخدام',
+      BillingTrialRedemptionStatus.completed =>
+        english ? 'Completed' : 'مكتملة',
+      BillingTrialRedemptionStatus.revoked =>
+        english ? 'Revoked' : 'ملغاة',
+      BillingTrialRedemptionStatus.unknown =>
+        english ? 'Unknown trial state' : 'حالة تجربة غير معروفة',
+    };
+    final tone = switch (status) {
+      BillingTrialRedemptionStatus.reserved ||
+      BillingTrialRedemptionStatus.pendingApproval => SemanticTone.warning,
+      BillingTrialRedemptionStatus.active ||
+      BillingTrialRedemptionStatus.completed => SemanticTone.success,
+      BillingTrialRedemptionStatus.revoked ||
+      BillingTrialRedemptionStatus.unknown => SemanticTone.neutral,
+    };
+    final icon = switch (status) {
+      BillingTrialRedemptionStatus.reserved => Icons.hourglass_empty_rounded,
+      BillingTrialRedemptionStatus.pendingApproval => Icons.pending_actions_rounded,
+      BillingTrialRedemptionStatus.active => Icons.play_circle_rounded,
+      BillingTrialRedemptionStatus.completed => Icons.task_alt_rounded,
+      BillingTrialRedemptionStatus.revoked => Icons.remove_circle_outline_rounded,
+      BillingTrialRedemptionStatus.unknown => Icons.help_outline_rounded,
+    };
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, fallback),
+      tone: tone,
+      icon: icon,
+      isKnown: status.isKnown,
+    );
   }
 
   // ──────────────────────────────────────────────────────────────────────────
