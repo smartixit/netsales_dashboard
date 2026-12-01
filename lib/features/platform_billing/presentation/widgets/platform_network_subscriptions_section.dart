@@ -35,9 +35,9 @@ class PlatformNetworkSubscriptionsSection extends StatelessWidget {
                         '${subscription.statusLabel} · ${subscription.currencyCode}',
                       ),
                       details: Text(
-                        subscription.trialEnd == null
-                            ? 'نهاية الفترة: ${subscription.currentPeriodEnd ?? '—'}'
-                            : 'نهاية التجربة: ${subscription.trialEnd}',
+                        subscription.trialRedemptionStatus != null
+                            ? '${controller.trialRedemptionStatusLabel(subscription)} · نهاية التجربة: ${subscription.trialEnd ?? '—'}'
+                            : 'نهاية الفترة: ${subscription.currentPeriodEnd ?? '—'}',
                       ),
                     ),
                   )
