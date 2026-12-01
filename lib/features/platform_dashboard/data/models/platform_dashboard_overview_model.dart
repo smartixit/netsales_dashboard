@@ -22,7 +22,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
       final group = _asMap(entry.value);
       final items = group['items'] is List
           ? (group['items'] as List)
-                .whereType<Map>()
+                .whereType<Map<dynamic, dynamic>>()
                 .map(
                   (item) => PlatformDashboardAttentionItemEntity(
                     id: _asInt(item['id']),
@@ -51,7 +51,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
         to: _asString(periodJson['to']),
       ),
       metrics: PlatformDashboardMetricsEntity(
-        networks: metricsJson['networks'] is Map
+        networks: metricsJson['networks'] is Map<dynamic, dynamic>
             ? _entityMetrics(_asMap(metricsJson['networks']))
             : null,
         pos: metricsJson['pos'] is Map
@@ -196,7 +196,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
 
   static Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map<String, dynamic>) return value;
-    if (value is Map) return Map<String, dynamic>.from(value);
+    if (value is Map<dynamic, dynamic>) return Map<String, dynamic>.from(value);
     return const <String, dynamic>{};
   }
 
