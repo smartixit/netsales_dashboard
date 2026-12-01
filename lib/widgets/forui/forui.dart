@@ -9,6 +9,21 @@ export 'package:forui/forui.dart';
 /// motion, variant and accessibility option supplied by the pinned package.
 /// Feature code imports this façade instead of importing Forui directly.
 
+// Foundation primitives and overlay infrastructure
+typedef ForuiAnimatedModalBarrier = f.FAnimatedModalBarrier;
+typedef ForuiModalBarrier = f.FModalBarrier;
+typedef ForuiCollapsible = f.FCollapsible;
+typedef ForuiFocusedOutline = f.FFocusedOutline;
+typedef ForuiTappable = f.FTappable;
+typedef ForuiTappableGroup = f.FTappableGroup;
+typedef ForuiOverlay = f.FOverlay;
+typedef ForuiOverlayControl = f.FOverlayControl;
+typedef ForuiPointPortal = f.FPointPortal;
+typedef ForuiPortal = f.FPortal;
+typedef ForuiPortalConstraints = f.FPortalConstraints;
+typedef ForuiPortalOverflow = f.FPortalOverflow;
+typedef ForuiPortalSpacing = f.FPortalSpacing;
+
 // Layout
 typedef ForuiDivider = f.FDivider;
 typedef ForuiResizable = f.FResizable;
