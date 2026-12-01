@@ -180,7 +180,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
 
   Widget _buildAttention(List<PlatformDashboardAttentionViewData> attention) {
     if (attention.isEmpty) return const SizedBox.shrink();
-    return _section('يتطلب المتابعة', attention.map((group) {
+    return _section(context, 'يتطلب المتابعة', attention.map((group) {
       final items = group.items.take(3).toList(growable: false);
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
@@ -223,7 +223,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
 
   Widget _buildActivityTable(PlatformDashboardOverviewEntity data) {
     if (data.recentActivity.isEmpty) return const SizedBox.shrink();
-    return _section('آخر النشاطات', [
+    return _section(context, 'آخر النشاطات', [
       SizedBox(
         height: 360,
         child: AppDataGrid<PlatformRecentActivityEntity>(
@@ -245,16 +245,32 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     ]);
   }
 
-  Widget _section(String title, List<Widget> children) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      border: Border.all(color: const Color(0xFF353535)),
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 12),
-      ...children,
-    ]),
-  );
+  Widget _section(
+    BuildContext context,
+    String title,
+    List<Widget> children,
+  ) {
+    final theme = context.theme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colors.background,
+        border: Border.all(color: theme.colors.border),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: theme.typography.body.md.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
 }
