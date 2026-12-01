@@ -8,6 +8,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   const PlatformNetworkReviewWorkbench({
     required this.networks,
     required this.selectedNetwork,
+    required this.searchQuery,
+    required this.onSearchChanged,
     required this.isQueueLoading,
     required this.isDetailLoading,
     required this.isProcessing,
@@ -30,6 +32,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
 
   final List<PlatformNetworkReviewEntity> networks;
   final PlatformNetworkReviewEntity? selectedNetwork;
+  final String searchQuery;
+  final ValueChanged<TextEditingValue> onSearchChanged;
   final bool isQueueLoading;
   final bool isDetailLoading;
   final bool isProcessing;
@@ -102,6 +106,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
               builder: (_, _, _) => PlatformNetworkQueuePane(
                 networks: networks,
                 selectedNetworkId: selectedNetwork?.id,
+                searchQuery: searchQuery,
+                onSearchChanged: onSearchChanged,
                 isLoading: isQueueLoading,
                 errorMessage: queueError,
                 nextCursor: nextCursor,
