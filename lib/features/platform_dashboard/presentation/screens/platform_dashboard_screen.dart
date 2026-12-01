@@ -8,7 +8,6 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_approval_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_reject_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 
 class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   const PlatformDashboardScreen({super.key});
@@ -34,10 +33,10 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         onOverviewSelected: controller.refreshOverview,
         isLoggingOut: controller.isLoggingOut.value,
         child: Center(
-          child: CustomStateView.error(
-            title: 'تعذر تحميل لوحة المنصة',
-            subtitle: controller.errorMessage.value,
-            onAction: controller.refreshOverview,
+          child: FAlert(
+            variant: FAlertVariant.destructive,
+            title: const Text('تعذر تحميل لوحة المنصة'),
+            subtitle: Text(controller.errorMessage.value!),
           ),
         ),
       );
