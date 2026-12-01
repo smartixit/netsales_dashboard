@@ -6,7 +6,7 @@ void main() {
     test('formats the Asia/Aden wall-clock time without shifting its offset', () {
       expect(
         PlatformDashboardDateFormatter.format('2026-12-01T17:45:00+03:00'),
-        '01/12/2026  17:45',
+        '01/12/2026 17:45',
       );
     });
 
