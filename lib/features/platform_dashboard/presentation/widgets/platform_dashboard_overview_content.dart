@@ -26,6 +26,9 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.onPeriodChanged,
     required this.onRefresh,
     required this.activitySource,
+    required this.canReviewNetworks,
+    required this.pendingNetworkCount,
+    required this.onOpenNetworkReview,
   });
 
   final PlatformDashboardOverviewEntity? overview;
@@ -39,6 +42,9 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final ValueChanged<PlatformDashboardPeriod> onPeriodChanged;
   final VoidCallback onRefresh;
   final NetSalesDataGridSource<PlatformRecentActivityEntity> activitySource;
+  final bool canReviewNetworks;
+  final int pendingNetworkCount;
+  final VoidCallback onOpenNetworkReview;
 
   @override
   Widget build(BuildContext context) {
@@ -53,23 +59,40 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: periodOptions
-                .map(
-                  (option) => FButton(
-                    variant: selectedPeriod == option.period
-                        ? FButtonVariant.primary
-                        : FButtonVariant.outline,
-                    onPress: () => onPeriodChanged(option.period),
-                    child: Text(option.label),
-                  ),
-                )
-                .toList(growable: false),
-          ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (canReviewNetworks)
+              FButton(
+                variant: FButtonVariant.primary,
+                onPress: onOpenNetworkReview,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('مراجعة طلبات الشبكات'),
+                    if (pendingNetworkCount > 0) ...[
+                      const SizedBox(width: 8),
+                      FBadge(
+                        variant: FBadgeVariant.secondary,
+                        child: Text(pendingNetworkCount.toString()),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ...periodOptions.map(
+              (option) => FButton(
+                variant: selectedPeriod == option.period
+                    ? FButtonVariant.primary
+                    : FButtonVariant.outline,
+                onPress: () => onPeriodChanged(option.period),
+                child: Text(option.label),
+              ),
+            ),
+          ],
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
