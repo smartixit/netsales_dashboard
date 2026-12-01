@@ -1,0 +1,82 @@
+import 'package:flutter/widgets.dart';
+import 'package:forui_lucide/forui_lucide.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_section_container.dart';
+
+class PlatformDashboardAttentionSection extends StatelessWidget {
+  const PlatformDashboardAttentionSection({
+    super.key,
+    required this.groups,
+  });
+
+  final List<PlatformDashboardAttentionViewData> groups;
+
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) return const SizedBox.shrink();
+
+    return PlatformDashboardSectionContainer(
+      title: 'يتطلب المتابعة',
+      children: groups.map((group) {
+        final items = group.items.take(3).toList(growable: false);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(group.label)),
+                  Text(
+                    group.count.toString(),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              if (items.isNotEmpty) ...[
+                const SizedBox(height: 7),
+                ...items.map(
+                  (item) => Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 12,
+                      top: 5,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(FLucideIcons.circleDot, size: 13),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                item.subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (item.dueAt != null)
+                          Text(
+                            item.dueAt!,
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      }).toList(growable: false),
+    );
+  }
+}
