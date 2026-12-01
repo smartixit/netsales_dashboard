@@ -3,6 +3,7 @@ import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
@@ -145,7 +146,7 @@ class PlatformNetworkCommercialController extends GetxController {
   List<PlatformSubscriptionEntity> get pendingTrialApprovals => subscriptions
       .where(
         (subscription) =>
-            subscription.trialRedemptionStatus == BillingStatus.pendingApproval &&
+            subscription.trialRedemptionStatus == BillingTrialRedemptionStatus.pendingApproval &&
             subscription.trialRedemptionId != null,
       )
       .toList(growable: false);
@@ -222,7 +223,7 @@ class PlatformNetworkCommercialController extends GetxController {
   String trialRedemptionStatusLabel(PlatformSubscriptionEntity subscription) {
     final status = subscription.trialRedemptionStatus;
     if (status == null) return 'لا توجد تجربة مرتبطة';
-    return EnumPresentationRegistry.resolveBillingStatus(status).label;
+    return EnumPresentationRegistry.resolveBillingTrialRedemptionStatus(status).label;
   }
 
   String trialApprovalPlanName(int subscriptionId) =>
@@ -486,7 +487,7 @@ class PlatformNetworkCommercialController extends GetxController {
     );
     final redemptionId = subscription?.trialRedemptionId;
     if (redemptionId == null ||
-        subscription?.trialRedemptionStatus != BillingStatus.pendingApproval ||
+        subscription?.trialRedemptionStatus != BillingTrialRedemptionStatus.pendingApproval ||
         !canApproveTrial ||
         isApprovingTrial.value) {
       return;
