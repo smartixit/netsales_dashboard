@@ -6,6 +6,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
   const PlatformNetworkQueuePane({
     required this.networks,
     required this.selectedNetworkId,
+    required this.searchQuery,
+    required this.onSearchChanged,
     required this.isLoading,
     required this.errorMessage,
     required this.nextCursor,
@@ -19,6 +21,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
 
   final List<PlatformNetworkReviewEntity> networks;
   final int? selectedNetworkId;
+  final String searchQuery;
+  final ValueChanged<TextEditingValue> onSearchChanged;
   final bool isLoading;
   final String? errorMessage;
   final String? nextCursor;
@@ -56,6 +60,15 @@ class PlatformNetworkQueuePane extends StatelessWidget {
             style: context.theme.typography.body.xs.copyWith(
               color: context.theme.colors.mutedForeground,
             ),
+          ),
+          const SizedBox(height: 12),
+          FTextFormField(
+            control: FTextFieldControl.lifted(
+              value: TextEditingValue(text: searchQuery),
+              onChange: onSearchChanged,
+            ),
+            label: const Text('البحث في الطلبات'),
+            hint: 'اسم الشبكة أو بيانات الاتصال',
           ),
           const SizedBox(height: 12),
           if (errorMessage != null)
