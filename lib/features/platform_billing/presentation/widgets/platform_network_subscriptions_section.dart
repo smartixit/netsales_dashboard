@@ -69,7 +69,7 @@ class PlatformNetworkSubscriptionsSection extends StatelessWidget {
                       ),
                       if (controller.canApproveTrial)
                         ForuiButton(
-                          size: FButtonSize.sm,
+                          size: .sm,
                           onPress: controller.isApprovingTrial.value
                               ? null
                               : () => onApproveTrialRequested(

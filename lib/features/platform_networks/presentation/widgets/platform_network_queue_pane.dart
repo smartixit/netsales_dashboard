@@ -113,7 +113,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
             children: [
               ForuiButton(
                 variant: FButtonVariant.outline,
-                size: FButtonSize.sm,
+                size: .sm,
                 onPress: previousCursor == null || isLoading
                     ? null
                     : onPreviousPage,
@@ -122,7 +122,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               const Spacer(),
               ForuiButton(
                 variant: FButtonVariant.outline,
-                size: FButtonSize.sm,
+                size: .sm,
                 onPress: nextCursor == null || isLoading ? null : onNextPage,
                 child: const Text('التالي'),
               ),
