@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
@@ -28,6 +29,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.canReviewNetworks,
     required this.pendingNetworkCount,
     required this.onOpenNetworkReview,
+    required this.trendChartDefinition,
+    required this.trendChartController,
+    required this.showTrendDataTable,
+    required this.onToggleTrendDataTable,
   });
 
   final PlatformDashboardOverviewEntity? overview;
@@ -44,6 +49,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final bool canReviewNetworks;
   final int pendingNetworkCount;
   final VoidCallback onOpenNetworkReview;
+  final ChartDefinition trendChartDefinition;
+  final ChartController trendChartController;
+  final bool showTrendDataTable;
+  final VoidCallback onToggleTrendDataTable;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +135,12 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 22),
-        PlatformDashboardTrendChart(overview: overview!),
+        PlatformDashboardTrendChart(
+          definition: trendChartDefinition,
+          chartController: trendChartController,
+          showDataTable: showTrendDataTable,
+          onToggleDataTable: onToggleTrendDataTable,
+        ),
         if (overview!.charts.providerDistribution.isNotEmpty || attention.isNotEmpty) ...[
           const SizedBox(height: 22),
           LayoutBuilder(
