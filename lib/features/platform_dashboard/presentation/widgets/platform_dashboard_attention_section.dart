@@ -90,6 +90,17 @@ class PlatformDashboardAttentionSection extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (group.count > items.length)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 21, top: 5),
+                    child: Text(
+                      'المعروض ${items.length} من أصل ${group.count}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ),
               ],
             ],
           ),
