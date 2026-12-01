@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:forui_assets/forui_assets.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
