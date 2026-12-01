@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_detail_pane.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_queue_pane.dart';
 
 class PlatformNetworkReviewWorkbench extends StatelessWidget {
@@ -15,6 +16,10 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
     required this.isProcessing,
     required this.canApprove,
     required this.canReject,
+    required this.canViewBilling,
+    required this.commercialController,
+    required this.onCreateSubscriptionRequested,
+    required this.onApproveTrialRequested,
     required this.queueError,
     required this.operationError,
     required this.operationMessage,
@@ -39,6 +44,10 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   final bool isProcessing;
   final bool canApprove;
   final bool canReject;
+  final bool canViewBilling;
+  final PlatformNetworkCommercialController commercialController;
+  final VoidCallback onCreateSubscriptionRequested;
+  final ValueChanged<int> onApproveTrialRequested;
   final String? queueError;
   final String? operationError;
   final String? operationMessage;
@@ -94,6 +103,10 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
                 isProcessing: isProcessing,
                 canApprove: canApprove,
                 canReject: canReject,
+                canViewBilling: canViewBilling,
+                commercialController: commercialController,
+                onCreateSubscriptionRequested: onCreateSubscriptionRequested,
+                onApproveTrialRequested: onApproveTrialRequested,
                 errorMessage: operationError,
                 operationMessage: operationMessage,
                 onApprove: onApprove,
