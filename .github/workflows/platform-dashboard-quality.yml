@@ -12,9 +12,17 @@ on:
     branches:
       - main
       - "feat/platform-dashboard-forui-redesign"
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Run verification against the current branch head
+        required: false
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   analyze-and-test:
@@ -25,6 +33,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           fetch-depth: 0
 
       - name: Set up Flutter 3.47.9
@@ -43,28 +53,36 @@ jobs:
         run: flutter pub get
 
       - name: Format changed Dart sources
+        id: format
         shell: bash
         run: |
           git diff --name-only origin/main...HEAD -- '*.dart' > changed-dart-files.txt
-          mkdir -p formatted-dart
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            dart format "$file"
-            mkdir -p "formatted-dart/$(dirname "$file")"
-            cp "$file" "formatted-dart/$file"
-          done < changed-dart-files.txt
-          if [ -s changed-dart-files.txt ]; then
-            xargs dart format --output=none --set-exit-if-changed < changed-dart-files.txt
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ -s changed-dart-files.txt ]; then
+              xargs dart format --output=none --set-exit-if-changed < changed-dart-files.txt
+            fi
+          else
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              dart format "$file"
+            done < changed-dart-files.txt
           fi
 
-      - name: Upload formatted Dart sources
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: platform-dashboard-formatted-dart
-          path: formatted-dart/
-          if-no-files-found: warn
-          retention-days: 3
+      - name: Commit formatted Dart sources and dispatch verification
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          git add $(cat changed-dart-files.txt)
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "style(platform-dashboard): format Forui dashboard sources"
+            git push origin "HEAD:refs/heads/${HEAD_REF}"
+            gh workflow run platform-dashboard-quality.yml --ref "${HEAD_REF}" -f verify_only=true
+          fi
 
       - name: Analyze application
         run: flutter analyze --no-pub
