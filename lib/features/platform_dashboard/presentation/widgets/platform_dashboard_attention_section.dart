@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_lucide/forui_lucide.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_section_container.dart';
 
@@ -78,9 +79,11 @@ class PlatformDashboardAttentionSection extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (item.dueAt != null)
+                        if (item.dueAt != null || item.occurredAt != null)
                           Text(
-                            item.dueAt!,
+                            PlatformDashboardDateFormatter.format(
+                              item.dueAt ?? item.occurredAt,
+                            ),
                             style: const TextStyle(fontSize: 10),
                           ),
                       ],
