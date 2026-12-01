@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:forui_assets/forui_assets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
+import 'package:netsales_dashboard/core/services/theme_service.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({super.key, required this.child});
@@ -98,22 +99,36 @@ class PlatformDashboardShell extends StatelessWidget {
 }
 
 class _SidebarEntry extends StatelessWidget {
-  const _SidebarEntry({required this.icon, required this.label, this.selected = false});
+  const _SidebarEntry({
+    required this.icon,
+    required this.label,
+    this.selected = false,
+  });
+
   final IconData icon;
   final String label;
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 5),
-    child: FButton(
-      variant: selected ? FButtonVariant.primary : FButtonVariant.ghost,
-      onPress: () {},
-      child: Row(children: [
-        Icon(icon, size: 18),
-        const SizedBox(width: 11),
-        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      ]),
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 5),
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 11),
+    decoration: BoxDecoration(
+      color: selected ? const Color(0xFF262626) : const Color(0x00000000),
+      borderRadius: BorderRadius.circular(9),
     ),
+    child: Row(children: [
+      Icon(icon, size: 18, color: selected ? const Color(0xFFFFFFFF) : const Color(0xFFAAAAAA)),
+      const SizedBox(width: 11),
+      Expanded(child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: selected ? const Color(0xFFFFFFFF) : const Color(0xFFB8B8B8),
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        ),
+      )),
+    ]),
   );
 }
