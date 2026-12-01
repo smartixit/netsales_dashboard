@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
@@ -133,7 +135,7 @@ class PlatformNetworkReviewController extends GetxController {
       rejectionReasonController.clear();
       rejectionReason.value = '';
       if (network.status == 'ACTIVE' && canViewBilling) {
-        await commercialController.load(network.id);
+        unawaited(commercialController.load(network.id));
       } else {
         commercialController.clear();
       }
@@ -185,7 +187,9 @@ class PlatformNetworkReviewController extends GetxController {
       if (isClosed) return;
 
       selectedNetwork.value = approved;
-      if (canViewBilling) await commercialController.load(approved.id, force: true);
+      if (canViewBilling) {
+        unawaited(commercialController.load(approved.id, force: true));
+      }
       operationMessage.value =
           'تم اعتماد الشبكة وتفعيل حسابها. لم يبدأ اشتراك أو تجربة تلقائيًا.';
       _currentCursor = null;
