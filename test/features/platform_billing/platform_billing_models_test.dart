@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/enums/billing_interval.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
@@ -165,7 +166,7 @@ void main() {
       expect(result.subscription.id, 901);
       expect(result.subscription.status, BillingStatus.incomplete);
       expect(result.subscription.trialRedemptionId, 7001);
-      expect(result.subscription.trialRedemptionStatus, BillingStatus.pendingApproval);
+      expect(result.subscription.trialRedemptionStatus, BillingTrialRedemptionStatus.pendingApproval);
       expect(result.subscription.trialStartTrigger, BillingTrialStartTrigger.firstActivation);
       expect(result.invoice, isNull);
     });
@@ -193,7 +194,7 @@ void main() {
         },
       });
 
-      expect(subscription.trialRedemptionStatus, BillingStatus.active);
+      expect(subscription.trialRedemptionStatus, BillingTrialRedemptionStatus.active);
       expect(subscription.trialStart, '2026-12-01T10:00:00+03:00');
       expect(subscription.trialEnd, '2026-12-15T10:00:00+03:00');
     });
