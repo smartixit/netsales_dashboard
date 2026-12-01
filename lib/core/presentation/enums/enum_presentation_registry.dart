@@ -1303,10 +1303,7 @@ class EnumPresentationRegistry {
     );
   }
 
-  static EnumPresentation resolveBillingTrialEntitlementMode(
-    BillingTrialEntitlementMode mode, {
-    String? serverLabel,
-  }) {
+) {
     return EnumPresentation(
       label: _effectiveLabel(serverLabel, mode.label),
       tone: mode.tone,
