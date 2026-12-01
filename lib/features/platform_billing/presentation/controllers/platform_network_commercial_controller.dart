@@ -367,6 +367,7 @@ class PlatformNetworkCommercialController extends GetxController {
       return;
     }
 
+    final generation = _loadGeneration;
     try {
       isCreatingAccount.value = true;
       operationError.value = null;
@@ -376,7 +377,9 @@ class PlatformNetworkCommercialController extends GetxController {
         networkId: networkId,
         currencyId: currencyId,
       );
-      if (isClosed) return;
+      if (isClosed || generation != _loadGeneration || _networkId != networkId) {
+        return;
+      }
 
       if (!accounts.any((item) => item.id == account.id)) {
         accounts.add(account);
@@ -392,7 +395,9 @@ class PlatformNetworkCommercialController extends GetxController {
         fallback: 'تعذر إنشاء حساب الفوترة.',
       );
     } finally {
-      if (!isClosed) isCreatingAccount.value = false;
+      if (!isClosed && generation == _loadGeneration) {
+        isCreatingAccount.value = false;
+      }
     }
   }
 
@@ -401,15 +406,23 @@ class PlatformNetworkCommercialController extends GetxController {
     final price = selectedPrice.value;
     if (account == null || price == null || !canViewBilling) return;
 
+    final generation = _loadGeneration;
     try {
       isPreviewing.value = true;
       operationError.value = null;
       operationMessage.value = null;
 
-      trialPreview.value = await _previewTrial.execute(
+      final preview = await _previewTrial.execute(
         billingAccountId: account.id,
         priceId: price.id,
       );
+      if (isClosed ||
+          generation != _loadGeneration ||
+          selectedAccount.value?.id != account.id ||
+          selectedPrice.value?.id != price.id) {
+        return;
+      }
+      trialPreview.value = preview;
     } catch (error) {
       if (isClosed) return;
       operationError.value = AppException.sanitizeMessage(
@@ -417,7 +430,9 @@ class PlatformNetworkCommercialController extends GetxController {
         fallback: 'تعذر معاينة أهلية التجربة وجاهزية الشراء.',
       );
     } finally {
-      if (!isClosed) isPreviewing.value = false;
+      if (!isClosed && generation == _loadGeneration) {
+        isPreviewing.value = false;
+      }
     }
   }
 
@@ -434,6 +449,7 @@ class PlatformNetworkCommercialController extends GetxController {
       return;
     }
 
+    final generation = _loadGeneration;
     try {
       isPurchasing.value = true;
       operationError.value = null;
@@ -443,7 +459,12 @@ class PlatformNetworkCommercialController extends GetxController {
         billingAccountId: account.id,
         priceId: price.id,
       );
-      if (isClosed) return;
+      if (isClosed ||
+          generation != _loadGeneration ||
+          selectedAccount.value?.id != account.id ||
+          selectedPrice.value?.id != price.id) {
+        return;
+      }
 
       purchaseResult.value = result;
       subscriptions.removeWhere((item) => item.id == result.subscription.id);
@@ -459,7 +480,9 @@ class PlatformNetworkCommercialController extends GetxController {
         fallback: 'تعذر إنشاء الاشتراك.',
       );
     } finally {
-      if (!isClosed) isPurchasing.value = false;
+      if (!isClosed && generation == _loadGeneration) {
+        isPurchasing.value = false;
+      }
     }
   }
 
@@ -476,6 +499,7 @@ class PlatformNetworkCommercialController extends GetxController {
       return;
     }
 
+    final generation = _loadGeneration;
     try {
       isApprovingTrial.value = true;
       operationError.value = null;
@@ -483,7 +507,9 @@ class PlatformNetworkCommercialController extends GetxController {
 
       await _approveTrial.execute(redemptionId);
       final details = await _getSubscriptionDetails.execute(subscriptionId);
-      if (isClosed) return;
+      if (isClosed || generation != _loadGeneration || _networkId == null) {
+        return;
+      }
 
       purchaseResult.value = details;
       subscriptions.removeWhere((item) => item.id == subscriptionId);
@@ -497,7 +523,9 @@ class PlatformNetworkCommercialController extends GetxController {
         fallback: 'تعذر اعتماد طلب التجربة.',
       );
     } finally {
-      if (!isClosed) isApprovingTrial.value = false;
+      if (!isClosed && generation == _loadGeneration) {
+        isApprovingTrial.value = false;
+      }
     }
   }
 
@@ -531,6 +559,10 @@ class PlatformNetworkCommercialController extends GetxController {
     operationError.value = null;
     operationMessage.value = null;
     isLoading.value = false;
+    isCreatingAccount.value = false;
+    isPreviewing.value = false;
+    isPurchasing.value = false;
+    isApprovingTrial.value = false;
     hasLoaded.value = false;
   }
 }
