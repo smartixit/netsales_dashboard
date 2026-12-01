@@ -32,6 +32,12 @@ class PlatformNetworkReviewEntity {
   final String? rejectedAt;
   final String? rejectionReason;
   final String? logoUrl;
+
+  String get locationLabel => [
+    if (governorate != null) governorate!,
+    if (directorate != null) directorate!,
+    if (address != null) address!,
+  ].join(' · ');
 }
 
 class PlatformNetworkReviewPageEntity {
