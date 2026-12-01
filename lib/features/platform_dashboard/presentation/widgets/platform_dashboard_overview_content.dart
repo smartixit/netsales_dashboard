@@ -5,8 +5,9 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/mode
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_activity_section.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_attention_section.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_distribution_section.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_metric_group.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_trend_chart.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 
@@ -14,7 +15,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   const PlatformDashboardOverviewContent({
     super.key,
     required this.overview,
-    required this.metrics,
+    required this.entityMetrics,
+    required this.financialMetrics,
     required this.attention,
     required this.periodOptions,
     required this.selectedPeriod,
@@ -26,7 +28,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   });
 
   final PlatformDashboardOverviewEntity? overview;
-  final List<DashboardMetricData> metrics;
+  final List<DashboardMetricData> entityMetrics;
+  final List<DashboardMetricData> financialMetrics;
   final List<PlatformDashboardAttentionViewData> attention;
   final List<PlatformDashboardPeriodOption> periodOptions;
   final PlatformDashboardPeriod selectedPeriod;
@@ -80,24 +83,63 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           const SizedBox(height: 12),
           const FProgress(),
         ],
-        const SizedBox(height: 22),
-        PlatformDashboardTrendChart(overview: data),
-        const SizedBox(height: 22),
-        if (metrics.isEmpty)
+        if (entityMetrics.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          PlatformDashboardMetricGroup(
+            title: 'المؤشرات التشغيلية',
+            metrics: entityMetrics,
+          ),
+        ],
+        if (financialMetrics.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          PlatformDashboardMetricGroup(
+            title: 'المؤشرات المالية',
+            metrics: financialMetrics,
+          ),
+        ],
+        if (entityMetrics.isEmpty && financialMetrics.isEmpty) ...[
+          const SizedBox(height: 22),
           const CustomStateView.empty(
             title: 'لا توجد مؤشرات متاحة',
             subtitle: 'لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.',
-          )
-        else
-          DashboardMetricGrid(
-            metrics: metrics,
-            maximumColumns: 4,
-            minimumCardWidth: 220,
-            spacing: 16,
-            runSpacing: 16,
           ),
+        ],
         const SizedBox(height: 22),
-        PlatformDashboardAttentionSection(groups: attention),
+        PlatformDashboardTrendChart(overview: data),
+        if (data.charts.providerDistribution.isNotEmpty || attention.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final distribution = PlatformDashboardDistributionSection(
+                distribution: data.charts.providerDistribution,
+              );
+              final followUp = PlatformDashboardAttentionSection(
+                groups: attention,
+              );
+
+              if (data.charts.providerDistribution.isEmpty) return followUp;
+              if (attention.isEmpty) return distribution;
+              if (constraints.maxWidth < 960) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    followUp,
+                    const SizedBox(height: 16),
+                    distribution,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 6, child: followUp),
+                  const SizedBox(width: 16),
+                  Expanded(flex: 5, child: distribution),
+                ],
+              );
+            },
+          ),
+        ],
         const SizedBox(height: 22),
         PlatformDashboardActivitySection(
           source: activitySource,
