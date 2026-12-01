@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart' hide FLucideIcons;
 import 'package:forui_lucide/forui_lucide.dart';
-import 'package:get/get.dart';
-import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
@@ -11,11 +9,17 @@ class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({
     super.key,
     required this.child,
+    required this.onLogout,
+    required this.onOverviewSelected,
+    this.isLoggingOut = false,
     this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
   });
 
   final Widget child;
+  final VoidCallback onLogout;
+  final VoidCallback onOverviewSelected;
+  final bool isLoggingOut;
   final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
 
@@ -102,9 +106,7 @@ class PlatformDashboardShell extends StatelessWidget {
       sidebarCollapsed: sidebarCollapsed,
       onSidebarCollapsedChanged: onSidebarCollapsedChanged,
       onNavigationSelected: (id) {
-        if (id == 'overview') {
-          Get.offNamed<void>(AppRoutes.platformDashboard);
-        }
+        if (id == 'overview') onOverviewSelected();
       },
       sidebarHeader: LayoutBuilder(
         builder: (context, constraints) {
@@ -160,10 +162,7 @@ class PlatformDashboardShell extends StatelessWidget {
           );
           final logout = FButton.icon(
             variant: FButtonVariant.ghost,
-            onPress: () async {
-              await SessionService.to.terminateSession();
-              await Get.offAllNamed<void>(AppRoutes.login);
-            },
+            onPress: isLoggingOut ? null : onLogout,
             child: const Icon(FLucideIcons.logOut),
           );
           if (constraints.maxWidth < 150) {
