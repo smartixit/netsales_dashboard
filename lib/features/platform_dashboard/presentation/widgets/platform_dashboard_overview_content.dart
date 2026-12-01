@@ -33,6 +33,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.trendChartController,
     required this.showTrendDataTable,
     required this.onToggleTrendDataTable,
+    required this.distributionDefinition,
+    required this.distributionChartController,
+    required this.showDistributionDataTable,
+    required this.onToggleDistributionDataTable,
   });
 
   final PlatformDashboardOverviewEntity? overview;
@@ -53,6 +57,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final ChartController trendChartController;
   final bool showTrendDataTable;
   final VoidCallback onToggleTrendDataTable;
+  final ChartDefinition distributionDefinition;
+  final ChartController distributionChartController;
+  final bool showDistributionDataTable;
+  final VoidCallback onToggleDistributionDataTable;
 
   @override
   Widget build(BuildContext context) {
@@ -141,16 +149,19 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           showDataTable: showTrendDataTable,
           onToggleDataTable: onToggleTrendDataTable,
         ),
-        if (overview!.charts.providerDistribution.isNotEmpty || attention.isNotEmpty) ...[
+        if (distributionDefinition.hasData || attention.isNotEmpty) ...[
           const SizedBox(height: 22),
           LayoutBuilder(
             builder: (context, constraints) {
-              if (overview!.charts.providerDistribution.isEmpty) {
+              if (!distributionDefinition.hasData) {
                 return PlatformDashboardAttentionSection(groups: attention);
               }
               if (attention.isEmpty) {
                 return PlatformDashboardDistributionSection(
-                  distribution: overview!.charts.providerDistribution,
+                  definition: distributionDefinition,
+                  chartController: distributionChartController,
+                  showDataTable: showDistributionDataTable,
+                  onToggleDataTable: onToggleDistributionDataTable,
                 );
               }
               if (constraints.maxWidth < 960) {
@@ -160,7 +171,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
                     PlatformDashboardAttentionSection(groups: attention),
                     const SizedBox(height: 16),
                     PlatformDashboardDistributionSection(
-                      distribution: overview!.charts.providerDistribution,
+                      definition: distributionDefinition,
+                      chartController: distributionChartController,
+                      showDataTable: showDistributionDataTable,
+                      onToggleDataTable: onToggleDistributionDataTable,
                     ),
                   ],
                 );
