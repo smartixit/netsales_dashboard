@@ -93,7 +93,9 @@ abstract final class FThemes {
         xl3: BorderRadius.all(Radius.circular(28)),
         pill: BorderRadius.all(Radius.circular(999)),
       ),
-      pagePadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      pagePadding: const EdgeInsetsDelta.value(
+        EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      ),
     );
 
     return FThemeData(
