@@ -6,7 +6,7 @@ class CreatePlatformSubscriptionUseCase {
 
   final PlatformBillingRepository _repository;
 
-  Future<PlatformSubscriptionPurchaseResultEntity> execute({
+  Future<OperationResult<PlatformSubscriptionPurchaseResultEntity>> execute({
     required int billingAccountId,
     required int priceId,
   }) {

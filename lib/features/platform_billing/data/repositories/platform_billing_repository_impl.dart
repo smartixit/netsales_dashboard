@@ -1,4 +1,5 @@
 import 'package:netsales_dashboard/features/platform_billing/data/datasources/platform_billing_remote_data_source.dart';
+import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
@@ -33,7 +34,7 @@ class PlatformBillingRepositoryImpl implements PlatformBillingRepository {
   }
 
   @override
-  Future<PlatformBillingAccountEntity> createNetworkAccount({
+  Future<OperationResult<PlatformBillingAccountEntity>> createNetworkAccount({
     required int networkId,
     required int currencyId,
   }) {
@@ -55,7 +56,7 @@ class PlatformBillingRepositoryImpl implements PlatformBillingRepository {
   }
 
   @override
-  Future<PlatformSubscriptionPurchaseResultEntity> createSubscription({
+  Future<OperationResult<PlatformSubscriptionPurchaseResultEntity>> createSubscription({
     required int billingAccountId,
     required int priceId,
   }) {

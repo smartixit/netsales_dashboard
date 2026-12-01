@@ -374,10 +374,11 @@ class PlatformNetworkCommercialController extends GetxController {
       operationError.value = null;
       operationMessage.value = null;
 
-      final account = await _createAccount.execute(
+      final result = await _createAccount.execute(
         networkId: networkId,
         currencyId: currencyId,
       );
+      final account = result.data!;
       if (isClosed || generation != _loadGeneration || _networkId != networkId) {
         return;
       }
@@ -388,7 +389,7 @@ class PlatformNetworkCommercialController extends GetxController {
       selectedAccount.value = account;
       selectedAccountId.value = account.id;
       selectedCurrencyId.value = account.currency?.id ?? currencyId;
-      operationMessage.value = 'تم إنشاء حساب الفوترة أو استرجاع الحساب الموجود.';
+      operationMessage.value = result.message;
     } catch (error) {
       if (isClosed) return;
       operationError.value = AppException.sanitizeMessage(
@@ -456,10 +457,11 @@ class PlatformNetworkCommercialController extends GetxController {
       operationError.value = null;
       operationMessage.value = null;
 
-      final result = await _createSubscription.execute(
+      final operationResult = await _createSubscription.execute(
         billingAccountId: account.id,
         priceId: price.id,
       );
+      final result = operationResult.data!;
       if (isClosed ||
           generation != _loadGeneration ||
           selectedAccount.value?.id != account.id ||
@@ -470,9 +472,7 @@ class PlatformNetworkCommercialController extends GetxController {
       purchaseResult.value = result;
       subscriptions.removeWhere((item) => item.id == result.subscription.id);
       subscriptions.insert(0, result.subscription);
-      operationMessage.value = result.invoice != null
-          ? 'تم إنشاء الاشتراك وإصدار الفاتورة وفق استجابة محرك Billing.'
-          : 'تم إنشاء الاشتراك وفق سياسة التجربة المعتمدة.';
+      operationMessage.value = operationResult.message;
       trialPreview.value = null;
     } catch (error) {
       if (isClosed) return;
@@ -506,7 +506,7 @@ class PlatformNetworkCommercialController extends GetxController {
       operationError.value = null;
       operationMessage.value = null;
 
-      await _approveTrial.execute(redemptionId);
+      final approvalResult = await _approveTrial.execute(redemptionId);
       final details = await _getSubscriptionDetails.execute(subscriptionId);
       if (isClosed || generation != _loadGeneration || _networkId == null) {
         return;
@@ -515,8 +515,7 @@ class PlatformNetworkCommercialController extends GetxController {
       purchaseResult.value = details;
       subscriptions.removeWhere((item) => item.id == subscriptionId);
       subscriptions.insert(0, details.subscription);
-      operationMessage.value =
-          'تم اعتماد طلب التجربة. حالة الاشتراك وتوقيت بدء التجربة يعكسان نتيجة الخادم.';
+      operationMessage.value = approvalResult.message;
     } catch (error) {
       if (isClosed) return;
       operationError.value = AppException.sanitizeMessage(

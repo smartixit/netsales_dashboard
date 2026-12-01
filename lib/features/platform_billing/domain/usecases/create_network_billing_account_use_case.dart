@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/repositories/platform_billing_repository.dart';
 
@@ -6,7 +7,7 @@ class CreateNetworkBillingAccountUseCase {
 
   final PlatformBillingRepository _repository;
 
-  Future<PlatformBillingAccountEntity> execute({
+  Future<OperationResult<PlatformBillingAccountEntity>> execute({
     required int networkId,
     required int currencyId,
   }) {

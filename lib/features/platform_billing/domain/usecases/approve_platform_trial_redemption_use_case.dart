@@ -5,7 +5,7 @@ class ApprovePlatformTrialRedemptionUseCase {
 
   final PlatformBillingRepository _repository;
 
-  Future<void> execute(int redemptionId) {
+  Future<OperationResult<void>> execute(int redemptionId) {
     return _repository.approveTrialRedemption(redemptionId);
   }
 }

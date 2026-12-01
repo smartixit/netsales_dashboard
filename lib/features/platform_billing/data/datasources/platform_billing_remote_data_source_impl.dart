@@ -1,4 +1,5 @@
 import 'package:netsales_dashboard/core/constants/api_constants.dart';
+import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/api_service.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/datasources/platform_billing_remote_data_source.dart';
@@ -109,7 +110,7 @@ class PlatformBillingRemoteDataSourceImpl
   }
 
   @override
-  Future<PlatformBillingAccountEntity> createNetworkAccount({
+  Future<OperationResult<PlatformBillingAccountEntity>> createNetworkAccount({
     required int networkId,
     required int currencyId,
   }) async {
@@ -128,7 +129,10 @@ class PlatformBillingRemoteDataSourceImpl
       );
     }
 
-    return response.data!;
+    return OperationResult<PlatformBillingAccountEntity>(
+      data: response.data!,
+      message: response.message,
+    );
   }
 
   @override
@@ -154,7 +158,7 @@ class PlatformBillingRemoteDataSourceImpl
   }
 
   @override
-  Future<PlatformSubscriptionPurchaseResultEntity> createSubscription({
+  Future<OperationResult<PlatformSubscriptionPurchaseResultEntity>> createSubscription({
     required int billingAccountId,
     required int priceId,
   }) async {
@@ -173,11 +177,14 @@ class PlatformBillingRemoteDataSourceImpl
       );
     }
 
-    return response.data!;
+    return OperationResult<PlatformSubscriptionPurchaseResultEntity>(
+      data: response.data!,
+      message: response.message,
+    );
   }
 
   @override
-  Future<void> approveTrialRedemption(int redemptionId) async {
+  Future<OperationResult<void>> approveTrialRedemption(int redemptionId) async {
     final response = await ApiService.instance.post<Map<String, dynamic>>(
       ApiConstants.platformTrialRedemptionApprove(redemptionId),
       fromJson: PlatformBillingJson.map,
@@ -190,6 +197,8 @@ class PlatformBillingRemoteDataSourceImpl
             : 'تعذر اعتماد طلب التجربة.',
       );
     }
+
+    return OperationResult<void>(message: response.message);
   }
 
   @override

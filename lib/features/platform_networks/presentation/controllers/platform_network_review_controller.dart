@@ -183,15 +183,15 @@ class PlatformNetworkReviewController extends GetxController {
       operationError.value = null;
       operationMessage.value = null;
 
-      final approved = await _approveNetwork.execute(selected.id);
+      final result = await _approveNetwork.execute(selected.id);
       if (isClosed) return;
 
+      final approved = result.data!;
       selectedNetwork.value = approved;
       if (canViewBilling) {
         unawaited(commercialController.load(approved.id, force: true));
       }
-      operationMessage.value =
-          'تم اعتماد الشبكة وتفعيل حسابها. لم يبدأ اشتراك أو تجربة تلقائيًا.';
+      operationMessage.value = result.message;
       _currentCursor = null;
       await loadPendingNetworks();
     } catch (error) {
@@ -222,14 +222,14 @@ class PlatformNetworkReviewController extends GetxController {
       operationError.value = null;
       operationMessage.value = null;
 
-      final rejected = await _rejectNetwork.execute(
+      final result = await _rejectNetwork.execute(
         networkId: selected.id,
         reason: reason,
       );
       if (isClosed) return;
 
-      selectedNetwork.value = rejected;
-      operationMessage.value = 'تم رفض الطلب وتوثيق سبب الرفض وإشعار صاحبه.';
+      selectedNetwork.value = result.data!;
+      operationMessage.value = result.message;
       rejectionReasonController.clear();
       rejectionReason.value = '';
       _currentCursor = null;

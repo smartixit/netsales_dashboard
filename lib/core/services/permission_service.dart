@@ -6,7 +6,7 @@ import 'package:netsales_dashboard/core/enums/role_scope.dart';
 /// خدمة فحص الصلاحيات والأدوار (Enterprise RBAC & Capability Service)
 /// ============================================================================
 /// توفر استعلاماً لحظياً بزمن ثابت O(1) عن صلاحيات وأدوار المستخدم الحالي،
-/// مع فصل صلاحيات PLATFORM عن صلاحيات سياقات NETWORK وPOS.
+/// مع الالتزام بنطاقات التشغيل؛ أدوار المنصة خارج تطبيق Flutter.
 class PermissionService extends GetxService {
   PermissionService._();
 
@@ -33,7 +33,6 @@ class PermissionService extends GetxService {
   final RxSet<String> _workspacePermissions = <String>{}.obs;
   final RxString _workspaceRoleKey = ''.obs;
   bool _workspaceContextBound = false;
-  bool _platformContextBound = false;
   RoleScope _workspaceScope = RoleScope.unknown;
   int _workspaceTenantId = 0;
 
@@ -54,13 +53,11 @@ class PermissionService extends GetxService {
   void updateAccess({
     required String roleKey,
     required Iterable<String> permissions,
-    bool isPlatformContext = false,
   }) {
     _roleKey.value = roleKey;
     _permissions
       ..clear()
       ..addAll(permissions);
-    _platformContextBound = isPlatformContext;
     clearWorkspaceContext();
   }
 
@@ -73,7 +70,6 @@ class PermissionService extends GetxService {
     required String roleKey,
     required Iterable<String> permissions,
   }) {
-    _platformContextBound = false;
     _workspaceContextBound = true;
     _workspaceScope = scope;
     _workspaceTenantId = tenantId;
@@ -103,7 +99,6 @@ class PermissionService extends GetxService {
 
   /// فحص امتلاك صلاحية مفردة
   bool can(String permission) {
-    if (_platformContextBound) return _permissions.contains(permission);
     return hasWorkspaceContext &&
         _workspaceRoleKey.value.isNotEmpty &&
         _workspacePermissions.contains(permission);
@@ -111,7 +106,6 @@ class PermissionService extends GetxService {
 
   /// فحص امتلاك أي صلاحية من قائمة معطاة (OR)
   bool canAny(Iterable<String> permissions) {
-    if (_platformContextBound) return permissions.any(_permissions.contains);
     return hasWorkspaceContext &&
         _workspaceRoleKey.value.isNotEmpty &&
         permissions.any(_workspacePermissions.contains);
@@ -119,7 +113,6 @@ class PermissionService extends GetxService {
 
   /// فحص امتلاك كافة الصلاحيات المحددة (AND)
   bool canAll(Iterable<String> permissions) {
-    if (_platformContextBound) return permissions.every(_permissions.contains);
     return hasWorkspaceContext &&
         _workspaceRoleKey.value.isNotEmpty &&
         permissions.every(_workspacePermissions.contains);
@@ -137,7 +130,6 @@ class PermissionService extends GetxService {
 
   /// مسح كافة الصلاحيات والأدوار (عند تسجيل الخروج)
   void clear() {
-    _platformContextBound = false;
     _roleKey.value = '';
     _permissions.clear();
     clearWorkspaceContext();

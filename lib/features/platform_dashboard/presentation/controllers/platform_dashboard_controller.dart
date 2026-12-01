@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
-import 'package:netsales_dashboard/core/constants/app_permissions.dart';
-import 'package:netsales_dashboard/core/services/permission_service.dart';
+import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_review_controller.dart';
 import 'package:netsales_dashboard/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
@@ -30,7 +29,8 @@ class PlatformDashboardController extends GetxController {
   final GetPlatformDashboardOverviewUseCase _getOverview;
   final LogoutUseCase _logoutUseCase;
   final PlatformNetworkReviewController networkReviewController;
-  final PermissionService _permissions = PermissionService.to;
+  final PlatformCapabilityService _platformCapabilities =
+      const PlatformCapabilityService();
 
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
   final Rx<PlatformDashboardPeriod> selectedPeriod =
@@ -238,7 +238,7 @@ class PlatformDashboardController extends GetxController {
       if (charts.operationalActivity.isNotEmpty)
         ChartSeries(
           id: 'platform-activity',
-          name: _permissions.can(AppPermissions.systemLogsView)
+          name: _platformCapabilities.can('system_logs.view')
               ? 'نشاط سجلات النظام'
               : 'نشاط الدعم',
           opacity: 0.18,
@@ -410,7 +410,7 @@ class PlatformDashboardController extends GetxController {
     showTrendDataTable.toggle();
   }
 
-  bool get canReviewNetworks => _permissions.can(AppPermissions.networksView);
+  bool get canReviewNetworks => _platformCapabilities.can('networks.view');
 
   int get pendingNetworkCount =>
       overview.value?.attention['pending_networks']?.count ?? 0;

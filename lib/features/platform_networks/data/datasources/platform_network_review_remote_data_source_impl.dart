@@ -1,4 +1,5 @@
 import 'package:netsales_dashboard/core/constants/api_constants.dart';
+import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/api_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_review_remote_data_source.dart';
@@ -60,7 +61,7 @@ class PlatformNetworkReviewRemoteDataSourceImpl
   }
 
   @override
-  Future<PlatformNetworkReviewEntity> approveNetwork(int networkId) async {
+  Future<OperationResult<PlatformNetworkReviewEntity>> approveNetwork(int networkId) async {
     final response = await ApiService.instance.post<PlatformNetworkReviewModel>(
       ApiConstants.networkApprove(networkId),
       fromJson: PlatformNetworkReviewModel.fromJson,
@@ -74,11 +75,14 @@ class PlatformNetworkReviewRemoteDataSourceImpl
       );
     }
 
-    return response.data!;
+    return OperationResult<PlatformNetworkReviewEntity>(
+      data: response.data!,
+      message: response.message,
+    );
   }
 
   @override
-  Future<PlatformNetworkReviewEntity> rejectNetwork({
+  Future<OperationResult<PlatformNetworkReviewEntity>> rejectNetwork({
     required int networkId,
     required String reason,
   }) async {
@@ -96,6 +100,9 @@ class PlatformNetworkReviewRemoteDataSourceImpl
       );
     }
 
-    return response.data!;
+    return OperationResult<PlatformNetworkReviewEntity>(
+      data: response.data!,
+      message: response.message,
+    );
   }
 }

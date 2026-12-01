@@ -186,12 +186,4 @@ abstract final class AppPermissions {
   static const String settingsView = 'settings.view';
   static const String settingsEdit = 'settings.edit';
   static const String settingsManage = 'settings.manage';
-  // Platform dashboard and commercial billing capabilities.
-  static const String dashboardView = 'dashboard.view';
-  static const String billingView = 'billing.view';
-  static const String billingCreateAccount = 'billing.create_account';
-  static const String billingCreateSubscription = 'billing.create_subscription';
-  static const String billingApproveTrialRedemption =
-      'billing.approve_trial_redemption';
-
 }
