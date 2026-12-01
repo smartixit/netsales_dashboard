@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 @immutable
 class DashboardPageHeaderData {
@@ -22,7 +23,7 @@ class DashboardPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -31,10 +32,10 @@ class DashboardPageHeader extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
+              color: theme.colors.secondary,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(data.icon, color: theme.colorScheme.onPrimaryContainer),
+            child: Icon(data.icon, color: theme.colors.secondaryForeground),
           ),
           const SizedBox(width: 14),
         ],
@@ -42,10 +43,21 @@ class DashboardPageHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(data.title, style: theme.textTheme.headlineSmall),
+              Text(
+                data.title,
+                style: theme.typography.xl.copyWith(
+                  color: theme.colors.foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               if (data.description != null) ...[
                 const SizedBox(height: 4),
-                Text(data.description!, style: theme.textTheme.bodyMedium),
+                Text(
+                  data.description!,
+                  style: theme.typography.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
               ],
             ],
           ),
