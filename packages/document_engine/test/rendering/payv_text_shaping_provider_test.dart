@@ -13,6 +13,54 @@ void main() {
     provider = PayvTextShapingProvider(fontBytes, languageTag: 'ar-YE');
   });
 
+  test('loads and selects all seven supplied IBM Arabic font weights', () async {
+    final faces = await loadDocumentEngineFontFaces(
+      regularAssetPath: 'assets/fonts/IBM-Regular.ttf',
+      thinAssetPath: 'assets/fonts/IBM-Thin.ttf',
+      extraLightAssetPath: 'assets/fonts/IBM-ExtraLight.ttf',
+      lightAssetPath: 'assets/fonts/IBM-Light.ttf',
+      mediumAssetPath: 'assets/fonts/IBM-Medium.ttf',
+      semiBoldAssetPath: 'assets/fonts/IBM-SemiBold.ttf',
+      boldAssetPath: 'assets/fonts/IBM-Bold.ttf',
+    );
+
+    expect(faces.keys, containsAll(DocumentFontWeight.values));
+
+    final family = PayvTextShapingProvider(
+      faces[DocumentFontWeight.regular]!,
+      languageTag: 'ar-YE',
+      thinFontBytes: faces[DocumentFontWeight.thin],
+      extraLightFontBytes: faces[DocumentFontWeight.extraLight],
+      lightFontBytes: faces[DocumentFontWeight.light],
+      mediumFontBytes: faces[DocumentFontWeight.medium],
+      semiBoldFontBytes: faces[DocumentFontWeight.semiBold],
+      boldFontBytes: faces[DocumentFontWeight.bold],
+    );
+
+    final selectedFaces = [
+      for (final weight in DocumentFontWeight.values) family.fontFor(weight),
+    ];
+    for (var left = 0; left < selectedFaces.length; left++) {
+      for (var right = left + 1; right < selectedFaces.length; right++) {
+        expect(
+          identical(selectedFaces[left], selectedFaces[right]),
+          isFalse,
+          reason: 'Each semantic weight must use its own supplied font face.',
+        );
+      }
+    }
+
+    for (final weight in DocumentFontWeight.values) {
+      final shaped = family.shapeLine(
+        'فاتورة مبيعات NetSales',
+        direction: DocumentTextDirection.rightToLeft,
+        fontWeight: weight,
+      );
+      expect(shaped.visualRuns, isNotEmpty, reason: weight.name);
+      expect(shaped.advance, greaterThan(0), reason: weight.name);
+    }
+  });
+
   test('resolves paragraph base direction before wrapping', () {
     expect(
       provider.resolveDirection('فاتورة INV-2026/0017'),
@@ -37,13 +85,18 @@ void main() {
     );
 
     expect(line.isRightToLeft, isTrue);
-    expect(line.visualRuns, isNotEmpty);
-    expect(line.visualRuns.expand((run) => run.glyphs), isNotEmpty);
+    final visualRuns = line.visualRuns;
+    expect(visualRuns, isNotEmpty);
+    final glyphs = visualRuns.expand((run) => run.glyphs);
+    expect(glyphs, isNotEmpty);
     expect(line.advance, greaterThan(0));
+
+    // Whitespace glyphs may legitimately have no outline. Validate the
+    // outlines that are present, and ensure shaping produced drawable glyphs.
+    final outlinedGlyphs = glyphs.where((glyph) => glyph.outline != null);
+    expect(outlinedGlyphs, isNotEmpty);
     expect(
-      line.visualRuns.expand((run) => run.glyphs).every(
-        (glyph) => glyph.outline.isNotEmpty,
-      ),
+      outlinedGlyphs.every((glyph) => glyph.outline?.isNotEmpty ?? false),
       isTrue,
     );
   });
@@ -82,6 +135,42 @@ void main() {
     final glyphs = line.visualRuns.expand((run) => run.glyphs);
     expect(glyphs, isNotEmpty);
     expect(glyphs.every((glyph) => glyph.glyphId > 0), isTrue);
+  });
+
+  test('shapes Arabic yaa and alif maqsura in all tested word positions', () {
+    // U+064A ARABIC LETTER YEH and U+0649 ARABIC LETTER ALEF MAKSURA
+    // must both resolve to drawable glyphs in the supplied Arabic font.
+    final cases = <({String text, int codepoint, String label})>[
+      (text: 'ي', codepoint: 0x064A, label: 'yaa isolated'),
+      (text: 'يمن', codepoint: 0x064A, label: 'yaa initial'),
+      (text: 'بيئة', codepoint: 0x064A, label: 'yaa medial'),
+      (text: 'علي', codepoint: 0x064A, label: 'yaa final'),
+      (text: 'ى', codepoint: 0x0649, label: 'alif maqsura isolated'),
+      (text: 'مصطفى', codepoint: 0x0649, label: 'alif maqsura final'),
+      (text: 'هدى', codepoint: 0x0649, label: 'alif maqsura final in huda'),
+      (text: 'على', codepoint: 0x0649, label: 'alif maqsura final in ala'),
+    ];
+
+    for (final sample in cases) {
+      final line = provider.shapeLine(
+        sample.text,
+        direction: DocumentTextDirection.rightToLeft,
+      );
+      final glyphs = line.visualRuns.expand((run) => run.glyphs).toList();
+      final matchingGlyphs = glyphs
+          .where((glyph) => glyph.sourceCodepoints.contains(sample.codepoint))
+          .toList();
+
+      expect(line.isRightToLeft, isTrue, reason: sample.label);
+      expect(matchingGlyphs, isNotEmpty, reason: sample.label);
+      expect(
+        matchingGlyphs.every(
+          (glyph) => glyph.glyphId > 0 && (glyph.outline?.isNotEmpty ?? false),
+        ),
+        isTrue,
+        reason: '${sample.label} must map to a non-empty drawable glyph.',
+      );
+    }
   });
 
   test('rejects paragraph separators in the single-line shaping contract', () {

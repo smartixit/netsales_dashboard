@@ -1,120 +1,135 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/routing/middlewares/auth_guard.dart';
-import 'package:netsales_dashboard/core/constants/app_permissions.dart';
+import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/core/routing/middlewares/workspace_guard.dart';
+import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/forgot_password_binding.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/login_binding.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/reset_password_binding.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/two_factor_auth_binding.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/verify_otp_binding.dart';
-import 'package:netsales_dashboard/features/auth/presentation/screens/auth_unauthorized_screen.dart';
 import 'package:netsales_dashboard/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:netsales_dashboard/features/auth/presentation/screens/login_screen.dart';
 import 'package:netsales_dashboard/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:netsales_dashboard/features/auth/presentation/screens/two_factor_auth_screen.dart';
 import 'package:netsales_dashboard/features/auth/presentation/screens/verify_otp_screen.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/bindings/platform_dashboard_binding.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/screens/platform_dashboard_screen.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/screens/platform_module_placeholder_screen.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/screens/platform_overview_screen.dart';
-import 'package:netsales_dashboard/features/platform_billing/presentation/bindings/platform_billing_binding.dart';
-import 'package:netsales_dashboard/features/platform_billing/presentation/screens/platform_billing_screen.dart';
-import 'package:netsales_dashboard/features/platform_users/presentation/bindings/platform_users_binding.dart';
-import 'package:netsales_dashboard/features/platform_users/presentation/bindings/platform_user_detail_binding.dart';
-import 'package:netsales_dashboard/features/platform_users/presentation/screens/platform_users_screen.dart';
-import 'package:netsales_dashboard/features/platform_users/presentation/screens/platform_user_detail_screen.dart';
-import 'package:netsales_dashboard/features/platform_networks/presentation/bindings/platform_networks_binding.dart';
-import 'package:netsales_dashboard/features/platform_networks/presentation/screens/platform_networks_screen.dart';
-import 'package:netsales_dashboard/features/platform_networks/presentation/screens/platform_network_detail_screen.dart';
-import 'package:netsales_dashboard/features/platform_pos/presentation/bindings/platform_pos_binding.dart';
-import 'package:netsales_dashboard/features/platform_pos/presentation/screens/platform_pos_screen.dart';
-import 'package:netsales_dashboard/features/platform_pos/presentation/screens/platform_pos_detail_screen.dart';
-import 'package:netsales_dashboard/features/platform_network_pos_links/presentation/bindings/platform_network_pos_links_binding.dart';
-import 'package:netsales_dashboard/features/platform_network_pos_links/presentation/bindings/platform_network_pos_link_detail_binding.dart';
-import 'package:netsales_dashboard/features/platform_network_pos_links/presentation/screens/platform_network_pos_links_screen.dart';
-import 'package:netsales_dashboard/features/platform_network_pos_links/presentation/screens/platform_network_pos_link_detail_screen.dart';
 import 'package:netsales_dashboard/features/splash/presentation/bindings/splash_binding.dart';
 import 'package:netsales_dashboard/features/splash/presentation/screens/splash_screen.dart';
+import 'package:netsales_dashboard/widgets/charts/showcase/charts_showcase_binding.dart';
+import 'package:netsales_dashboard/widgets/charts/showcase/charts_showcase_screen.dart';
 import 'package:netsales_dashboard/widgets/dashboard_metrics/showcase/dashboard_metrics_showcase_binding.dart';
 import 'package:netsales_dashboard/widgets/dashboard_metrics/showcase/dashboard_metrics_showcase_screen.dart';
 import 'package:netsales_dashboard/widgets/data_grid/showcase/data_grid_showcase_binding.dart';
 import 'package:netsales_dashboard/widgets/data_grid/showcase/data_grid_showcase_screen.dart';
+import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_unauthorized.dart';
 
+/// ============================================================================
+/// سجل صفحات ومسارات التطبيق (Application Pages Register)
+/// ============================================================================
 abstract final class AppPages {
   AppPages._();
+
   static const String initial = AppRoutes.initial;
 
-  static GetPage<dynamic> _module(String path, String id, String permission) =>
-      GetPage<dynamic>(
-        name: path,
-        page: () => PlatformModulePlaceholderScreen(destinationId: id),
-        middlewares: [PermissionGuardMiddleware(requiredPermission: permission)],
-        transition: Transition.fadeIn,
-      );
-
-  static GetPage<dynamic> _superAdminModule(String path, String id) =>
-      GetPage<dynamic>(
-        name: path,
-        page: () => PlatformModulePlaceholderScreen(destinationId: id),
-        middlewares: [PermissionGuardMiddleware(requiredRole: AppRoles.superAdmin)],
-        transition: Transition.fadeIn,
-      );
-
   static final List<GetPage<dynamic>> routes = [
-    GetPage<dynamic>(name: AppRoutes.initial, page: () => const SplashScreen(), binding: SplashBinding(), transition: Transition.fadeIn),
-    GetPage<dynamic>(name: AppRoutes.login, page: () => const LoginScreen(), binding: LoginBinding(), transition: Transition.fadeIn),
-    GetPage<dynamic>(name: AppRoutes.forgotPassword, page: () => const ForgotPasswordScreen(), binding: ForgotPasswordBinding(), transition: Transition.fadeIn),
-    GetPage<dynamic>(name: AppRoutes.verifyOtp, page: () => const VerifyOtpScreen(), binding: VerifyOtpBinding(), transition: Transition.fadeIn),
-    GetPage<dynamic>(name: AppRoutes.resetPassword, page: () => const ResetPasswordScreen(), binding: ResetPasswordBinding(), transition: Transition.fadeIn),
-    GetPage<dynamic>(name: AppRoutes.twoFactorAuth, page: () => const TwoFactorAuthScreen(), binding: TwoFactorAuthBinding(), transition: Transition.fadeIn),
-    GetPage<dynamic>(
-      name: AppRoutes.dashboard,
-      page: () => const PlatformDashboardScreen(),
-      binding: PlatformDashboardBinding(),
-      middlewares: [
-        AuthGuard(),
-        PermissionGuardMiddleware(
-          anyRoles: const [
-            AppRoles.superAdmin,
-            AppRoles.supportAgent,
-            AppRoles.accountant,
-          ],
-        ),
-      ],
-      transition: Transition.fadeIn,
-      children: [
-        GetPage<dynamic>(name: '/overview', page: () => const PlatformOverviewScreen(), transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/account', page: () => const PlatformModulePlaceholderScreen(destinationId: 'account'), transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/users', page: () => const PlatformUsersScreen(), binding: PlatformUsersBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.usersView)], transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/users/:id', page: () => const PlatformUserDetailScreen(), binding: PlatformUserDetailBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.usersView)], transition: Transition.fadeIn),
-        _module('/roles', 'roles', AppPermissions.rolesView),
-        GetPage<dynamic>(name: '/networks', page: () => const PlatformNetworksScreen(), binding: PlatformNetworksBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.networksView)], transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/networks/:id', page: () => const PlatformNetworkDetailScreen(), binding: PlatformNetworksBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.networksView)], transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/pos', page: () => const PlatformPosScreen(), binding: PlatformPosBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.posView)], transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/pos/:id', page: () => const PlatformPosDetailScreen(), binding: PlatformPosBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.posView)], transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/network-pos-links', page: () => const PlatformNetworkPosLinksScreen(), binding: PlatformNetworkPosLinksBinding(), middlewares: [PermissionGuardMiddleware(requiredRole: AppRoles.superAdmin)], transition: Transition.fadeIn),
-        GetPage<dynamic>(name: '/network-pos-links/:id', page: () => const PlatformNetworkPosLinkDetailScreen(), binding: PlatformNetworkPosLinkDetailBinding(), middlewares: [PermissionGuardMiddleware(requiredRole: AppRoles.superAdmin)], transition: Transition.fadeIn),
-        _module('/geography', 'geography', AppPermissions.geographyView),
-        GetPage<dynamic>(name: '/billing', page: () => const PlatformBillingScreen(), binding: PlatformBillingBinding(), middlewares: [PermissionGuardMiddleware(requiredPermission: AppPermissions.billingView)], transition: Transition.fadeIn),
-        _module('/sales', 'sales', AppPermissions.salesView),
-        _module('/network-wallets', 'network_wallets', AppPermissions.networkWalletsView),
-        _module('/pos-wallets', 'pos_wallets', AppPermissions.posWalletsView),
-        _module('/expenses', 'expenses', AppPermissions.expensesView),
-        _module('/bank-accounts', 'bank_accounts', AppPermissions.bankAccountsView),
-        _module('/financial-reports', 'reports', AppPermissions.salesReport),
-        _module('/support-tickets', 'support_tickets', AppPermissions.supportView),
-        _module('/notifications', 'notifications', AppPermissions.notificationsView),
-        _module('/notification-management', 'send_notifications', AppPermissions.notificationsCreate),
-        _module('/sessions', 'sessions', AppPermissions.authView),
-        _module('/audit-logs', 'audit_logs', AppPermissions.systemLogsView),
-        _module('/settings', 'settings', AppPermissions.settingsView),
-        _superAdminModule('/backups', 'backups'),
-        _superAdminModule('/scheduled-tasks', 'scheduled_tasks'),
-      ],
+    // 1. مسار البداية والفحص الأولي (Splash)
+    GetPage(
+      name: AppRoutes.initial,
+      page: () => const SplashScreen(),
+      binding: SplashBinding(),
     ),
-    GetPage<dynamic>(name: AppRoutes.unauthorized, page: () => const AuthUnauthorizedScreen(), transition: Transition.fadeIn),
-    if (kDebugMode) GetPage<dynamic>(name: AppRoutes.dashboardMetricsShowcase, page: () => const DashboardMetricsShowcaseScreen(), binding: DashboardMetricsShowcaseBinding()),
-    if (kDebugMode) GetPage<dynamic>(name: AppRoutes.dataGridShowcase, page: () => const DataGridShowcaseScreen(), binding: DataGridShowcaseBinding()),
+
+    GetPage(
+      name: AppRoutes.aboutDeveloper,
+      page: () => const Placeholder(),
+      // binding: SplashBinding(),
+    ),
+
+    // Not Found
+    GetPage(name: AppRoutes.notFound, page: () => const CustomNotFoundState()),
+
+    // Unauthorized Access Rejection (Deep Link Defense)
+    GetPage(
+      name: AppRoutes.unauthorized,
+      page: () => CustomUnauthorized(
+        isSessionBlocked: SessionService.to.isAccessBlocked,
+        onSessionBlockedLogout: () async {
+          await SessionService.to.terminateSession();
+          await Get.offAllNamed<void>(AppRoutes.login);
+        },
+      ),
+    ),
+
+    // ========================================================================
+    // 3. مسارات المصادقة العامة (Auth Routes)
+    // ========================================================================
+    GetPage(
+      name: AppRoutes.login,
+      page: () => const LoginScreen(),
+      binding: LoginBinding(),
+      middlewares: [GuestGuard()],
+    ),
+    GetPage(
+      name: AppRoutes.forgotPassword,
+      page: () => const ForgotPasswordScreen(),
+      binding: ForgotPasswordBinding(),
+      middlewares: [GuestGuard()],
+    ),
+    GetPage(
+      name: AppRoutes.verifyOtp,
+      page: () => const VerifyOtpScreen(),
+      binding: VerifyOtpBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.resetPassword,
+      page: () => const ResetPasswordScreen(),
+      binding: ResetPasswordBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.twoFactorAuth,
+      page: () => const TwoFactorAuthScreen(),
+      binding: TwoFactorAuthBinding(),
+    ),
+
+    // ========================================================================
+    // 4. مسارات مساحات العمل التشغيلية المحمية (Workspace Shell Routes)
+    // ========================================================================
+    // مسار التوجيه الافتراضي للوحة التحكم (يتم اعتراضه وتوجيهه حسب مساحة المستخدم)
+    GetPage(
+      name: AppRoutes.dashboard,
+      page: () => const SizedBox.shrink(),
+      middlewares: [AuthGuard(), WorkspaceGuard()],
+    ),
+
+    GetPage(
+      name: AppRoutes.smsSettings,
+      page: () => const Placeholder(),
+      // binding:
+    ),
+
+    // Developer-only visual verification; omitted from release builds.
+    if (kDebugMode)
+      GetPage<dynamic>(
+        name: AppRoutes.dashboardMetricsShowcase,
+        page: () => const DashboardMetricsShowcaseScreen(),
+        binding: DashboardMetricsShowcaseBinding(),
+      ),
+    // Developer-only Syncfusion Charts showcase; omitted from release builds.
+    if (kDebugMode)
+      GetPage<dynamic>(
+        name: AppRoutes.chartsShowcase,
+        page: () => const ChartsShowcaseScreen(),
+        binding: ChartsShowcaseBinding(),
+      ),
+    // Developer-only DataGrid showcase; omitted from release builds.
+    if (kDebugMode)
+      GetPage<dynamic>(
+        name: AppRoutes.dataGridShowcase,
+        page: () => const DataGridShowcaseScreen(),
+        binding: DataGridShowcaseBinding(),
+      ),
   ];
 }

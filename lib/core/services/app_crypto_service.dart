@@ -8,6 +8,7 @@ import 'package:netsales_dashboard/core/constants/api_constants.dart';
 import 'package:netsales_dashboard/core/constants/storage_keys.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/storage_service.dart';
+import 'package:netsales_dashboard/core/services/infinityfree_challenge_solver.dart';
 import 'package:sodium/sodium.dart';
 
 /// ============================================================================
@@ -62,8 +63,8 @@ class AppCryptoService {
   bool _isInitialized = false;
 
   /// معرف مفتاح الخادم المعتمد
-  static const String serverKeyId = 'netsales_dashboard-key-2026-v1';
-  static const String serverBoxKeyId = 'netsales_dashboard-key-2026-v1-enc';
+  static const String serverKeyId = 'netsales-key-2026-v1';
+  static const String serverBoxKeyId = 'netsales-key-2026-v1-enc';
 
   /// بادئة الاستجابات المشفرة القادمة من الخادم
   static const String encResponsePrefix = 'NTS_ENC_';
@@ -73,6 +74,7 @@ class AppCryptoService {
 
   /// مفتاح التوقيع الرقمي العام للخادم (Ed25519 Sign Public Key - 32 bytes)
   Uint8List? _serverSignPublicKey;
+  Future<bool>? _publicKeysSyncFuture;
 
   /// هل مكتبة التشفير جاهزة للاستخدام
   bool get isReady => _isInitialized && _sodium != null;
@@ -84,7 +86,7 @@ class AppCryptoService {
   bool get isEncryptionActive => isReady;
 
   /// ==========================================================================
-  /// 1. تهيئة مكتبة التشفير libsodium (Cross-Platform Dynamic Library Loader)
+  /// 1. تهيئة مكتبة التشفير libsodium (Native Assets / Build Hooks)
   /// ==========================================================================
   Future<void> init() async {
     if (_isInitialized) return;
@@ -104,65 +106,111 @@ class AppCryptoService {
     }
   }
 
+  /// يتم بناء وتحميل مكتبة libsodium تلقائياً عبر Native Assets.
+
   /// ==========================================================================
   /// 2. مزامنة المفاتيح العامة السيادية للخادم (Public Keys Synchronization)
   /// ==========================================================================
-  Future<bool> syncServerPublicKeys({
-    required Dio dio,
-    bool force = false,
-  }) async {
-    if (!force && hasServerBoxKey) return true;
+  Future<bool> syncServerPublicKeys({required Dio dio, bool force = false}) {
+    if (!force && hasServerBoxKey) return Future<bool>.value(true);
 
+    final inFlight = _publicKeysSyncFuture;
+    if (inFlight != null) return inFlight;
+
+    final syncFuture = _syncServerPublicKeys(dio: dio);
+    _publicKeysSyncFuture = syncFuture;
+    return syncFuture.whenComplete(() {
+      if (identical(_publicKeysSyncFuture, syncFuture)) {
+        _publicKeysSyncFuture = null;
+      }
+    });
+  }
+
+  Future<bool> _syncServerPublicKeys({required Dio dio}) async {
     try {
       final response = await dio.get<dynamic>(
         ApiConstants.securityPublicKeys,
         options: Options(headers: {'X-Bypass-Encryption': 'true'}),
       );
 
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        final keys = data is Map<String, dynamic>
-            ? (data['data']?['keys'] as List<dynamic>?)
-            : null;
+      if (InfinityFreeChallengeSolver.isChallengeResponse(response.data)) {
+        log(
+          '❌ [Crypto] Public-key endpoint still returned the InfinityFree '
+          'JavaScript challenge after its single verification replay '
+          '(status: ${response.statusCode}).',
+        );
+        return false;
+      }
 
-        if (keys != null) {
-          for (final keyItem in keys) {
-            if (keyItem is! Map<String, dynamic>) continue;
+      if (response.statusCode != 200) {
+        log(
+          '❌ [Crypto] Public-key endpoint returned HTTP '
+          '${response.statusCode}; expected 200.',
+        );
+        return false;
+      }
 
-            final kid = keyItem['kid']?.toString() ?? '';
-            final crv = keyItem['crv']?.toString() ?? '';
-            final hex = keyItem['public_key']?.toString() ?? '';
+      final responseData = response.data;
+      if (responseData is! Map) {
+        log(
+          '❌ [Crypto] Public-key response has an invalid envelope '
+          '(type: ${responseData.runtimeType}).',
+        );
+        return false;
+      }
 
-            if (hex.length == 64) {
-              if (crv == 'X25519' || kid.endsWith('-enc')) {
-                _serverBoxPublicKey = hexToBytes(hex);
-                await StorageService.instance.setString(
-                  StorageKeys.serverBoxPublicKey,
-                  hex,
-                );
-                log(
-                  '🔑 [Crypto] Server Box Public Key synced: ${hex.substring(0, 16)}...',
-                );
-              } else if (crv == 'Ed25519' || kid == serverKeyId) {
-                _serverSignPublicKey = hexToBytes(hex);
-                await StorageService.instance.setString(
-                  StorageKeys.serverSignPublicKey,
-                  hex,
-                );
-                log(
-                  '🔑 [Crypto] Server Sign Public Key synced: ${hex.substring(0, 16)}...',
-                );
-              }
-            }
-          }
-          return hasServerBoxKey;
+      final payload = responseData['data'];
+      final keys = payload is Map ? payload['keys'] : null;
+      if (keys is! List) {
+        log('❌ [Crypto] Public-key response does not contain data.keys.');
+        return false;
+      }
+
+      var foundBoxKey = false;
+      for (final keyItem in keys) {
+        if (keyItem is! Map) continue;
+
+        final kid = keyItem['kid']?.toString() ?? '';
+        final crv = keyItem['crv']?.toString() ?? '';
+        final hex = keyItem['public_key']?.toString() ?? '';
+        final isValidPublicKey = RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hex);
+
+        if (!isValidPublicKey) continue;
+
+        if (crv == 'X25519' || kid.endsWith('-enc')) {
+          _serverBoxPublicKey = hexToBytes(hex);
+          await StorageService.instance.setString(
+            StorageKeys.serverBoxPublicKey,
+            hex.toLowerCase(),
+          );
+          foundBoxKey = true;
+          log(
+            '🔑 [Crypto] Server X25519 public key synchronized successfully.',
+          );
+        } else if (crv == 'Ed25519' || kid == serverKeyId) {
+          _serverSignPublicKey = hexToBytes(hex);
+          await StorageService.instance.setString(
+            StorageKeys.serverSignPublicKey,
+            hex.toLowerCase(),
+          );
+          log(
+            '🔑 [Crypto] Server Ed25519 public key synchronized successfully.',
+          );
         }
       }
-    } catch (e) {
-      log('⚠️ [Crypto] Failed to sync server public keys: $e');
-    }
 
-    return hasServerBoxKey;
+      if (!foundBoxKey && !hasServerBoxKey) {
+        log(
+          '❌ [Crypto] The public-key response contained no valid X25519 '
+          'encryption key.',
+        );
+      }
+
+      return hasServerBoxKey;
+    } catch (e, stack) {
+      log('❌ [Crypto] Failed to synchronize server public keys: $e\n$stack');
+      return hasServerBoxKey;
+    }
   }
 
   /// استرجاع المفاتيح المحفوظة محلياً لتسريع الإقلاع

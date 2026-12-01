@@ -3,13 +3,14 @@ import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
+import 'package:netsales_dashboard/core/utils/form_validators.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
     required this.controller,
-    required this.label,
+    this.label = '',
     this.hint,
     this.validator,
     this.prefixIcon,
@@ -32,6 +33,9 @@ class CustomTextField extends StatefulWidget {
     this.autofillHints,
     this.isRequired = true,
     this.contentPadding,
+    this.isDense = false,
+    this.textAlign = TextAlign.start,
+    this.textStyle,
   });
 
   final TextEditingController controller;
@@ -82,6 +86,13 @@ class CustomTextField extends StatefulWidget {
 
   final EdgeInsetsGeometry? contentPadding;
 
+  /// Dense presentation for compact inline controls while preserving the shared field style.
+  final bool isDense;
+
+  final TextAlign textAlign;
+
+  final TextStyle? textStyle;
+
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
 }
@@ -89,7 +100,7 @@ class CustomTextField extends StatefulWidget {
 class _CustomTextFieldState extends State<CustomTextField>
     with SingleTickerProviderStateMixin {
   late bool _obscureText;
-  late final FocusNode _effectiveFocusNode;
+  late FocusNode _effectiveFocusNode;
   bool _isInternalFocusNode = false;
   late final AnimationController _shakeController;
   late final Animation<Offset> _shakeAnimation;
@@ -158,6 +169,28 @@ class _CustomTextFieldState extends State<CustomTextField>
   }
 
   @override
+  void didUpdateWidget(CustomTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.obscureText != oldWidget.obscureText) {
+      _obscureText = widget.obscureText;
+    }
+    if (widget.focusNode != oldWidget.focusNode) {
+      _effectiveFocusNode.removeListener(_handleFocusChange);
+      if (_isInternalFocusNode) {
+        _effectiveFocusNode.dispose();
+      }
+      if (widget.focusNode == null) {
+        _effectiveFocusNode = FocusNode();
+        _isInternalFocusNode = true;
+      } else {
+        _effectiveFocusNode = widget.focusNode!;
+        _isInternalFocusNode = false;
+      }
+      _effectiveFocusNode.addListener(_handleFocusChange);
+    }
+  }
+
+  @override
   void dispose() {
     _shakeController.dispose();
     _effectiveFocusNode.removeListener(_handleFocusChange);
@@ -168,11 +201,16 @@ class _CustomTextFieldState extends State<CustomTextField>
   }
 
   void _handleFocusChange() {
+    if (!mounted) return;
     if (!_effectiveFocusNode.hasFocus) {
-      final text = widget.controller.text;
-      final trimmed = text.trim();
-      if (text != trimmed) {
-        widget.controller.text = trimmed;
+      try {
+        final text = widget.controller.text;
+        final trimmed = text.trim();
+        if (text != trimmed) {
+          widget.controller.text = trimmed;
+        }
+      } catch (_) {
+        // حماية ضد استدعاء المتحكم بعد تحريره أثناء الانتقال بين الشاشات
       }
     }
   }
@@ -193,6 +231,7 @@ class _CustomTextFieldState extends State<CustomTextField>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
 
     final shouldDenyAllSpaces =
         widget.allowSpaces == false ||
@@ -210,145 +249,158 @@ class _CustomTextFieldState extends State<CustomTextField>
       if (widget.inputFormatters != null) ...widget.inputFormatters!,
     ];
 
-    return AnimatedBuilder(
-      animation: _shakeAnimation,
-      builder: (context, child) =>
-          Transform.translate(offset: _shakeAnimation.value, child: child),
-      child: TextFormField(
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+    return IgnorePointer(
+      ignoring: !isCurrentRoute,
+      child: AnimatedBuilder(
+        animation: _shakeAnimation,
+        builder: (context, child) =>
+            Transform.translate(offset: _shakeAnimation.value, child: child),
+        child: TextFormField(
+          autovalidateMode: AutovalidateMode.onUserInteraction,
 
-        controller: widget.controller,
+          controller: widget.controller,
 
-        focusNode: _effectiveFocusNode,
+          focusNode: _effectiveFocusNode,
 
-        obscureText: _obscureText,
+          obscureText: _obscureText,
 
-        enabled: widget.enabled,
+          enabled: widget.enabled,
 
-        readOnly: widget.readOnly,
+          readOnly: widget.readOnly,
 
-        autofocus: widget.autofocus,
+          autofocus: widget.autofocus,
 
-        keyboardType: widget.keyboardType,
+          keyboardType: widget.keyboardType,
 
-        textInputAction: widget.textInputAction,
+          textInputAction: widget.textInputAction,
 
-        maxLines: widget.obscureText ? 1 : widget.maxLines,
+          textAlign: widget.textAlign,
 
-        minLines: widget.minLines,
+          maxLines: widget.obscureText ? 1 : widget.maxLines,
 
-        maxLength: widget.maxLength,
+          minLines: widget.minLines,
 
-        onChanged: widget.onChanged,
+          maxLength: widget.maxLength,
 
-        onFieldSubmitted: (value) {
-          final trimmed = widget.controller.text.trim();
-          if (widget.controller.text != trimmed) {
-            widget.controller.text = trimmed;
-          }
-          widget.onFieldSubmitted?.call(trimmed);
-        },
+          onChanged: widget.onChanged,
 
-        validator: _effectiveValidator,
+          onFieldSubmitted: (value) {
+            try {
+              final trimmed = widget.controller.text.trim();
+              if (widget.controller.text != trimmed) {
+                widget.controller.text = trimmed;
+              }
+              widget.onFieldSubmitted?.call(trimmed);
+            } catch (_) {
+              widget.onFieldSubmitted?.call(value.trim());
+            }
+          },
 
-        inputFormatters: effectiveInputFormatters,
+          validator:
+              _effectiveValidator ??
+              FormValidators.customTextValidator(isRequired: false),
 
-        autofillHints: widget.autofillHints,
+          inputFormatters: effectiveInputFormatters,
 
-        style: theme.textTheme.bodyLarge,
+          autofillHints: widget.autofillHints,
 
-        decoration: InputDecoration(
-          label: widget.label.isNotEmpty
-              ? Text.rich(
-                  TextSpan(
-                    text: widget.label,
-                    children: [
-                      if (widget.isRequired) ...[
-                        const WidgetSpan(child: SizedBox(width: 4)),
-                        TextSpan(
-                          text: '*',
-                          style: AppTypography.inputLabel.copyWith(
-                            color: context.colors.error,
+          style: widget.textStyle ?? theme.textTheme.bodyLarge,
+
+          decoration: InputDecoration(
+            isDense: widget.isDense,
+            contentPadding: widget.contentPadding,
+            label: widget.label.isNotEmpty
+                ? Text.rich(
+                    TextSpan(
+                      text: widget.label,
+                      children: [
+                        if (widget.isRequired) ...[
+                          const WidgetSpan(child: SizedBox(width: 4)),
+                          TextSpan(
+                            text: '*',
+                            style: AppTypography.inputLabel.copyWith(
+                              color: context.colors.error,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  ),
-                )
-              : null,
+                    ),
+                  )
+                : null,
 
-          hintText: widget.hint,
+            hintText: widget.hint,
 
-          prefixIcon: widget.prefixIcon,
+            prefixIcon: widget.prefixIcon,
 
-          suffixIcon: widget.enablePasswordToggle
-              ? CustomButton.icon(
-                  icon: _obscureText
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  foregroundColor: context.colors.onSurfaceVariant.withValues(
-                    alpha: 0.5,
-                  ),
-                  backgroundColor: Colors.transparent,
-                  tooltip: _obscureText
-                      ? 'إظهار كلمة المرور'
-                      : 'إخفاء كلمة المرور',
-                  onPressed: () {
-                    setState(() {
-                      _obscureText = !_obscureText;
-                    });
-                  },
-                )
-              : widget.suffixIcon,
+            suffixIcon: widget.enablePasswordToggle
+                ? CustomButton.icon(
+                    icon: _obscureText
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    foregroundColor: context.colors.onSurfaceVariant.withValues(
+                      alpha: 0.5,
+                    ),
+                    backgroundColor: Colors.transparent,
+                    tooltip: _obscureText
+                        ? 'إظهار كلمة المرور'
+                        : 'إخفاء كلمة المرور',
+                    onPressed: () {
+                      setState(() {
+                        _obscureText = !_obscureText;
+                      });
+                    },
+                  )
+                : widget.suffixIcon,
 
-          // filled: true,
+            // filled: true,
 
-          // fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            // fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
 
-          // labelStyle: theme.textTheme.bodyMedium?.copyWith(
-          //   color: colorScheme.onSurfaceVariant,
-          // ),
+            // labelStyle: theme.textTheme.bodyMedium?.copyWith(
+            //   color: colorScheme.onSurfaceVariant,
+            // ),
 
-          // hintStyle: theme.textTheme.bodyMedium?.copyWith(
-          //   color: colorScheme.onSurfaceVariant.withValues(alpha: .7),
-          // ),
+            // hintStyle: theme.textTheme.bodyMedium?.copyWith(
+            //   color: colorScheme.onSurfaceVariant.withValues(alpha: .7),
+            // ),
 
-          // contentPadding: EdgeInsets.symmetric(
-          //   horizontal: AppSpacing.inputPadding,
-          //   vertical: AppSpacing.inputPadding,
-          // ),
+            // contentPadding: EdgeInsets.symmetric(
+            //   horizontal: AppSpacing.inputPadding,
+            //   vertical: AppSpacing.inputPadding,
+            // ),
 
-          // border: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(AppRadius.input),
+            // border: OutlineInputBorder(
+            //   borderRadius: BorderRadius.circular(AppRadius.input),
 
-          //   borderSide: BorderSide.none,
-          // ),
+            //   borderSide: BorderSide.none,
+            // ),
 
-          // enabledBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(AppRadius.input),
+            // enabledBorder: OutlineInputBorder(
+            //   borderRadius: BorderRadius.circular(AppRadius.input),
 
-          //   borderSide: BorderSide(
-          //     color: colorScheme.outline.withValues(alpha: .25),
-          //   ),
-          // ),
+            //   borderSide: BorderSide(
+            //     color: colorScheme.outline.withValues(alpha: .25),
+            //   ),
+            // ),
 
-          // focusedBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(16),
+            // focusedBorder: OutlineInputBorder(
+            //   borderRadius: BorderRadius.circular(16),
 
-          //   borderSide: BorderSide(color: colorScheme.primary, width: 1.8),
-          // ),
+            //   borderSide: BorderSide(color: colorScheme.primary, width: 1.8),
+            // ),
 
-          // errorBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(AppRadius.input),
+            // errorBorder: OutlineInputBorder(
+            //   borderRadius: BorderRadius.circular(AppRadius.input),
 
-          //   borderSide: BorderSide(color: colorScheme.error),
-          // ),
+            //   borderSide: BorderSide(color: colorScheme.error),
+            // ),
 
-          // focusedErrorBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(16),
+            // focusedErrorBorder: OutlineInputBorder(
+            //   borderRadius: BorderRadius.circular(16),
 
-          //   borderSide: BorderSide(color: colorScheme.error, width: 1.8),
-          // ),
+            //   borderSide: BorderSide(color: colorScheme.error, width: 1.8),
+            // ),
+          ),
         ),
       ),
     );

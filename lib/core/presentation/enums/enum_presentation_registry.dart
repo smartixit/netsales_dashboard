@@ -1,25 +1,127 @@
 import 'package:flutter/material.dart';
+import 'package:netsales_dashboard/core/enums/package_discount_validity_state.dart';
+import 'package:netsales_dashboard/core/enums/package_discount_activation_status.dart';
 import 'package:netsales_dashboard/core/enums/backup_status.dart';
 import 'package:netsales_dashboard/core/enums/device_type.dart';
 import 'package:netsales_dashboard/core/enums/invoice_payment_status.dart';
 import 'package:netsales_dashboard/core/enums/linking_challenge_status.dart';
-import 'package:netsales_dashboard/core/enums/provider_subscription_status.dart';
+import 'package:netsales_dashboard/core/enums/membership_status.dart';
 import 'package:netsales_dashboard/core/enums/request_status.dart';
-import 'package:netsales_dashboard/core/enums/network_status.dart';
-import 'package:netsales_dashboard/core/enums/pos_status.dart';
 import 'package:netsales_dashboard/core/enums/role_key.dart';
 import 'package:netsales_dashboard/core/enums/role_scope.dart';
 import 'package:netsales_dashboard/core/enums/sale_type.dart';
+import 'package:netsales_dashboard/core/enums/notification_filter.dart';
 import 'package:netsales_dashboard/core/enums/user_device_status.dart';
+import 'package:netsales_dashboard/core/enums/user_session_status.dart';
 import 'package:netsales_dashboard/core/enums/user_status.dart';
+import 'package:netsales_dashboard/core/enums/accounting_status.dart';
 import 'package:netsales_dashboard/core/enums/wallet_operation_type.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/core/enums/notification_type.dart';
+import 'package:netsales_dashboard/core/enums/package_status.dart';
+import 'package:netsales_dashboard/core/enums/pos_status.dart';
+import 'package:netsales_dashboard/core/enums/receivable_aging_bucket.dart';
 
 /// السجل المركزي الموحد لتمثيل الـ Enums بصرياً (Centralized Enum Presentation Registry)
 /// هو المرجع المعتمد والوحيد لكافة واجهات التطبيق في ترجمة حالات الـ Enums إلى معانٍ بصرية
 class EnumPresentationRegistry {
   EnumPresentationRegistry._();
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 1. مزود الشبكة (NetworkStatus)
+  // ──────────────────────────────────────────────────────────────────────────
+  static EnumPresentation resolveNetworkStatus(
+    NetworkStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (status) {
+      NetworkStatus.active => 'مفعّل',
+      NetworkStatus.inactive => 'غير مفعّل',
+      NetworkStatus.pending => 'قيد الانتظار',
+      NetworkStatus.rejected => 'تم الرفض',
+      NetworkStatus.banned => 'محظور',
+      NetworkStatus.unknown => 'حالة غير معروفة',
+    });
+
+    return switch (status) {
+      NetworkStatus.active => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+      ),
+      NetworkStatus.inactive => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.pause_circle_rounded,
+      ),
+      NetworkStatus.pending => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.hourglass_top_rounded,
+      ),
+      NetworkStatus.rejected => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.cancel_rounded,
+      ),
+      NetworkStatus.banned => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.block_rounded,
+      ),
+      NetworkStatus.unknown => EnumPresentation.unknown(fallbackLabel: label),
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 2. نقطة البيع (PosStatus)
+  // ──────────────────────────────────────────────────────────────────────────
+  static EnumPresentation resolvePosStatus(
+    PosStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (status) {
+      PosStatus.active => 'مفعّل',
+      PosStatus.inactive => 'غير مفعّل',
+      PosStatus.pending => 'قيد الانتظار',
+      PosStatus.rejected => 'تم الرفض',
+      PosStatus.banned => 'محظور',
+      PosStatus.unknown => 'حالة غير معروفة',
+    });
+
+    return switch (status) {
+      PosStatus.active => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+      ),
+      PosStatus.inactive => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.pause_circle_rounded,
+      ),
+      PosStatus.pending => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.hourglass_top_rounded,
+      ),
+      PosStatus.rejected => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.cancel_rounded,
+      ),
+      PosStatus.banned => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.block_rounded,
+      ),
+      PosStatus.unknown => EnumPresentation.unknown(fallbackLabel: label),
+    };
+  }
 
   // ──────────────────────────────────────────────────────────────────────────
   // 3. حالة المستخدم (UserStatus)
@@ -290,55 +392,114 @@ class EnumPresentationRegistry {
   }
 
   // ──────────────────────────────────────────────────────────────────────────
-  // 10. اشتراك المزود بالباقات (ProviderSubscriptionStatus)
+  // 9.1. المركز المحاسبي للمحفظة (AccountingStatus)
   // ──────────────────────────────────────────────────────────────────────────
-  static EnumPresentation resolveProviderSubscriptionStatus(
-    ProviderSubscriptionStatus status, {
+  static EnumPresentation resolveAccountingStatus(
+    AccountingStatus status, {
     String? serverLabel,
   }) {
     final label = _effectiveLabel(serverLabel, switch (status) {
-      ProviderSubscriptionStatus.active => 'نشط',
-      ProviderSubscriptionStatus.queued => 'قيد الانتظار',
-      ProviderSubscriptionStatus.expired => 'منتهي',
-      ProviderSubscriptionStatus.cancelled => 'ملغي',
-      ProviderSubscriptionStatus.suspended => 'معلق',
-      ProviderSubscriptionStatus.unknown => 'حالة غير معروفة',
+      AccountingStatus.credit => 'دائن (له رصيد متاح)',
+      AccountingStatus.debit => 'مدين (عليه مديونية للشبكة)',
+      AccountingStatus.zero => 'متزن (لا يوجد رصيد أو مديونية)',
+      AccountingStatus.unknown => 'حالة محاسبية غير محددة',
     });
 
     return switch (status) {
-      ProviderSubscriptionStatus.active => EnumPresentation(
+      AccountingStatus.credit => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+      ),
+      AccountingStatus.debit => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.warning_amber_rounded,
+      ),
+      AccountingStatus.zero => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.horizontal_rule_rounded,
+      ),
+      AccountingStatus.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  /// Centralized presentation for receivable aging range identifiers.
+  static EnumPresentation resolveReceivableAgingBucket(
+    ReceivableAgingBucket bucket, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, bucket.label);
+    return switch (bucket) {
+      ReceivableAgingBucket.days0To30 => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.schedule_rounded,
+      ),
+      ReceivableAgingBucket.days31To60 => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.timelapse_rounded,
+      ),
+      ReceivableAgingBucket.days61To90 => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.warning_amber_rounded,
+      ),
+      ReceivableAgingBucket.over90 => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.error_outline_rounded,
+      ),
+      ReceivableAgingBucket.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  static EnumPresentation resolveBillingTrialEntitlementMode(
+    BillingTrialEntitlementMode mode, {
+    String? serverLabel,
+    bool english = false,
+  }) {
+    final fallback = switch (mode) {
+      BillingTrialEntitlementMode.fullPlan =>
+        english ? 'Full plan' : 'كامل مزايا الخطة',
+      BillingTrialEntitlementMode.restricted =>
+        english ? 'Restricted features' : 'مزايا محددة',
+      BillingTrialEntitlementMode.none =>
+        english ? 'No operational features' : 'دون مزايا تشغيلية',
+      BillingTrialEntitlementMode.unknown =>
+        english ? 'Unknown entitlement mode' : 'نمط استحقاق غير معروف',
+    };
+    final label = _effectiveLabel(serverLabel, fallback);
+    return switch (mode) {
+      BillingTrialEntitlementMode.fullPlan => EnumPresentation(
         label: label,
         tone: SemanticTone.success,
         icon: Icons.verified_rounded,
       ),
-      ProviderSubscriptionStatus.queued => EnumPresentation(
+      BillingTrialEntitlementMode.restricted => EnumPresentation(
         label: label,
-        tone: SemanticTone.info,
-        icon: Icons.schedule_rounded,
+        tone: SemanticTone.warning,
+        icon: Icons.tune_rounded,
       ),
-      ProviderSubscriptionStatus.expired => EnumPresentation(
-        label: label,
-        tone: SemanticTone.neutral,
-        icon: Icons.history_rounded,
-      ),
-      ProviderSubscriptionStatus.cancelled => EnumPresentation(
+      BillingTrialEntitlementMode.none => EnumPresentation(
         label: label,
         tone: SemanticTone.neutral,
-        icon: Icons.cancel_outlined,
+        icon: Icons.lock_outline_rounded,
       ),
-      ProviderSubscriptionStatus.suspended => EnumPresentation(
-        label: label,
-        tone: SemanticTone.danger,
-        icon: Icons.pause_circle_filled_rounded,
-      ),
-      ProviderSubscriptionStatus.unknown => EnumPresentation.unknown(
+      BillingTrialEntitlementMode.unknown => EnumPresentation.unknown(
         fallbackLabel: label,
       ),
     };
   }
 
   // ──────────────────────────────────────────────────────────────────────────
-  // 11. النسخ الاحتياطي (BackupStatus)
+  // 10. النسخ الاحتياطي (BackupStatus)
   // ──────────────────────────────────────────────────────────────────────────
   static EnumPresentation resolveBackupStatus(
     BackupStatus status, {
@@ -487,81 +648,585 @@ class EnumPresentationRegistry {
     };
   }
 
-  static EnumPresentation resolveNetworkStatus(
-    NetworkStatus status, {
+  static EnumPresentation resolveMembershipStatus(
+    MembershipStatus status, {
     String? serverLabel,
   }) {
     final label = _effectiveLabel(serverLabel, switch (status) {
-      NetworkStatus.active => 'مفعّل',
-      NetworkStatus.inactive => 'غير مفعّل',
-      NetworkStatus.pending => 'قيد الانتظار',
-      NetworkStatus.rejected => 'مرفوض',
-      NetworkStatus.banned => 'محظور',
-      NetworkStatus.unknown => 'حالة غير معروفة',
+      MembershipStatus.active => 'نشط',
+      MembershipStatus.suspended => 'موقوف',
+      MembershipStatus.invited => 'بانتظار التفعيل',
+      MembershipStatus.unknown => 'حالة غير معروفة',
     });
-    return switch (status) {
-      NetworkStatus.active => EnumPresentation(
-        label: label,
-        tone: SemanticTone.success,
-        icon: Icons.check_circle_rounded,
-      ),
-      NetworkStatus.inactive => EnumPresentation(
-        label: label,
-        tone: SemanticTone.neutral,
-        icon: Icons.pause_circle_rounded,
-      ),
-      NetworkStatus.pending => EnumPresentation(
-        label: label,
-        tone: SemanticTone.warning,
-        icon: Icons.hourglass_top_rounded,
-      ),
-      NetworkStatus.rejected || NetworkStatus.banned => EnumPresentation(
-        label: label,
-        tone: SemanticTone.danger,
-        icon: Icons.block_rounded,
-      ),
-      NetworkStatus.unknown => EnumPresentation.unknown(fallbackLabel: label),
-    };
-  }
 
-  static EnumPresentation resolvePosStatus(
-    PosStatus status, {
-    String? serverLabel,
-  }) {
-    final label = _effectiveLabel(serverLabel, switch (status) {
-      PosStatus.active => 'مفعّل',
-      PosStatus.inactive => 'غير مفعّل',
-      PosStatus.pending => 'قيد الانتظار',
-      PosStatus.rejected => 'مرفوض',
-      PosStatus.banned => 'محظور',
-      PosStatus.unknown => 'حالة غير معروفة',
-    });
     return switch (status) {
-      PosStatus.active => EnumPresentation(
+      MembershipStatus.active => EnumPresentation(
         label: label,
         tone: SemanticTone.success,
         icon: Icons.check_circle_rounded,
       ),
-      PosStatus.inactive => EnumPresentation(
-        label: label,
-        tone: SemanticTone.neutral,
-        icon: Icons.pause_circle_rounded,
-      ),
-      PosStatus.pending => EnumPresentation(
+      MembershipStatus.suspended => EnumPresentation(
         label: label,
         tone: SemanticTone.warning,
+        icon: Icons.pause_circle_outline_rounded,
+      ),
+      MembershipStatus.invited => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
         icon: Icons.hourglass_top_rounded,
       ),
-      PosStatus.rejected || PosStatus.banned => EnumPresentation(
-        label: label,
-        tone: SemanticTone.danger,
-        icon: Icons.block_rounded,
+      MembershipStatus.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
       ),
-      PosStatus.unknown => EnumPresentation.unknown(fallbackLabel: label),
     };
   }
 
   // ──────────────────────────────────────────────────────────────────────────
+  // حالات الاشتراكات والتجارب والفواتير والمدفوعات (BillingStatus)
+  // ──────────────────────────────────────────────────────────────────────────
+  static EnumPresentation resolveBillingStatus(
+    BillingStatus status, {
+    String? serverLabel,
+    bool english = false,
+  }) {
+    const arabicLabels = <BillingStatus, String>{
+      BillingStatus.incomplete: 'غير مكتمل',
+      BillingStatus.trialing: 'تجريبي',
+      BillingStatus.active: 'نشط',
+      BillingStatus.pastDue: 'متأخر السداد',
+      BillingStatus.paused: 'متوقف مؤقتاً',
+      BillingStatus.suspended: 'معلق',
+      BillingStatus.canceled: 'ملغي',
+      BillingStatus.ended: 'منتهي',
+      BillingStatus.reserved: 'محجوز',
+      BillingStatus.pendingApproval: 'بانتظار الموافقة',
+      BillingStatus.completed: 'مكتمل',
+      BillingStatus.expired: 'منتهي',
+      BillingStatus.rejected: 'مرفوض',
+      BillingStatus.revoked: 'مسحوب',
+      BillingStatus.draft: 'مسودة',
+      BillingStatus.issued: 'صادر',
+      BillingStatus.open: 'مفتوح',
+      BillingStatus.partiallyPaid: 'مدفوع جزئياً',
+      BillingStatus.partiallyCredited: 'عليه إشعار دائن جزئي',
+      BillingStatus.paid: 'مدفوع',
+      BillingStatus.credited: 'مغطى بإشعار دائن',
+      BillingStatus.uncollectible: 'متعذر التحصيل',
+      BillingStatus.voided: 'ملغى',
+      BillingStatus.pendingReview: 'بانتظار المراجعة',
+      BillingStatus.verified: 'معتمد',
+      BillingStatus.failed: 'فاشل',
+      BillingStatus.refunded: 'مسترد',
+      BillingStatus.partiallyRefunded: 'مسترد جزئياً',
+      BillingStatus.pending: 'قيد الانتظار',
+      BillingStatus.queued: 'في قائمة الانتظار',
+      BillingStatus.cancelled: 'ملغي',
+      BillingStatus.unknown: 'حالة غير معروفة',
+    };
+    const englishLabels = <BillingStatus, String>{
+      BillingStatus.incomplete: 'Incomplete',
+      BillingStatus.trialing: 'Trial',
+      BillingStatus.active: 'Active',
+      BillingStatus.pastDue: 'Past due',
+      BillingStatus.paused: 'Paused',
+      BillingStatus.suspended: 'Suspended',
+      BillingStatus.canceled: 'Canceled',
+      BillingStatus.ended: 'Ended',
+      BillingStatus.reserved: 'Reserved',
+      BillingStatus.pendingApproval: 'Pending approval',
+      BillingStatus.completed: 'Completed',
+      BillingStatus.expired: 'Expired',
+      BillingStatus.rejected: 'Rejected',
+      BillingStatus.revoked: 'Revoked',
+      BillingStatus.draft: 'Draft',
+      BillingStatus.issued: 'Issued',
+      BillingStatus.open: 'Open',
+      BillingStatus.partiallyPaid: 'Partially paid',
+      BillingStatus.partiallyCredited: 'Partially credited',
+      BillingStatus.paid: 'Paid',
+      BillingStatus.credited: 'Credited',
+      BillingStatus.uncollectible: 'Uncollectible',
+      BillingStatus.voided: 'Void',
+      BillingStatus.pendingReview: 'Pending review',
+      BillingStatus.verified: 'Verified',
+      BillingStatus.failed: 'Failed',
+      BillingStatus.refunded: 'Refunded',
+      BillingStatus.partiallyRefunded: 'Partially refunded',
+      BillingStatus.pending: 'Pending',
+      BillingStatus.queued: 'Queued',
+      BillingStatus.cancelled: 'Canceled',
+      BillingStatus.unknown: 'Unknown status',
+    };
+    final label = _effectiveLabel(
+      serverLabel,
+      (english ? englishLabels : arabicLabels)[status] ?? status.wireValue,
+    );
+    if (!status.isKnown) {
+      return EnumPresentation.unknown(fallbackLabel: label);
+    }
+
+    final tone = switch (status) {
+      BillingStatus.active ||
+      BillingStatus.completed ||
+      BillingStatus.paid ||
+      BillingStatus.issued ||
+      BillingStatus.credited ||
+      BillingStatus.verified => SemanticTone.success,
+      BillingStatus.pastDue ||
+      BillingStatus.paused ||
+      BillingStatus.suspended ||
+      BillingStatus.pendingApproval ||
+      BillingStatus.partiallyPaid ||
+      BillingStatus.partiallyCredited ||
+      BillingStatus.open ||
+      BillingStatus.pendingReview ||
+      BillingStatus.partiallyRefunded => SemanticTone.warning,
+      BillingStatus.rejected ||
+      BillingStatus.uncollectible ||
+      BillingStatus.failed => SemanticTone.danger,
+      BillingStatus.trialing ||
+      BillingStatus.reserved ||
+      BillingStatus.pending ||
+      BillingStatus.queued ||
+      BillingStatus.refunded => SemanticTone.info,
+      _ => SemanticTone.neutral,
+    };
+    final icon = switch (tone) {
+      SemanticTone.success => Icons.check_circle_rounded,
+      SemanticTone.warning => Icons.schedule_rounded,
+      SemanticTone.danger => Icons.error_outline_rounded,
+      SemanticTone.info => Icons.info_outline_rounded,
+      SemanticTone.primary => Icons.circle_outlined,
+      SemanticTone.neutral => Icons.circle_outlined,
+    };
+
+    return EnumPresentation(
+      label: label,
+      tone: tone,
+      icon: icon,
+      isKnown: true,
+    );
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 20. حالة تفعيل باقة كروت الإنترنت (PackageStatus)
+  // ──────────────────────────────────────────────────────────────────────────
+  static EnumPresentation resolvePackageStatus(
+    PackageStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (status) {
+      PackageStatus.active => 'نشطة ومفعلة',
+      PackageStatus.inactive => 'معطلة',
+      PackageStatus.unknown => 'حالة غير معروفة',
+    });
+
+    return switch (status) {
+      PackageStatus.active => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+        isKnown: true,
+      ),
+      PackageStatus.inactive => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.pause_circle_outline_rounded,
+        isKnown: true,
+      ),
+      PackageStatus.unknown => EnumPresentation.unknown(fallbackLabel: label),
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 21. أنواع الإشعارات والتنبيهات الموجهة (NotificationType)
+  // ──────────────────────────────────────────────────────────────────────────
+  static EnumPresentation resolveNotificationType(
+    NotificationType type, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (type) {
+      NotificationType.saleInvoiceCreated => 'فاتورة مبيعات جديدة',
+      NotificationType.saleInvoiceCompleted => 'اكتمال فاتورة المبيعات',
+      NotificationType.saleInvoiceCancelled => 'إلغاء فاتورة مبيعات',
+      NotificationType.voucherRequestCreated => 'طلب كروت إنترنت جديد',
+      NotificationType.voucherRequestApproved => 'تمت الموافقة على طلب الكروت',
+      NotificationType.voucherRequestRejected => 'تم رفض طلب الكروت',
+      NotificationType.voucherRequestCancelled => 'تم إلغاء طلب الكروت',
+      NotificationType.walletDeposit => 'إيداع في المحفظة',
+      NotificationType.walletWithdrawal => 'سحب من المحفظة',
+      NotificationType.walletTransfer => 'تحويل رصيد محفظة',
+      NotificationType.supportTicketCreated => 'تذكرة دعم فني جديدة',
+      NotificationType.supportTicketReplied => 'رد جديد على تذكرة الدعم',
+      NotificationType.supportTicketClosed => 'إغلاق تذكرة الدعم',
+      NotificationType.networkApproved => 'اعتماد مزود الشبكة',
+      NotificationType.networkRejected => 'رفض مزود الشبكة',
+      NotificationType.posApproved => 'اعتماد نقطة البيع',
+      NotificationType.posRejected => 'رفض نقطة البيع',
+      NotificationType.securityLoginAlert => 'تنبيه تسجيل دخول',
+      NotificationType.securityDeviceBlocked => 'حظر أو تعطيل جهاز',
+      NotificationType.securityPasswordChanged => 'تغيير كلمة المرور',
+      NotificationType.systemAnnouncement => 'إعلان إداري عام',
+      NotificationType.generalInfo => 'إشعار توجيهي عام',
+      NotificationType.billingInvoicePaymentReminder =>
+        'تذكير بسداد فاتورة الفوترة',
+      NotificationType.billingSubscriptionRenewalReminder =>
+        'تذكير بتجديد الاشتراك',
+      NotificationType.billingInvoiceIssued => 'إصدار فاتورة فوترة جديدة',
+      NotificationType.billingPaymentVerified => 'اعتماد دفعة فوترة',
+      NotificationType.billingPaymentRejected => 'رفض طلب دفع',
+      NotificationType.billingSubscriptionActivated => 'تفعيل الاشتراك',
+      NotificationType.billingSubscriptionCanceled => 'إلغاء الاشتراك',
+      NotificationType.billingSubscriptionCancellationScheduled =>
+        'جدولة إلغاء الاشتراك',
+      NotificationType.billingCreditNoteIssued => 'إصدار إشعار دائن',
+      NotificationType.billingRefundCompleted => 'اكتمال استرداد مالي',
+      NotificationType.unknown => 'تنبيه نظام',
+    });
+
+    return switch (type) {
+      NotificationType.saleInvoiceCreated => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.receipt_long_rounded,
+        isKnown: true,
+      ),
+      NotificationType.saleInvoiceCompleted => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+        isKnown: true,
+      ),
+      NotificationType.saleInvoiceCancelled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.cancel_rounded,
+        isKnown: true,
+      ),
+      NotificationType.voucherRequestCreated => EnumPresentation(
+        label: label,
+        tone: SemanticTone.primary,
+        icon: Icons.inventory_2_rounded,
+        isKnown: true,
+      ),
+      NotificationType.voucherRequestApproved => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.task_alt_rounded,
+        isKnown: true,
+      ),
+      NotificationType.voucherRequestRejected => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.highlight_off_rounded,
+        isKnown: true,
+      ),
+      NotificationType.voucherRequestCancelled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.remove_shopping_cart_rounded,
+        isKnown: true,
+      ),
+      NotificationType.walletDeposit => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.account_balance_wallet_rounded,
+        isKnown: true,
+      ),
+      NotificationType.walletWithdrawal => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.payments_rounded,
+        isKnown: true,
+      ),
+      NotificationType.walletTransfer => EnumPresentation(
+        label: label,
+        tone: SemanticTone.primary,
+        icon: Icons.currency_exchange_rounded,
+        isKnown: true,
+      ),
+      NotificationType.supportTicketCreated => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
+        icon: Icons.support_agent_rounded,
+        isKnown: true,
+      ),
+      NotificationType.supportTicketReplied => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
+        icon: Icons.forum_rounded,
+        isKnown: true,
+      ),
+      NotificationType.supportTicketClosed => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.mark_chat_read_rounded,
+        isKnown: true,
+      ),
+      NotificationType.networkApproved => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.hub_rounded,
+        isKnown: true,
+      ),
+      NotificationType.networkRejected => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.lan_rounded,
+        isKnown: true,
+      ),
+      NotificationType.posApproved => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.storefront_rounded,
+        isKnown: true,
+      ),
+      NotificationType.posRejected => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.domain_disabled_rounded,
+        isKnown: true,
+      ),
+      NotificationType.securityLoginAlert => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.devices_rounded,
+        isKnown: true,
+      ),
+      NotificationType.securityDeviceBlocked => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.gpp_bad_rounded,
+        isKnown: true,
+      ),
+      NotificationType.securityPasswordChanged => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.lock_reset_rounded,
+        isKnown: true,
+      ),
+      NotificationType.systemAnnouncement => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
+        icon: Icons.campaign_rounded,
+        isKnown: true,
+      ),
+      NotificationType.generalInfo => EnumPresentation(
+        label: label,
+        tone: SemanticTone.primary,
+        icon: Icons.info_outline_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingInvoicePaymentReminder => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.receipt_long_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingSubscriptionRenewalReminder => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
+        icon: Icons.autorenew_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingInvoiceIssued => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
+        icon: Icons.request_quote_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingPaymentVerified => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.verified_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingPaymentRejected => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.payment_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingSubscriptionActivated => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingSubscriptionCanceled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.event_busy_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingSubscriptionCancellationScheduled =>
+        EnumPresentation(
+          label: label,
+          tone: SemanticTone.warning,
+          icon: Icons.schedule_rounded,
+          isKnown: true,
+        ),
+      NotificationType.billingCreditNoteIssued => EnumPresentation(
+        label: label,
+        tone: SemanticTone.info,
+        icon: Icons.note_alt_rounded,
+        isKnown: true,
+      ),
+      NotificationType.billingRefundCompleted => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.currency_exchange_rounded,
+        isKnown: true,
+      ),
+      NotificationType.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // ──────────────────────────────────────────────────────────────────────────
+  // اتفاقيات خصم الباقات (Package POS Discount)
+  // ──────────────────────────────────────────────────────────────────────────
+  static EnumPresentation resolvePackageDiscountValidityState(
+    PackageDiscountValidityState state, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (state) {
+      PackageDiscountValidityState.effective => 'سارية الآن',
+      PackageDiscountValidityState.scheduled => 'مجدولة',
+      PackageDiscountValidityState.expired => 'منتهية',
+      PackageDiscountValidityState.disabled => 'معطّلة',
+      PackageDiscountValidityState.unknown => 'حالة غير معروفة',
+    });
+
+    return switch (state) {
+      PackageDiscountValidityState.effective => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.check_circle_rounded,
+      ),
+      PackageDiscountValidityState.scheduled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.warning,
+        icon: Icons.schedule_rounded,
+      ),
+      PackageDiscountValidityState.expired => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.history_rounded,
+      ),
+      PackageDiscountValidityState.disabled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.pause_circle_outline_rounded,
+      ),
+      PackageDiscountValidityState.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  static EnumPresentation resolvePackageDiscountActivationStatus(
+    PackageDiscountActivationStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (status) {
+      PackageDiscountActivationStatus.enabled => 'مفعّلة',
+      PackageDiscountActivationStatus.disabled => 'غير مفعّلة',
+      PackageDiscountActivationStatus.unknown => 'حالة تفعيل غير معروفة',
+    });
+
+    return switch (status) {
+      PackageDiscountActivationStatus.enabled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.toggle_on_rounded,
+      ),
+      PackageDiscountActivationStatus.disabled => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.toggle_off_outlined,
+      ),
+      PackageDiscountActivationStatus.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  static EnumPresentation resolveUserSessionStatus(
+    UserSessionStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (status) {
+      UserSessionStatus.active => 'نشطة',
+      UserSessionStatus.expired => 'منتهية',
+      UserSessionStatus.revoked => 'ملغاة',
+      UserSessionStatus.unknown => 'غير معروفة',
+    });
+
+    return switch (status) {
+      UserSessionStatus.active => EnumPresentation(
+        label: label,
+        tone: SemanticTone.success,
+        icon: Icons.sensors_rounded,
+      ),
+      UserSessionStatus.expired => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.schedule_rounded,
+      ),
+      UserSessionStatus.revoked => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.sensors_off_rounded,
+      ),
+      UserSessionStatus.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  static EnumPresentation resolveNotificationFilter(NotificationFilter filter) {
+    return switch (filter) {
+      NotificationFilter.all => const EnumPresentation(
+        label: 'الكل',
+        tone: SemanticTone.primary,
+        icon: Icons.all_inbox_rounded,
+      ),
+      NotificationFilter.unread => const EnumPresentation(
+        label: 'غير المقروءة',
+        tone: SemanticTone.info,
+        icon: Icons.mark_email_unread_rounded,
+      ),
+      NotificationFilter.read => const EnumPresentation(
+        label: 'المقروءة',
+        tone: SemanticTone.neutral,
+        icon: Icons.mark_email_read_rounded,
+      ),
+      NotificationFilter.financial => const EnumPresentation(
+        label: 'مالية',
+        tone: SemanticTone.success,
+        icon: Icons.account_balance_wallet_rounded,
+      ),
+      NotificationFilter.operational => const EnumPresentation(
+        label: 'عمليات',
+        tone: SemanticTone.primary,
+        icon: Icons.sync_alt_rounded,
+      ),
+      NotificationFilter.security => const EnumPresentation(
+        label: 'أمان',
+        tone: SemanticTone.warning,
+        icon: Icons.security_rounded,
+      ),
+      NotificationFilter.support => const EnumPresentation(
+        label: 'دعم فني',
+        tone: SemanticTone.info,
+        icon: Icons.support_agent_rounded,
+      ),
+    };
+  }
+
   // المساعدات الداخلية
   // ──────────────────────────────────────────────────────────────────────────
   static String _effectiveLabel(String? serverLabel, String fallback) {

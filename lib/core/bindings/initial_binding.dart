@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
-import 'package:netsales/core/services/app_exit_service.dart';
-import 'package:netsales/core/services/credential_service.dart';
-import 'package:netsales/core/services/date_picker_service.dart';
-import 'package:netsales/core/services/file_picker_service.dart';
-import 'package:netsales/core/services/package_info_service.dart';
-import 'package:netsales/core/services/server_task_runner_service.dart';
-import 'package:netsales/features/notifications/presentation/bindings/notification_binding.dart';
+import 'package:netsales_dashboard/core/di/register_lazy_if_absent.dart';
+import 'package:netsales_dashboard/core/services/app_exit_service.dart';
+import 'package:netsales_dashboard/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:netsales_dashboard/features/auth/data/datasources/auth_remote_data_source_impl.dart';
+import 'package:netsales_dashboard/core/services/credential_service.dart';
+import 'package:netsales_dashboard/core/services/date_picker_service.dart';
+import 'package:netsales_dashboard/core/services/file_picker_service.dart';
+import 'package:netsales_dashboard/core/services/package_info_service.dart';
+import 'package:netsales_dashboard/core/services/server_task_runner_service.dart';
 
 /// ============================================================================
 /// حقن الاعتماديات العام الموحد للتطبيق (Global Application Bindings)
@@ -15,6 +17,12 @@ import 'package:netsales/features/notifications/presentation/bindings/notificati
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
+    // 0. AuthRemoteDataSource (global, fenix) — prevents "not found" in profile/auth flows
+    registerLazyIfAbsent<AuthRemoteDataSource>(
+      () => const AuthRemoteDataSourceImpl(),
+      fenix: true,
+    );
+
     // 1. خدمة الخروج الآمن بالنقر المزدوج
     Get.lazyPut<AppExitService>(() => AppExitService.instance, fenix: true);
 
@@ -35,9 +43,6 @@ class InitialBinding extends Bindings {
       () => CredentialService.instance,
       fenix: true,
     );
-
-    // 5. مركز الإشعارات والتنبيهات الموجهة
-    NotificationBinding().dependencies();
 
     // 6. خدمة مشغل مهام السيرفر ومحرك الاستدراك الذكي
     Get.lazyPut<ServerTaskRunnerService>(

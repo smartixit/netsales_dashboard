@@ -24,6 +24,7 @@ class AppDataGridExportController {
     if (state == null) {
       return FileExportResult.failure('DataGrid is not mounted.');
     }
+
     try {
       final workbook = state.exportToExcelWorkbook(
         rows: rows,
@@ -31,15 +32,19 @@ class AppDataGridExportController {
         exportTableSummaries: exportTableSummaries,
         exportStackedHeaders: exportStackedHeaders,
       );
-      final bytes = workbook.saveAsStream();
-      workbook.dispose();
-      return await _fileExportService.saveFile(
-        bytes: Uint8List.fromList(bytes),
-        fileName: fileName,
-        extension: 'xlsx',
-        namingStrategy: FileNamingStrategy.report,
-        autoOpen: true,
-      );
+
+      try {
+        final bytes = Uint8List.fromList(workbook.saveAsStream());
+        return await _fileExportService.saveFile(
+          bytes: bytes,
+          fileName: fileName,
+          extension: 'xlsx',
+          namingStrategy: FileNamingStrategy.report,
+          autoOpen: true,
+        );
+      } finally {
+        workbook.dispose();
+      }
     } catch (error) {
       return FileExportResult.failure('Excel export failed: $error');
     }
@@ -68,16 +73,19 @@ class AppDataGridExportController {
         fitAllColumnsInOnePage: fitAllColumnsInOnePage,
         canRepeatHeaders: canRepeatHeaders,
       );
-      final bytes = await document.save();
-      document.dispose();
 
-      return await _fileExportService.saveFile(
-        bytes: Uint8List.fromList(bytes),
-        fileName: fileName,
-        extension: 'pdf',
-        namingStrategy: FileNamingStrategy.report,
-        autoOpen: true,
-      );
+      try {
+        final bytes = Uint8List.fromList(await document.save());
+        return await _fileExportService.saveFile(
+          bytes: bytes,
+          fileName: fileName,
+          extension: 'pdf',
+          namingStrategy: FileNamingStrategy.report,
+          autoOpen: true,
+        );
+      } finally {
+        document.dispose();
+      }
     } catch (error) {
       return FileExportResult.failure('PDF export failed: $error');
     }

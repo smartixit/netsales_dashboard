@@ -92,18 +92,14 @@ class SmsRetrieverService {
       }
       if (kDebugMode) {
         debugPrint('====================================================');
-        debugPrint(
-          '[NetSales Dashboard SMS Retriever] App Signature Hash: $signature',
-        );
+        debugPrint('[NetSales SMS Retriever] App Signature Hash: $signature');
         debugPrint('Dynamic injection: Sent automatically in X-App-Signature');
         debugPrint('====================================================');
       }
       return signature;
     } catch (e) {
       if (kDebugMode) {
-        debugPrint(
-          '[NetSales Dashboard SMS Retriever] Failed to get app signature: $e',
-        );
+        debugPrint('[NetSales SMS Retriever] Failed to get app signature: $e');
       }
       return null;
     }

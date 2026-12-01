@@ -1,12 +1,13 @@
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/features/splash/data/datasources/splash_local_data_source.dart';
+import 'package:netsales_dashboard/features/splash/domain/entities/boot_verification_unavailable_exception.dart';
 import 'package:netsales_dashboard/features/splash/domain/repositories/splash_repository.dart';
 
-/// Applies the verified startup decision to the Dashboard route graph.
+/// تطبيق مستودع الإقلاع بالاعتماد على مصدر البيانات المحلي
 class SplashRepositoryImpl implements SplashRepository {
-  const SplashRepositoryImpl(this._dataSource);
-
   final SplashLocalDataSource _dataSource;
+
+  const SplashRepositoryImpl(this._dataSource);
 
   @override
   Future<void> initializeServices() {
@@ -15,15 +16,17 @@ class SplashRepositoryImpl implements SplashRepository {
 
   @override
   Future<String> getBootDestination() async {
-    // Platform Dashboard has no onboarding or Network/POS account-selection flow.
-    // A cached session is accepted only after the API validates it.
     if (_dataSource.isAuthenticated) {
-      final isValidOnServer = await _dataSource.validateSessionWithServer();
-      if (isValidOnServer) {
-        return AppRoutes.dashboard;
-      }
+      final result = await _dataSource.validateSessionWithServer();
+      return switch (result) {
+        SessionValidationResult.valid => AppRoutes.dashboard,
+        SessionValidationResult.unauthorized => AppRoutes.login,
+        SessionValidationResult.forbidden => AppRoutes.unauthorized,
+        SessionValidationResult.unavailable =>
+          throw const BootVerificationUnavailableException(),
+      };
     }
 
-    return AppRoutes.login;
+    return _dataSource.isFirstLaunch ? AppRoutes.onboarding : AppRoutes.welcome;
   }
 }

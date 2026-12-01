@@ -1,7 +1,7 @@
 import 'package:netsales_dashboard/core/config/app_environment.dart';
 
 /// ============================================================================
-/// ثوابت مسارات واجهة برمجة التطبيقات (NetSales Dashboard API V1 Endpoints)
+/// ثوابت مسارات واجهة برمجة التطبيقات (NetSales API V1 Endpoints)
 /// ============================================================================
 /// موثقة ومطابقة 100% لمسارات الباك إند المعتمدة في netsales_api (routes/api.php).
 /// مصنفة حسب القطاعات الوظيفية مع دوال مساعدة للمسارات الديناميكية (Parameterized).
@@ -12,7 +12,7 @@ abstract final class ApiConstants {
   static String get baseUrl => AppEnvironment.apiBaseUrl;
 
   // ── مهلات الاتصال (Timeouts in milliseconds) ──
-  static const int connectTimeout = 15000;
+  static const int connectTimeout = 30000;
   static const int receiveTimeout = 30000;
   static const int sendTimeout = 30000;
 
@@ -20,13 +20,14 @@ abstract final class ApiConstants {
   // 1. البيانات المرجعية وصحة النظام والملفات (Reference, Health & Public Files)
   // ==========================================================================
   static const String healthCheck = '/auth/health-check';
+  static const String filesPathPrefix = '/files/';
   static String file(String path) => '/files/$path';
   static String signedFile(String path) => '/files/signed/$path';
 
   // ==========================================================================
   // 2. المصادقة والجلسات والحساب الشخصي (Authentication & Profile)
   // ==========================================================================
-  static const String login = '/auth/login-to-dashboard';
+  static const String login = '/auth/login-dashboard';
   static const String registerNetwork = '/auth/register-network';
   static const String registerPos = '/auth/register-pos';
   static const String passwordRequestReset = '/auth/password/request-reset';
@@ -36,10 +37,15 @@ abstract final class ApiConstants {
   static const String logout = '/auth/logout';
   static const String logoutOtherDevices = '/auth/logout-other-devices';
   static const String me = '/auth/me';
+  static const String updateOwnProfile = '/auth/profile';
   static const String updatePassword = '/auth/update-password';
+  static const String authProfilePicture = '/auth/profile-picture';
+  static const String request2faOtp = '/auth/2fa/request-otp';
   static const String toggle2fa = '/auth/toggle-2fa';
   static const String authDevices = '/auth/devices';
   static String disconnectDevice(int id) => '/auth/devices/$id';
+  static const String authSessions = '/auth/sessions';
+  static String terminateAuthSession(int id) => '/auth/sessions/$id';
 
   // ==========================================================================
   // 3. خدمات التحقق بالرمز المؤقت (OTP Verification)
@@ -52,10 +58,8 @@ abstract final class ApiConstants {
   // 4. إدارة المستخدمين والحسابات (Users Management)
   // ==========================================================================
   static const String users = '/users';
-  static const String platformRoles = '/roles';
   static const String usersTrashed = '/users/trashed';
   static String user(int id) => '/users/$id';
-  static String userStatus(int id) => '/users/$id/status';
   static String userPermissions(int id) => '/users/$id/permissions';
   static String userProfilePicture(int id) => '/users/$id/profile-picture';
   static String userRestore(int id) => '/users/$id/restore';
@@ -72,9 +76,9 @@ abstract final class ApiConstants {
       '/security/users/$userId/sessions';
   static String securityUserDevices(int userId) =>
       '/security/users/$userId/devices';
-  static const String securityBanUser = '/security/ban-user';
-  static const String securityBanDevice = '/security/ban-device';
-  static String securityUnban(int banId) => '/security/bans/$banId';
+  static const String securityBanUser = '/security/bans/users';
+  static const String securityBanDevice = '/security/bans/devices';
+  static String securityUnban(int banId) => '/security/bans/$banId/unban';
   static String securityTerminateSession(int sessionId) =>
       '/security/sessions/$sessionId/terminate';
 
@@ -84,6 +88,17 @@ abstract final class ApiConstants {
   static const String networks = '/networks';
   static const String networksTrashed = '/networks/trashed';
   static String network(int id) => '/networks/$id';
+  static String networkWorkspaceOverview(int id) =>
+      '/networks/$id/workspace-overview';
+  static String networkMembers(int id) => '/networks/$id/members';
+  static String networkMemberRoles(int id) =>
+      '/networks/$id/members/assignable-roles';
+  static String networkMemberRole(int networkId, int userId) =>
+      '/networks/$networkId/members/$userId/role';
+  static String networkMemberStatus(int networkId, int userId) =>
+      '/networks/$networkId/members/$userId/status';
+  static String networkMember(int networkId, int userId) =>
+      '/networks/$networkId/members/$userId';
   static String networkApprove(int id) => '/networks/$id/approve';
   static String networkReject(int id) => '/networks/$id/reject';
   static String networkRestore(int id) => '/networks/$id/restore';
@@ -101,6 +116,14 @@ abstract final class ApiConstants {
   static const String pos = '/pos';
   static const String posTrashed = '/pos/trashed';
   static String posItem(int id) => '/pos/$id';
+  static String posMembers(int id) => '/pos/$id/members';
+  static String posMemberRoles(int id) => '/pos/$id/members/assignable-roles';
+  static String posMemberRole(int posId, int userId) =>
+      '/pos/$posId/members/$userId/role';
+  static String posMemberStatus(int posId, int userId) =>
+      '/pos/$posId/members/$userId/status';
+  static String posMember(int posId, int userId) =>
+      '/pos/$posId/members/$userId';
   static String posApprove(int id) => '/pos/$id/approve';
   static String posReject(int id) => '/pos/$id/reject';
   static String posRestore(int id) => '/pos/$id/restore';
@@ -115,16 +138,34 @@ abstract final class ApiConstants {
   // ==========================================================================
   static const String networkPos = '/network-pos';
   static String networkPosItem(int id) => '/network-pos/$id';
+  static String networkPosAgreements(int id) => '/network-pos/$id/agreements';
+  static String networkPosAgreement(int id, int agreementId) =>
+      '/network-pos/$id/agreements/$agreementId';
+  static String networkPosAgreementActivate(int id, int agreementId) =>
+      '/network-pos/$id/agreements/$agreementId/activate';
+  static String networkPosAgreementTerminate(int id, int agreementId) =>
+      '/network-pos/$id/agreements/$agreementId/terminate';
+  static String networkPosEvents(int id) => '/network-pos/$id/events';
+  static String networkPosRestore(int id) => '/network-pos/$id/restore';
+  static String networkPosNetworkTrashed(int id) =>
+      '/networks/$id/network-pos/trashed';
+  static String networkPosPosTrashed(int id) => '/pos/$id/network-pos/trashed';
   static String networkPosToggleStatus(int id) =>
       '/network-pos/$id/toggle-status';
   static const String networkPosBatchDelete = '/network-pos/batch-delete';
   static const String networkPosBatchStatus = '/network-pos/batch-status';
   static const String networkPosChallenges = '/network-pos/challenges';
+  static const String networkPosChallengesResolveTarget =
+      '/network-pos/challenges/resolve-target';
+  static const String networkPosChallengesLinkableTargets =
+      '/network-pos/challenges/linkable-targets';
   static const String networkPosChallengesPreview =
       '/network-pos/challenges/preview';
   static const String networkPosChallengesConfirm =
       '/network-pos/challenges/confirm';
   static String networkPosChallengeRevoke(String uuid) =>
+      '/network-pos/challenges/$uuid';
+  static String networkPosChallengeStatus(String uuid) =>
       '/network-pos/challenges/$uuid';
 
   // ==========================================================================
@@ -217,6 +258,7 @@ abstract final class ApiConstants {
   // 13. طلبات شراء كروت الإنترنت (Voucher Requests)
   // ==========================================================================
   static const String voucherRequests = '/requests';
+  static const String voucherRequestsSummary = '/requests/summary';
   static const String voucherRequestsTrashed = '/requests/trashed';
   static String voucherRequest(int id) => '/requests/$id';
   static String voucherRequestPreviewModification(int id) =>
@@ -245,21 +287,13 @@ abstract final class ApiConstants {
   static const String saleInvoicesBatchForceDelete =
       '/sale-invoices/batch-force-delete';
 
-  // ==========================================================================
-  // 14.1. إدارة وتتبع الديون والذمم وسداد الفواتير (POS Debts & Repayments) — Milestone 4-C
-  // ==========================================================================
-  static const String posDebtsSummary = '/pos-debts/summary';
-  static const String posDebtsInvoices = '/pos-debts/invoices';
-  static const String posDebtsRepayments = '/pos-debts/repayments';
-  static String posDebtRepayment(int id) => '/pos-debts/repayments/$id';
-  static String posDebtRepaymentReverse(int id) =>
-      '/pos-debts/repayments/$id/reverse';
   static String posWalletCreditLimit(int id) => '/pos-wallets/$id/credit-limit';
 
   // ==========================================================================
   // 15. المصروفات التشغيلية والبنود والمرفقات (Expenses & Operational Disbursals)
   // ==========================================================================
   static const String expenses = '/expenses';
+  static const String expensesSummary = '/expenses/summary';
   static const String expensesTrashed = '/expenses/trashed';
   static String expense(int id) => '/expenses/$id';
   static String expenseRestore(int id) => '/expenses/$id/restore';
@@ -272,102 +306,6 @@ abstract final class ApiConstants {
   static const String expensesBatchDelete = '/expenses/batch-delete';
   static const String expensesBatchRestore = '/expenses/batch-restore';
   static const String expensesBatchForceDelete = '/expenses/batch-force-delete';
-
-  // ==========================================================================
-  // 16. باقات الاشتراك السحابية لمزودي الشبكات (Subscription Plans)
-  // ==========================================================================
-  static const String subscriptionPlans = '/subscription-plans';
-  static const String subscriptionPlansTrashed = '/subscription-plans/trashed';
-  static String subscriptionPlan(int id) => '/subscription-plans/$id';
-  static String subscriptionPlanToggleStatus(int id) =>
-      '/subscription-plans/$id/toggle-status';
-  static String subscriptionPlanAttachFeature(int id) =>
-      '/subscription-plans/$id/features';
-  static String subscriptionPlanDetachFeature(int id, int featureId) =>
-      '/subscription-plans/$id/features/$featureId';
-  static String subscriptionPlanRestore(int id) =>
-      '/subscription-plans/$id/restore';
-  static String subscriptionPlanForceDelete(int id) =>
-      '/subscription-plans/$id/force';
-  static const String subscriptionPlansBatchDelete =
-      '/subscription-plans/batch-delete';
-  static const String subscriptionPlansBatchRestore =
-      '/subscription-plans/batch-restore';
-  static const String subscriptionPlansBatchForceDelete =
-      '/subscription-plans/batch-force-delete';
-
-  // ==========================================================================
-  // Platform Billing — New multi-currency subscription engine
-  // All endpoints below are scoped under /platform/billing.
-  // ==========================================================================
-  static const String billingCurrencies = '/platform/billing/currencies';
-  static const String billingOverview = '/platform/billing/overview';
-  static const String billingReconciliation =
-      '/platform/billing/reconciliation';
-  static const String billingPlans = '/platform/billing/plans';
-  static const String billingAccounts = '/platform/billing/accounts';
-  static const String billingSubscriptions = '/platform/billing/subscriptions';
-  static String billingSubscription(int id) =>
-      '/platform/billing/subscriptions/$id';
-  static String billingSubscriptionCancel(int id) =>
-      '/platform/billing/subscriptions/$id/cancel';
-  static const String billingInvoices = '/platform/billing/invoices';
-  static const String billingPayments = '/platform/billing/payments';
-  static const String billingPaymentMethods =
-      '/platform/billing/payment-methods';
-  static const String billingTreasuryAccounts =
-      '/platform/billing/treasury-accounts';
-  static const String billingJournalEntries =
-      '/platform/billing/journal-entries';
-  static const String billingExchangeRates = '/platform/billing/exchange-rates';
-  static const String billingConversions = '/platform/billing/conversions';
-  static const String billingProducts = '/platform/billing/products';
-  static String billingPlanVersions(int planId) =>
-      '/platform/billing/plans/$planId/versions';
-  static String billingPlanVersionPrices(int versionId) =>
-      '/platform/billing/plan-versions/$versionId/prices';
-  static String billingPlanVersionFeatures(int versionId) =>
-      '/platform/billing/plan-versions/$versionId/features';
-  static String billingPublishPlanVersion(int versionId) =>
-      '/platform/billing/plan-versions/$versionId/publish';
-  static String billingVerifyPayment(int id) =>
-      '/platform/billing/payments/$id/verify';
-  static String billingRejectPayment(int id) =>
-      '/platform/billing/payments/$id/reject';
-  static String billingVoidInvoice(int id) =>
-      '/platform/billing/invoices/$id/void';
-  static String billingInvoiceCreditNotes(int id) =>
-      '/platform/billing/invoices/$id/credit-notes';
-  static String billingPaymentRefunds(int id) =>
-      '/platform/billing/payments/$id/refunds';
-  static const String billingTrialPolicies =
-      '/platform/billing/policies/trials';
-  static String billingTrialPolicyVersions(int policyId) =>
-      '/platform/billing/policies/trials/$policyId/versions';
-  static const String billingDunningPolicies =
-      '/platform/billing/policies/dunning';
-  static String billingDunningPolicyVersions(int policyId) =>
-      '/platform/billing/policies/dunning/$policyId/versions';
-  static const String billingPendingTrialRedemptions =
-      '/platform/billing/policies/trial-redemptions/pending';
-  static String billingApproveTrialRedemption(int redemptionId) =>
-      '/platform/billing/policies/trial-redemptions/$redemptionId/approve';
-  static String billingRejectTrialRedemption(int redemptionId) =>
-      '/platform/billing/policies/trial-redemptions/$redemptionId/reject';
-  static String billingAdjustSubscriptionTrial(int subscriptionId) =>
-      '/platform/billing/policies/subscriptions/$subscriptionId/trial-adjustments';
-  static String billingCreateTrialPolicyVersion(int policyId) =>
-      '/platform/billing/policies/trials/$policyId/versions';
-  static String billingPublishTrialPolicyVersion(int versionId) =>
-      '/platform/billing/policies/trial-versions/$versionId/publish';
-  static String billingCreateDunningPolicyVersion(int policyId) =>
-      '/platform/billing/policies/dunning/$policyId/versions';
-  static String billingPublishDunningPolicyVersion(int versionId) =>
-      '/platform/billing/policies/dunning-versions/$versionId/publish';
-  static String billingAssignPlanPolicies(int versionId) =>
-      '/platform/billing/policies/plan-versions/$versionId';
-  static String billingAssignPricePolicies(int priceId) =>
-      '/platform/billing/policies/prices/$priceId';
 
   // ==========================================================================
   // 17. كتالوج ميزات النظام (System Features)
@@ -397,49 +335,6 @@ abstract final class ApiConstants {
   static const String bankAccountsBatchRestore = '/bank-accounts/batch-restore';
   static const String bankAccountsBatchForceDelete =
       '/bank-accounts/batch-force-delete';
-
-  // ==========================================================================
-  // 19. طلبات الاشتراك والترقية (Subscription Plan Requests)
-  // ==========================================================================
-  static const String subscriptionPlanRequests = '/subscription-plan-requests';
-  static const String subscriptionPlanRequestsTrashed =
-      '/subscription-plan-requests/trashed';
-  static String subscriptionPlanRequest(int id) =>
-      '/subscription-plan-requests/$id';
-  static String subscriptionPlanRequestReceiptLink(int id) =>
-      '/subscription-plan-requests/$id/receipt-link';
-  static String subscriptionPlanRequestApprove(int id) =>
-      '/subscription-plan-requests/$id/approve';
-  static String subscriptionPlanRequestReject(int id) =>
-      '/subscription-plan-requests/$id/reject';
-  static String subscriptionPlanRequestCancel(int id) =>
-      '/subscription-plan-requests/$id/cancel';
-  static String subscriptionPlanRequestRestore(int id) =>
-      '/subscription-plan-requests/$id/restore';
-  static String subscriptionPlanRequestForceDelete(int id) =>
-      '/subscription-plan-requests/$id/force';
-  static const String subscriptionPlanRequestsBatchDelete =
-      '/subscription-plan-requests/batch-delete';
-  static const String subscriptionPlanRequestsBatchRestore =
-      '/subscription-plan-requests/batch-restore';
-  static const String subscriptionPlanRequestsBatchForceDelete =
-      '/subscription-plan-requests/batch-force-delete';
-
-  // ==========================================================================
-  // 20. اشتراكات مزودي الشبكات وتتبع الحصص (Provider Subscriptions & Feature Quotas)
-  // ==========================================================================
-  static const String providerSubscriptions = '/provider-subscriptions';
-  static String providerSubscription(int id) => '/provider-subscriptions/$id';
-  static String providerSubscriptionActiveForNetwork(int networkId) =>
-      '/provider-subscriptions/network/$networkId/active';
-  static String providerSubscriptionConsumptions(int id) =>
-      '/provider-subscriptions/$id/consumptions';
-  static String providerSubscriptionExtend(int id) =>
-      '/provider-subscriptions/$id/extend';
-  static String providerSubscriptionConsume(int networkId) =>
-      '/provider-subscriptions/network/$networkId/consume';
-  static String providerSubscriptionActivateEarly(int networkId) =>
-      '/provider-subscriptions/network/$networkId/activate-early';
 
   // ==========================================================================
   // 21. تذاكر الدعم الفني والمراسلات (Support Tickets & Communications)
@@ -582,4 +477,71 @@ abstract final class ApiConstants {
   // 31. لوحة القيادة والمؤشرات التجميعية (Dashboard Overview)
   // ==========================================================================
   static const String dashboardOverview = '/dashboard/overview';
+
+  // Operational reports — Network / POS workspaces only.
+  static const String operationalReportCatalog = '/reports/catalog';
+  static const String operationalReports = '/reports';
+  static const String operationalReportSummary = '/reports/summary';
+  static const String operationalReportExports = '/reports/exports';
+  static const String operationalReportPresets = '/reports/presets';
+  static String operationalReportPreset(String presetId) =>
+      '/reports/presets/$presetId';
+  static String operationalReportExportStatus(String exportId) =>
+      '/reports/exports/$exportId';
+  static String operationalReportExportDownload(String exportId) =>
+      '/reports/exports/$exportId/download';
+
+  // Network Billing self-service — Laravel Billing engine is the source of truth.
+  static const String billingCurrencies = '/billing/currencies';
+  static String billingNetworkAccounts(int networkId) =>
+      '/networks/$networkId/billing/accounts';
+  static String billingAccount(int accountId) => '/billing/accounts/$accountId';
+  static String billingAccountPlans(int accountId) =>
+      '/billing/accounts/$accountId/plans';
+  static String billingAccountEntitlements(int accountId) =>
+      '/billing/accounts/$accountId/entitlements';
+  static String billingNetworkReportsCatalog(int networkId) =>
+      '/networks/$networkId/billing/reports/catalog';
+  static String billingNetworkReport(int networkId, String type) =>
+      '/networks/$networkId/billing/reports/$type';
+  static String billingNetworkReportSummary(int networkId, String type) =>
+      '/networks/$networkId/billing/reports/$type/summary';
+  static String billingNetworkReportExport(int networkId, String type) =>
+      '/networks/$networkId/billing/reports/$type/export.csv';
+  static String billingAccountSubscriptions(int accountId) =>
+      '/billing/accounts/$accountId/subscriptions';
+  static String billingAccountInvoices(int accountId) =>
+      '/billing/accounts/$accountId/invoices';
+  static String billingAccountPaymentMethods(int accountId) =>
+      '/billing/accounts/$accountId/payment-methods';
+  static String billingAccountStatement(int accountId) =>
+      '/billing/accounts/$accountId/statement';
+  static String billingAccountPayments(int accountId) =>
+      '/billing/accounts/$accountId/payments';
+  static String billingAccountCreditNotes(int accountId) =>
+      '/billing/accounts/$accountId/credit-notes';
+  static String billingAccountRefunds(int accountId) =>
+      '/billing/accounts/$accountId/refunds';
+  static String billingTrialEligibility(int accountId, int priceId) =>
+      '/billing/accounts/$accountId/prices/$priceId/trial-eligibility';
+  static String billingPurchase(int accountId) =>
+      '/billing/accounts/$accountId/subscriptions';
+  static String billingSubscription(int subscriptionId) =>
+      '/billing/subscriptions/$subscriptionId';
+  static String billingSubscriptionEvents(int subscriptionId) =>
+      '/billing/subscriptions/$subscriptionId/events';
+  static String billingSubscriptionUsage(int subscriptionId) =>
+      '/billing/subscriptions/$subscriptionId/usage';
+  static String billingCancelSubscription(int subscriptionId) =>
+      '/billing/subscriptions/$subscriptionId/cancel';
+  static String billingInvoice(int invoiceId) => '/billing/invoices/$invoiceId';
+  static String billingInvoicePayments(int invoiceId) =>
+      '/billing/invoices/$invoiceId/payments';
+
+  // Immutable operational document snapshots and official PDF artifacts.
+  static const String operationalDocumentSnapshots = '/documents/snapshots';
+  static String operationalDocumentSnapshotArtifact(String snapshotUuid) =>
+      '/documents/snapshots/$snapshotUuid/artifact';
+  static String operationalDocumentSnapshotDownload(String snapshotUuid) =>
+      '/documents/snapshots/$snapshotUuid/download';
 }

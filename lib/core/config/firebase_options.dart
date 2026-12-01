@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
 /// إعدادات تهيئة فايربيس الافتراضية لمنظومة NetSales
-/// متطابقة مع مشروع netsales_dashboard-1e503
+/// متطابقة مع مشروع netsales-1e503
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -34,9 +34,9 @@ class DefaultFirebaseOptions {
     apiKey: 'AIzaSyCZCVHRKz2NP5qyu3_Sce4T7fF0ZE66H_Q',
     appId: '1:735757446098:web:5d84e11b58a0e728d8760b',
     messagingSenderId: '735757446098',
-    projectId: 'netsales_dashboard-1e503',
-    authDomain: 'netsales_dashboard-1e503.firebaseapp.com',
-    storageBucket: 'netsales_dashboard-1e503.firebasestorage.app',
+    projectId: 'netsales-1e503',
+    authDomain: 'netsales-1e503.firebaseapp.com',
+    storageBucket: 'netsales-1e503.firebasestorage.app',
     measurementId: 'G-K8HGPSQBB7',
   );
 
@@ -44,35 +44,35 @@ class DefaultFirebaseOptions {
     apiKey: 'AIzaSyDAUtXtC1T8UEZUaOXPAMr67NaNXcMovI8',
     appId: '1:735757446098:android:8bc4bcf18c1f0ad1d8760b',
     messagingSenderId: '735757446098',
-    projectId: 'netsales_dashboard-1e503',
-    storageBucket: 'netsales_dashboard-1e503.firebasestorage.app',
+    projectId: 'netsales-1e503',
+    storageBucket: 'netsales-1e503.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyA1e98NJfqOWXZ4awlQTSyksSBEhIfolmY',
     appId: '1:735757446098:ios:d567f823c4f15c59d8760b',
     messagingSenderId: '735757446098',
-    projectId: 'netsales_dashboard-1e503',
-    storageBucket: 'netsales_dashboard-1e503.firebasestorage.app',
-    iosBundleId: 'com.smartix.netsales_dashboard',
+    projectId: 'netsales-1e503',
+    storageBucket: 'netsales-1e503.firebasestorage.app',
+    iosBundleId: 'com.smartix.netsales',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyA1e98NJfqOWXZ4awlQTSyksSBEhIfolmY',
     appId: '1:735757446098:ios:d567f823c4f15c59d8760b',
     messagingSenderId: '735757446098',
-    projectId: 'netsales_dashboard-1e503',
-    storageBucket: 'netsales_dashboard-1e503.firebasestorage.app',
-    iosBundleId: 'com.smartix.netsales_dashboard',
+    projectId: 'netsales-1e503',
+    storageBucket: 'netsales-1e503.firebasestorage.app',
+    iosBundleId: 'com.smartix.netsales',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
     apiKey: 'AIzaSyCZCVHRKz2NP5qyu3_Sce4T7fF0ZE66H_Q',
     appId: '1:735757446098:web:59d8560d27bf31ddd8760b',
     messagingSenderId: '735757446098',
-    projectId: 'netsales_dashboard-1e503',
-    authDomain: 'netsales_dashboard-1e503.firebaseapp.com',
-    storageBucket: 'netsales_dashboard-1e503.firebasestorage.app',
+    projectId: 'netsales-1e503',
+    authDomain: 'netsales-1e503.firebaseapp.com',
+    storageBucket: 'netsales-1e503.firebasestorage.app',
     measurementId: 'G-TKWVRPTDVY',
   );
 }

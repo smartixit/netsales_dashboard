@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io' show Platform;
@@ -16,7 +17,8 @@ import 'package:netsales_dashboard/core/enums/notification_type.dart';
 import 'package:netsales_dashboard/core/services/api_service.dart';
 import 'package:netsales_dashboard/core/services/device_service.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
-import 'package:netsales_dashboard/core/services/sound_service.dart';
+import 'package:netsales_dashboard/core/services/request_status_change_notifier.dart';
+import 'package:netsales_dashboard/core/services/notification_count_change_notifier.dart';
 import 'package:netsales_dashboard/core/services/storage_service.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 
@@ -77,6 +79,8 @@ class PushNotificationService extends GetxService {
       );
 
   String? _fcmToken;
+  Map<String, dynamic>? _pendingNavigationData;
+  bool _isNavigationReady = false;
 
   /// رمز الإشعارات الفورية الحالي للجهاز
   String? get fcmToken => _fcmToken;
@@ -90,7 +94,9 @@ class PushNotificationService extends GetxService {
     // على أنظمة سطح المكتب غير المدعومة من FCM نولد رمز جهاز ديسك توب متوافق ومستقر
     if (!isFcmSupported) {
       final deviceUuid = DeviceService.instance.deviceUuid;
-      final fallbackUuid = deviceUuid.isNotEmpty ? deviceUuid : 'dashboard_client';
+      final fallbackUuid = deviceUuid.isNotEmpty
+          ? deviceUuid
+          : 'dashboard_client';
       _fcmToken = 'desktop_windows_$fallbackUuid';
       return _fcmToken!;
     }
@@ -119,12 +125,16 @@ class PushNotificationService extends GetxService {
           options: DefaultFirebaseOptions.currentPlatform,
         );
       } catch (e) {
-        log('⚠️ [PushNotificationService] Firebase.initializeApp skipped or failed: $e');
+        log(
+          '⚠️ [PushNotificationService] Firebase.initializeApp skipped or failed: $e',
+        );
       }
 
       // 2. تسجيل دالة استقبال إشعارات الخلفية (للمنصات المدعومة فقط)
       if (isFcmSupported) {
-        FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+        FirebaseMessaging.onBackgroundMessage(
+          firebaseMessagingBackgroundHandler,
+        );
       }
 
       // 3. تهيئة قنوات وأدوات الإشعارات المحلية (تعمل على كل المنصات بما فيها Windows)
@@ -146,7 +156,9 @@ class PushNotificationService extends GetxService {
       } else {
         // على منصات سطح المكتب، نجهز رمز ديسك توب المتوافق فورياً
         await getOrFetchFcmToken();
-        log('ℹ️ [PushNotificationService] Running on Desktop (Windows/Linux) - using native local notifications & synthetic device token.');
+        log(
+          'ℹ️ [PushNotificationService] Running on Desktop (Windows/Linux) - using native local notifications & synthetic device token.',
+        );
       }
 
       log(
@@ -234,11 +246,8 @@ class PushNotificationService extends GetxService {
     try {
       _fcmToken = await _fcm.getToken();
       if (_fcmToken != null && _fcmToken!.isNotEmpty) {
-        log(
-          '🔑 [PushNotificationService] FCM Token acquired: ${_fcmToken!.substring(0, 16)}...',
-        );
-        // مزامنة الرمز مع الخادم إذا كان المستخدم مسجلاً بالفعل
-        if (SessionService.to.isAuthenticated) {
+        log('🔑 [PushNotificationService] FCM token acquired.');
+        if (SessionService.to.isSessionVerified) {
           await syncTokenWithBackend();
         }
       }
@@ -249,7 +258,7 @@ class PushNotificationService extends GetxService {
           '🔄 [PushNotificationService] FCM Token rotated by Google Services.',
         );
         _fcmToken = newToken;
-        if (SessionService.to.isAuthenticated) {
+        if (SessionService.to.isSessionVerified) {
           await syncTokenWithBackend(force: true);
         }
       });
@@ -260,11 +269,19 @@ class PushNotificationService extends GetxService {
 
   /// مزامنة الرمز الحالي مع الواجهة الخلفية عبر نقطة الوصول /api/v1/notifications/fcm-token
   Future<bool> syncTokenWithBackend({bool force = false}) async {
+    if (!SessionService.to.isAuthenticated ||
+        !SessionService.to.isSessionVerified ||
+        DeviceService.instance.deviceUuid.isEmpty) {
+      return false;
+    }
     final token = _fcmToken;
     if (token == null || token.isEmpty) {
       return false;
     }
 
+    final sessionGeneration = ApiService.sessionGeneration;
+    final sessionId = SessionService.to.currentSessionId;
+    final userId = SessionService.to.currentUser?.userId;
     final storage = StorageService.instance;
     final cachedToken = storage.getString(StorageKeys.fcmTokenStorage);
 
@@ -288,10 +305,32 @@ class PushNotificationService extends GetxService {
       );
 
       if (response.success) {
+        final session = SessionService.to;
+        if (sessionGeneration != ApiService.sessionGeneration ||
+            !session.isAuthenticated ||
+            !session.isSessionVerified ||
+            session.currentSessionId != sessionId ||
+            session.currentUser?.userId != userId ||
+            _fcmToken != token) {
+          log(
+            '⏭️ [PushNotificationService] تجاهل مزامنة رمز FCM من جلسة سابقة.',
+          );
+          return false;
+        }
+
         await storage.setString(StorageKeys.fcmTokenStorage, token);
-        log(
-          '📡 [PushNotificationService] FCM Token synced with server for device: ${device.deviceUuid}',
-        );
+        if (sessionGeneration != ApiService.sessionGeneration ||
+            SessionService.to.currentSessionId != sessionId ||
+            SessionService.to.currentUser?.userId != userId) {
+          if (storage.getString(StorageKeys.fcmTokenStorage) == token) {
+            await storage.remove(StorageKeys.fcmTokenStorage);
+          }
+          log(
+            '⏭️ [PushNotificationService] تغيرت الجلسة أثناء حفظ رمز FCM؛ لن يُعلن نجاح المزامنة القديمة.',
+          );
+          return false;
+        }
+        log('📡 [PushNotificationService] FCM token synced with server.');
         return true;
       }
     } catch (e) {
@@ -308,6 +347,8 @@ class PushNotificationService extends GetxService {
     try {
       await StorageService.instance.remove(StorageKeys.fcmTokenStorage);
       _fcmToken = null;
+      _pendingNavigationData = null;
+      _isNavigationReady = false;
       if (isFcmSupported) {
         await _fcm.deleteToken();
       }
@@ -318,6 +359,16 @@ class PushNotificationService extends GetxService {
   }
 
   /// إعداد مستمعات استقبال الرسائل أثناء فتح التطبيق والتفاعل معها
+  void _notifyRequestBadgeRefresh(Map<String, dynamic> data) {
+    final notificationType = data['notification_type']?.toString();
+    if (notificationType == 'VOUCHER_REQUEST_CREATED' ||
+        notificationType == 'VOUCHER_REQUEST_APPROVED' ||
+        notificationType == 'VOUCHER_REQUEST_REJECTED' ||
+        notificationType == 'VOUCHER_REQUEST_CANCELLED') {
+      RequestStatusChangeNotifier.instance.notifyChanged();
+    }
+  }
+
   void _setupMessageListeners() {
     // 1. استقبال الرسائل أثناء استخدام التطبيق في المقدمة (Foreground)
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
@@ -325,13 +376,19 @@ class PushNotificationService extends GetxService {
         '📥 [PushNotificationService] Foreground Message received: ${message.notification?.title}',
       );
       _showLocalNotification(message);
-      // إطلاق النغمة المميزة فورياً عبر مجرى المنبه لتجاوز الوضع الصامت/الهزاز
-      SoundService.instance.playSound();
+      _notifyRequestBadgeRefresh(message.data);
+
+      // تحديث عداد الإشعارات وقائمة مركز الإشعارات لحظياً
+      // if (Get.isRegistered<NotificationController>()) {
+      //   unawaited(NotificationController.to.onNewNotificationReceived());
+      // }
     });
 
     // 2. التفاعل مع النقر على الإشعار عند عودة التطبيق من الخلفية (Background)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       log('👆 [PushNotificationService] Notification clicked from background.');
+      NotificationCountChangeNotifier.instance.notifyChanged();
+      _notifyRequestBadgeRefresh(message.data);
       _handleMessageNavigation(message);
     });
   }
@@ -344,10 +401,9 @@ class PushNotificationService extends GetxService {
         log(
           '🚀 [PushNotificationService] App launched from terminated state via notification.',
         );
-        // ننتظر قليلاً حتى تكتمل جاهزية شجرة التوجيه والواجهات
-        Future<dynamic>.delayed(const Duration(milliseconds: 600), () {
-          _handleMessageNavigation(initialMessage);
-        });
+        NotificationCountChangeNotifier.instance.notifyChanged();
+        _notifyRequestBadgeRefresh(initialMessage.data);
+        _handleMessageNavigation(initialMessage);
       }
     } catch (e) {
       log('⚠️ [PushNotificationService] Error checking initial message: $e');
@@ -418,16 +474,39 @@ class PushNotificationService extends GetxService {
     }
   }
 
+  /// Called after the app has completed its primary boot/login navigation.
+  void markNavigationReady() {
+    if (!SessionService.to.isAuthenticated ||
+        !SessionService.to.isSessionVerified) {
+      return;
+    }
+    _isNavigationReady = true;
+    _releasePendingNavigation();
+  }
+
+  void _releasePendingNavigation() {
+    final pending = _pendingNavigationData;
+    if (pending == null || !_isNavigationReady) return;
+    _pendingNavigationData = null;
+    _dispatchPayloadNavigation(pending);
+  }
+
   /// توجيه المستخدم للشاشة المناسبة بحسب نوع الإشعار ومعرفه
   void _dispatchPayloadNavigation(Map<String, dynamic> data) {
     if (data.isEmpty) return;
+    if (!SessionService.to.isAuthenticated ||
+        !SessionService.to.isSessionVerified ||
+        !_isNavigationReady) {
+      _pendingNavigationData = Map<String, dynamic>.from(data);
+      return;
+    }
 
     final route = data['route']?.toString();
     final rawType = data['notification_type'] ?? data['entity_type'];
     final entityId = data['entity_id']?.toString() ?? data['id']?.toString();
 
     log(
-      '🎯 [PushNotificationService] Dispatching deep link: type=$rawType, entityId=$entityId',
+      '🎯 [PushNotificationService] Dispatching a verified notification deep link.',
     );
 
     // 1. التوجيه المباشر بالمسار الصريح إن وُجد

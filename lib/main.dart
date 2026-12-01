@@ -6,12 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:desktop_windowing/desktop_windowing.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/bindings/initial_binding.dart';
 import 'package:netsales_dashboard/core/constants/app_constants.dart';
-import 'package:netsales_dashboard/core/config/desktop_windowing_config.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/routing/app_pages.dart';
@@ -19,12 +17,12 @@ import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/services/app_crypto_service.dart';
 import 'package:netsales_dashboard/core/services/device_service.dart';
 import 'package:netsales_dashboard/core/services/internet_connection_service.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
-import 'package:netsales_dashboard/core/services/locale_service.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/core/services/public_settings_service.dart';
 import 'package:netsales_dashboard/core/services/push_notification_service.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
+import 'package:netsales_dashboard/core/services/workspace_service.dart';
+import 'package:netsales_dashboard/core/services/sms_retriever_service.dart';
 import 'package:netsales_dashboard/core/services/storage_service.dart';
 import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
@@ -32,6 +30,7 @@ import 'package:netsales_dashboard/core/utils/system_ui_style_resolver.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
+import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales_dashboard/widgets/interactions/custome_theme_switcher.dart';
 import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
@@ -126,12 +125,11 @@ void main() async {
   // 2. تهيئة خدمات المظهر والهوية والصلاحيات الفورية
   await ThemeService.instance.init();
   Get.put<ThemeService>(ThemeService.instance, permanent: true);
-  await LocaleService.instance.init();
-  Get.put<LocaleService>(LocaleService.instance, permanent: true);
 
   Get.put<PermissionService>(PermissionService.instance, permanent: true);
-  await SessionService.instance.init();
+  Get.put<WorkspaceService>(WorkspaceService.instance, permanent: true);
   Get.put<SessionService>(SessionService.instance, permanent: true);
+
   // 3. تسجيل الخدمات العامة الدائمة في حاوية GetX لضمان استقرار التبعيات
   Get.put<DeviceService>(DeviceService.instance, permanent: true);
   Get.put<AppCryptoService>(AppCryptoService.instance, permanent: true);
@@ -148,44 +146,34 @@ void main() async {
     permanent: true,
   );
 
-  // Desktop Dashboard windows are not orientation-locked. Mobile system UI
-  // configuration is intentionally not applied to this standalone app.
-
-  // Configure the desktop window before the first visible Flutter frame.
-  final windowing = DesktopWindowingController(config: desktopWindowingConfig);
-  try {
-    await windowing.initialize();
-    Get.put<DesktopWindowingController>(windowing, permanent: true);
-  } catch (error, stackTrace) {
-    log('Desktop window initialization failed: $error', stackTrace: stackTrace);
+  // 4. تهيئة استرجاع بصمة التطبيق لنظام أندرويد في الخلفية دون تعطيل
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    unawaited(SmsRetrieverService.instance.initSignature());
   }
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(windowing.show());
-  });
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.portraitUp,
+  ]);
 
-  // 5. إطلاق الواجهة الرئيسية فوراً (Instant Native Splash Dismissal & Fast First Frame)
-  // ملاحظة: الخدمات الثقيلة (Firebase/FCM, Libsodium, DeviceInfo, Ping) تُهيأ
-  // بالتوازي وبشكل غير حاجب داخل SplashController أثناء دوران شاشة الإقلاع الأنيقة.
-  runApp(MyApp(windowing: windowing));
+  // Edge-to-Edge (Android 15+ standard) — Guaranteed modern system bars
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
+  // 5. إطلاق الواجهة الرئيسية فوراً. استعادة الجلسة مؤجلة إلى Splash
+  // حتى تكتمل بصمة الجهاز والاتصال قبل أي طلب أو مزامنة تعتمد عليهما.
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.windowing});
-
-  final DesktopWindowingController windowing;
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeService = ThemeService.to;
-    final localeService = LocaleService.to;
 
     return ScreenUtilInit(
-      designSize: const Size(1440, 900),
-      // Desktop and responsive Web layouts use logical pixels + AppBreakpoints.
-      // Keep ScreenUtil only as a compatibility shim for legacy leaf widgets.
-      enableScaleWH: () => false,
-      enableScaleText: () => false,
+      designSize: const Size(375, 812),
+      minTextAdapt: true,
       builder: (context, child) {
         return Obx(() {
           return GetMaterialApp(
@@ -194,28 +182,16 @@ class MyApp extends StatelessWidget {
             theme: AppThemes.light,
             darkTheme: AppThemes.dark,
             themeMode: themeService.themeMode,
-            locale: localeService.locale,
             initialBinding: InitialBinding(),
             initialRoute: AppPages.initial,
             getPages: AppPages.routes,
-            routingCallback: (routing) {
-              if (routing != null) {
-                unawaited(windowing.applyRoute(routing.current));
-                if (Get.isRegistered<PlatformDashboardController>()) {
-                  Get.find<PlatformDashboardController>().setActiveRoute(
-                    routing.current,
-                  );
-                }
-              }
-            },
             unknownRoute: GetPage(
               name: AppRoutes.notFound,
-              page: () => const Scaffold(
-                body: Center(child: Text('الصفحة غير موجودة')),
-              ),
+              page: () => const CustomNotFoundState(),
             ),
             defaultTransition: Transition.fadeIn,
-            transitionDuration: AppMotion.page,
+            transitionDuration: AppMotion.normal,
+            locale: const Locale('ar'),
             supportedLocales: const [Locale('en'), Locale('ar')],
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
@@ -223,6 +199,7 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
               FormBuilderLocalizations.delegate,
             ],
+            textDirection: TextDirection.rtl,
             builder: (ctx, appChild) {
               final mediaQuery = MediaQuery.of(ctx);
               // تحديد نطاق أمان لحجم الخط بين 85% كحد أدنى و115% كحد أقصى

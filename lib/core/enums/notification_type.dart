@@ -1,6 +1,9 @@
+import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/enums/app_workspace.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/core/services/workspace_service.dart';
 
-/// أنواع الإشعارات الرسمية المعتمدة لنظام NetSales Dashboard (22 نوعاً مطابقاً لـ NotificationType في netsales_api)
+/// أنواع الإشعارات الرسمية المعتمدة لنظام NetSales والمتوافقة مع NotificationType في netsales_api
 enum NotificationType {
   saleInvoiceCreated('SALE_INVOICE_CREATED'),
   saleInvoiceCompleted('SALE_INVOICE_COMPLETED'),
@@ -24,6 +27,18 @@ enum NotificationType {
   securityPasswordChanged('SECURITY_PASSWORD_CHANGED'),
   systemAnnouncement('SYSTEM_ANNOUNCEMENT'),
   generalInfo('GENERAL_INFO'),
+  billingInvoicePaymentReminder('BILLING_INVOICE_PAYMENT_REMINDER'),
+  billingSubscriptionRenewalReminder('BILLING_SUBSCRIPTION_RENEWAL_REMINDER'),
+  billingInvoiceIssued('BILLING_INVOICE_ISSUED'),
+  billingPaymentVerified('BILLING_PAYMENT_VERIFIED'),
+  billingPaymentRejected('BILLING_PAYMENT_REJECTED'),
+  billingSubscriptionActivated('BILLING_SUBSCRIPTION_ACTIVATED'),
+  billingSubscriptionCanceled('BILLING_SUBSCRIPTION_CANCELED'),
+  billingSubscriptionCancellationScheduled(
+    'BILLING_SUBSCRIPTION_CANCELLATION_SCHEDULED',
+  ),
+  billingCreditNoteIssued('BILLING_CREDIT_NOTE_ISSUED'),
+  billingRefundCompleted('BILLING_REFUND_COMPLETED'),
   unknown('UNKNOWN');
 
   final String value;
@@ -44,27 +59,114 @@ enum NotificationType {
 
   bool get isKnown => this != NotificationType.unknown;
 
-  String get defaultRoute {
+  /// التصنيف العام لنوع الإشعار (مطابق لتصنيفات الباكيند)
+  String get category {
     switch (this) {
       case NotificationType.saleInvoiceCreated:
       case NotificationType.saleInvoiceCompleted:
       case NotificationType.saleInvoiceCancelled:
-        return AppRoutes.dashboard;
+      case NotificationType.walletDeposit:
+      case NotificationType.walletWithdrawal:
+      case NotificationType.walletTransfer:
+      case NotificationType.billingInvoicePaymentReminder:
+      case NotificationType.billingSubscriptionRenewalReminder:
+      case NotificationType.billingInvoiceIssued:
+      case NotificationType.billingPaymentVerified:
+      case NotificationType.billingPaymentRejected:
+      case NotificationType.billingSubscriptionActivated:
+      case NotificationType.billingSubscriptionCanceled:
+      case NotificationType.billingSubscriptionCancellationScheduled:
+      case NotificationType.billingCreditNoteIssued:
+      case NotificationType.billingRefundCompleted:
+        return 'FINANCIAL';
+
       case NotificationType.voucherRequestCreated:
       case NotificationType.voucherRequestApproved:
       case NotificationType.voucherRequestRejected:
       case NotificationType.voucherRequestCancelled:
-        return AppRoutes.dashboard;
-      case NotificationType.walletDeposit:
-      case NotificationType.walletWithdrawal:
-      case NotificationType.walletTransfer:
-        return AppRoutes.dashboard;
+      case NotificationType.networkApproved:
+      case NotificationType.networkRejected:
+      case NotificationType.posApproved:
+      case NotificationType.posRejected:
+        return 'OPERATIONAL';
+
+      case NotificationType.supportTicketCreated:
+      case NotificationType.supportTicketReplied:
+      case NotificationType.supportTicketClosed:
+        return 'SUPPORT';
+
       case NotificationType.securityLoginAlert:
       case NotificationType.securityDeviceBlocked:
       case NotificationType.securityPasswordChanged:
-        return AppRoutes.dashboard;
-      default:
-        return AppRoutes.dashboard;
+        return 'SECURITY';
+
+      case NotificationType.systemAnnouncement:
+      case NotificationType.generalInfo:
+      case NotificationType.unknown:
+        return 'SYSTEM';
+    }
+  }
+
+  String get defaultRoute {
+    final isPos =
+        (Get.isRegistered<WorkspaceService>()
+            ? WorkspaceService.to.activeWorkspace
+            : WorkspaceService.instance.activeWorkspace) ==
+        AppWorkspace.pos;
+
+    switch (this) {
+      case NotificationType.saleInvoiceCreated:
+      case NotificationType.saleInvoiceCompleted:
+      case NotificationType.saleInvoiceCancelled:
+        return isPos ? AppRoutes.purchaseInvoices : AppRoutes.wholesaleInvoices;
+
+      case NotificationType.voucherRequestCreated:
+      case NotificationType.voucherRequestApproved:
+      case NotificationType.voucherRequestRejected:
+      case NotificationType.voucherRequestCancelled:
+        return isPos
+            ? AppRoutes.procurementOrders
+            : AppRoutes.supplyRequestsReview;
+
+      case NotificationType.walletDeposit:
+      case NotificationType.walletWithdrawal:
+      case NotificationType.walletTransfer:
+        return isPos
+            ? AppRoutes.posWalletStatement
+            : AppRoutes.networkWalletStatement;
+
+      case NotificationType.networkApproved:
+      case NotificationType.networkRejected:
+        return isPos
+            ? AppRoutes.linkedNetworksCatalog
+            : AppRoutes.networkWorkspace;
+
+      case NotificationType.posApproved:
+      case NotificationType.posRejected:
+        return isPos ? AppRoutes.posWorkspace : AppRoutes.posDirectory;
+
+      case NotificationType.securityLoginAlert:
+      case NotificationType.securityDeviceBlocked:
+      case NotificationType.securityPasswordChanged:
+        return AppRoutes.activeSessions;
+
+      case NotificationType.systemAnnouncement:
+      case NotificationType.generalInfo:
+      case NotificationType.supportTicketCreated:
+      case NotificationType.supportTicketReplied:
+      case NotificationType.supportTicketClosed:
+      case NotificationType.billingInvoicePaymentReminder:
+      case NotificationType.billingSubscriptionRenewalReminder:
+      case NotificationType.billingInvoiceIssued:
+      case NotificationType.billingPaymentVerified:
+      case NotificationType.billingPaymentRejected:
+      case NotificationType.billingSubscriptionActivated:
+      case NotificationType.billingSubscriptionCanceled:
+      case NotificationType.billingSubscriptionCancellationScheduled:
+      case NotificationType.billingCreditNoteIssued:
+      case NotificationType.billingRefundCompleted:
+      case NotificationType.unknown:
+        return '';
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 import 'package:netsales_dashboard/widgets/dialogs/widgets/dialog_icon_header.dart';
 
@@ -17,6 +18,7 @@ class DialogActionBar extends StatelessWidget {
   final String? secondaryActionLabel;
   final VoidCallback? onSecondaryAction;
   final dynamic secondaryActionIcon;
+  final bool autoCloseOnConfirm;
 
   const DialogActionBar({
     super.key,
@@ -28,6 +30,7 @@ class DialogActionBar extends StatelessWidget {
     this.secondaryActionLabel,
     this.onSecondaryAction,
     this.secondaryActionIcon,
+    this.autoCloseOnConfirm = true,
   });
 
   @override
@@ -57,7 +60,9 @@ class DialogActionBar extends StatelessWidget {
                     text: confirmLabel,
                     width: double.infinity,
                     onPressed: () {
-                      Get.back(result: true);
+                      if (autoCloseOnConfirm) {
+                        Get.back(result: true);
+                      }
                       onConfirm?.call();
                     },
                   )
@@ -65,7 +70,9 @@ class DialogActionBar extends StatelessWidget {
                     text: confirmLabel,
                     width: double.infinity,
                     onPressed: () {
-                      Get.back(result: true);
+                      if (autoCloseOnConfirm) {
+                        Get.back(result: true);
+                      }
                       onConfirm?.call();
                     },
                   ),
@@ -83,6 +90,7 @@ class DialogActionBar extends StatelessWidget {
                       ? 'حسناً'
                       : 'إلغاء'),
               width: double.infinity,
+              foregroundColor: context.colors.onSurface.withValues(alpha: 0.6),
               onPressed: () {
                 Get.back(result: false);
                 onCancel?.call();

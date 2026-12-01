@@ -97,7 +97,8 @@ class FormValidators {
   static FormFieldValidator<String> addressValidator({
     String? fieldName,
     int minWordsCount = 1,
-    int maxWordsCount = 255,
+    int maxWordsCount = 10,
+    int maxLength = 150,
     bool isRequired = false,
   }) {
     return _transform(
@@ -108,6 +109,11 @@ class FormValidators {
           minWordsCount,
           errorText:
               'العنوان يجب ان يكون مكون من $minWordsCount كلمة على الاقل',
+          checkNullOrEmpty: false,
+        ),
+        FormBuilderValidators.maxLength(
+          maxLength,
+          errorText: 'العنوان يجب ان لا يزيد عن $maxLength حرف',
           checkNullOrEmpty: false,
         ),
         FormBuilderValidators.maxWordsCount(
@@ -175,7 +181,7 @@ class FormValidators {
   static FormFieldValidator<String> descriptionValidator({
     String? fieldName,
     int minLength = 3,
-    int maxLength = 255,
+    int maxLength = 150,
     bool isRequired = true,
   }) {
     return _transform(
@@ -201,14 +207,63 @@ class FormValidators {
   static FormFieldValidator<String> integerValidator({
     String? fieldName,
     bool isRequired = true,
+    int? minValue,
+    int? maxValue,
   }) {
-    return FormBuilderValidators.compose([
-      if (isRequired) required(fieldName: fieldName),
-      FormBuilderValidators.integer(
-        errorText: '$fieldName يجب ان يكون عدد صحيح',
-        checkNullOrEmpty: false,
-      ),
-    ]);
+    final name = fieldName ?? 'هذا الحقل';
+    return _transform(
+      (value) => value.replaceAll(',', '').trim(),
+      FormBuilderValidators.compose([
+        if (isRequired) required(fieldName: name),
+        FormBuilderValidators.integer(
+          errorText: '$name يجب ان يكون عدد صحيح',
+          checkNullOrEmpty: false,
+        ),
+        if (minValue != null)
+          FormBuilderValidators.min(
+            minValue,
+            errorText: '$name يجب ان يكون أكبر من أو يساوي $minValue',
+            checkNullOrEmpty: false,
+          ),
+        if (maxValue != null)
+          FormBuilderValidators.max(
+            maxValue,
+            errorText: '$name يجب ان يكون أقل من أو يساوي $maxValue',
+            checkNullOrEmpty: false,
+          ),
+      ]),
+    );
+  }
+
+  /// التحقق من صحة كمية الكروت أو الوحدات المطلوبة (عدد صحيح موجب > 0)
+  static FormFieldValidator<String> positiveIntegerValidator({
+    String? fieldName,
+    bool isRequired = true,
+    int min = 1,
+    int? max,
+  }) {
+    final name = fieldName ?? 'الكمية';
+    return _transform(
+      (value) => value.replaceAll(',', '').trim(),
+      FormBuilderValidators.compose([
+        if (isRequired) required(fieldName: name),
+        FormBuilderValidators.integer(
+          errorText: '$name يجب أن تكون عدداً صحيحاً',
+          checkNullOrEmpty: false,
+        ),
+        FormBuilderValidators.min(
+          min,
+          errorText: '$name يجب أن تكون $min على الأقل',
+          checkNullOrEmpty: false,
+        ),
+        if (max != null)
+          FormBuilderValidators.max(
+            max,
+            errorText: '$name يجب ألا تتجاوز $max',
+            checkNullOrEmpty: false,
+          ),
+      ]),
+    );
   }
 
   static FormFieldValidator<String> doubleValidator({
@@ -295,7 +350,7 @@ class FormValidators {
     String? fieldName,
     String? startsWith,
     int? minLength = 1,
-    int? maxLength = 255,
+    int? maxLength = 150,
     int? minWordsCount = 1,
     int? maxWordsCount,
     bool isRequired = true,

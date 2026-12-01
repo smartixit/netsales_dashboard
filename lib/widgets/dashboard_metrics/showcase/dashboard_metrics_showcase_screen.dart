@@ -378,7 +378,7 @@ class _DashboardMetricsShowcaseContent extends StatelessWidget {
                           SizedBox(height: AppSpacing.xxl),
                           Center(
                             child: Text(
-                              'NetSales Dashboard • Dashboard Metrics',
+                              'NetSales • Dashboard Metrics',
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(color: colors.onSurfaceVariant),
                             ),
@@ -457,7 +457,7 @@ class _ShowcaseHeroCard extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: Text(
-              'مساحة مخصصة لتقييم مظهر بطاقات KPI وسلوكها قبل اعتمادها في شاشات NetSales Dashboard التشغيلية والمالية.',
+              'مساحة مخصصة لتقييم مظهر بطاقات KPI وسلوكها قبل اعتمادها في شاشات NetSales التشغيلية والمالية.',
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: foreground.withValues(alpha: 0.92)),
             ),

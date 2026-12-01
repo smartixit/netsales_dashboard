@@ -6,7 +6,6 @@ import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/core/themes/app_breakpoints.dart';
 import 'package:netsales_dashboard/features/auth/presentation/widgets/login_brand_panel.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_theme_toggle_button.dart';
-import 'package:netsales_dashboard/widgets/dashboard_layout/desktop_title_bar.dart';
 
 /// الهيكل التفاعلي المشترك لواجهات الدخول في بيئة Windows Desktop.
 ///
@@ -45,7 +44,6 @@ class AuthScaffold extends StatelessWidget {
 
           return Column(
             children: [
-              const DesktopTitleBar(),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, innerConstraints) {

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// ============================================================================
 /// نظام الألوان الموحد المركزي للمشروع بالكامل (Enterprise Unified Colors)
 /// ============================================================================
-/// يمثل المرجع الحصري والشامل لكافة ألوان التطبيق في مشروعي NetSales Dashboard و NetSales Dashboard API.
+/// يمثل المرجع الحصري والشامل لكافة ألوان التطبيق في مشروعي NetSales و NetSales API.
 /// يدعم الوضعين الفاتح والداكن (Light & Dark) ديناميكياً بدون أي تكرار أو تشتت.
 class AppColors {
   // ── 1. Primary Colors (هوية النظام الأساسية) ──
@@ -107,6 +107,18 @@ class AppColors {
   final LinearGradient warningGradient;
   final LinearGradient infoGradient;
 
+  // ── 15. Executive Brand & Hero Tokens (توكنز الهوية القيادية والترويسة) ──
+  final LinearGradient executiveHeroGradient;
+  final Color executiveGoldAccent;
+  final Color executiveGoldIcon;
+  final Color emeraldDark;
+  final Color emeraldDeep;
+  final Color emeraldGlow;
+  final Color skyAccent;
+  final Color purpleAccent;
+  final Color amberAccent;
+  final Color roseAccent;
+
   const AppColors({
     required this.primary,
     required this.onPrimary,
@@ -181,6 +193,16 @@ class AppColors {
     required this.errorGradient,
     required this.warningGradient,
     required this.infoGradient,
+    required this.executiveHeroGradient,
+    required this.executiveGoldAccent,
+    required this.executiveGoldIcon,
+    required this.emeraldDark,
+    required this.emeraldDeep,
+    required this.emeraldGlow,
+    required this.skyAccent,
+    required this.purpleAccent,
+    required this.amberAccent,
+    required this.roseAccent,
   });
 
   /// ── الوصول الموحد التلقائي حسب الثيم النشط في الشاشة ──
@@ -193,88 +215,88 @@ class AppColors {
   // لوحة ألوان الوضع الفاتح (Light Palette)
   // ===========================================================================
   static const lightColors = AppColors(
-    primary: Color(0xFF0D7A5F),
+    primary: Color(0xFF059669),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFD8EFE5),
-    onPrimaryContainer: Color(0xFF064B38),
-    primaryFixed: Color(0xFFD8EFE5),
-    primaryFixedDim: Color(0xFFB6E3D0),
-    onPrimaryFixed: Color(0xFF064B38),
-    onPrimaryFixedVariant: Color(0xFF0B654A),
+    primaryContainer: Color(0xFFD1FAE5),
+    onPrimaryContainer: Color(0xFF064E3B),
+    primaryFixed: Color(0xFFD1FAE5),
+    primaryFixedDim: Color(0xFFA7F3D0),
+    onPrimaryFixed: Color(0xFF064E3B),
+    onPrimaryFixedVariant: Color(0xFF047857),
 
-    secondary: Color(0xFF28748B),
+    secondary: Color(0xFF0D9488),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFDCEEF2),
-    onSecondaryContainer: Color(0xFF164653),
-    secondaryFixed: Color(0xFFDCEEF2),
-    secondaryFixedDim: Color(0xFFB8DDE5),
-    onSecondaryFixed: Color(0xFF164653),
-    onSecondaryFixedVariant: Color(0xFF1E6075),
+    secondaryContainer: Color(0xFFCCFBF1),
+    onSecondaryContainer: Color(0xFF115E59),
+    secondaryFixed: Color(0xFFCCFBF1),
+    secondaryFixedDim: Color(0xFF99F6E4),
+    onSecondaryFixed: Color(0xFF115E59),
+    onSecondaryFixedVariant: Color(0xFF0F766E),
 
-    tertiary: Color(0xFF6876A8),
+    tertiary: Color(0xFF10B981),
     onTertiary: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFE8EAF6),
-    onTertiaryContainer: Color(0xFF303B69),
-    tertiaryFixed: Color(0xFFE8EAF6),
-    tertiaryFixedDim: Color(0xFFD1D5ED),
-    onTertiaryFixed: Color(0xFF303B69),
-    onTertiaryFixedVariant: Color(0xFF4A5688),
+    tertiaryContainer: Color(0xFFD1FAE5),
+    onTertiaryContainer: Color(0xFF064E3B),
+    tertiaryFixed: Color(0xFFD1FAE5),
+    tertiaryFixedDim: Color(0xFFA7F3D0),
+    onTertiaryFixed: Color(0xFF064E3B),
+    onTertiaryFixedVariant: Color(0xFF059669),
 
-    error: Color(0xFFB93832),
+    error: Color(0xFFDC2626),
     onError: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFFFCE4E1),
-    onErrorContainer: Color(0xFF611C18),
-    onErrorVariant: Color(0xFFFFDAD6),
+    errorContainer: Color(0xFFFEE2E2),
+    onErrorContainer: Color(0xFF991B1B),
+    onErrorVariant: Color(0xFFFEE2E2),
 
-    success: Color(0xFF17764F),
+    success: Color(0xFF059669),
     onSuccess: Color(0xFFFFFFFF),
-    successContainer: Color(0xFFDDF1E6),
-    onSuccessContainer: Color(0xFF145238),
-    onSuccessVariant: Color(0xFFC8E6C9),
+    successContainer: Color(0xFFD1FAE5),
+    onSuccessContainer: Color(0xFF064E3B),
+    onSuccessVariant: Color(0xFFD1FAE5),
 
-    warning: Color(0xFF9A6819),
+    warning: Color(0xFFD97706),
     onWarning: Color(0xFFFFFFFF),
-    warningContainer: Color(0xFFF7EBCF),
-    onWarningContainer: Color(0xFF69470F),
-    onWarningVariant: Color(0xFFFFE0B2),
+    warningContainer: Color(0xFFFEF3C7),
+    onWarningContainer: Color(0xFF92400E),
+    onWarningVariant: Color(0xFFFEF3C7),
 
-    info: Color(0xFF326FA8),
+    info: Color(0xFF2563EB),
     onInfo: Color(0xFFFFFFFF),
-    infoContainer: Color(0xFFE0ECF7),
-    onInfoContainer: Color(0xFF244D75),
-    onInfoVariant: Color(0xFFBBDEFB),
+    infoContainer: Color(0xFFDBEAFE),
+    onInfoContainer: Color(0xFF1E40AF),
+    onInfoVariant: Color(0xFFDBEAFE),
 
-    surface: Color(0xFFF7FAF8),
-    onSurface: Color(0xFF18251E),
-    surfaceVariant: Color(0xFFE7EEE9),
-    onSurfaceVariant: Color(0xFF53655A),
-    surfaceTint: Color(0xFF0D7A5F),
-    surfaceDim: Color(0xFFE2EAE5),
+    surface: Color(0xFFFFFFFF),
+    onSurface: Color(0xFF0F172A),
+    surfaceVariant: Color(0xFFF1F5F9),
+    onSurfaceVariant: Color(0xFF475569),
+    surfaceTint: Color(0xFF059669),
+    surfaceDim: Color(0xFFE2E8F0),
     surfaceBright: Color(0xFFFFFFFF),
     surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFF2F6F3),
-    surfaceContainer: Color(0xFFECF2EE),
-    surfaceContainerHigh: Color(0xFFE6EEE9),
-    surfaceContainerHighest: Color(0xFFDDE7E0),
+    surfaceContainerLow: Color(0xFFF8FAFC),
+    surfaceContainer: Color(0xFFF1F5F9),
+    surfaceContainerHigh: Color(0xFFE2E8F0),
+    surfaceContainerHighest: Color(0xFFCBD5E1),
 
-    background: Color(0xFFF3F6F4),
-    onBackground: Color(0xFF18251E),
+    background: Color(0xFFF8FAFC),
+    onBackground: Color(0xFF0F172A),
 
-    inverseSurface: Color(0xFF2D312F),
-    onInverseSurface: Color(0xFFEFF1EF),
-    inversePrimary: Color(0xFF8CD6C2),
+    inverseSurface: Color(0xFF1E293B),
+    onInverseSurface: Color(0xFFF8FAFC),
+    inversePrimary: Color(0xFF34D399),
 
-    outline: Color(0xFF718078),
-    outlineVariant: Color(0xFFD5E0D9),
-    shadow: Color(0xFF000000),
+    outline: Color(0xFF94A3B8),
+    outlineVariant: Color(0xFFE2E8F0),
+    shadow: Color(0x0F0F172A),
     scrim: Color(0xFF000000),
 
-    disabled: Color(0xFFBFC9C4),
-    onDisabled: Color(0xFF6F7975),
+    disabled: Color(0xFFCBD5E1),
+    onDisabled: Color(0xFF94A3B8),
 
-    divider: Color(0xFFE0E8E3),
+    divider: Color(0xFFE2E8F0),
 
-    primaryGradient: [Color(0xFF0D7A5F), Color(0xFF28748B), Color(0xFF6876A8)],
+    primaryGradient: [Color(0xFF059669), Color(0xFF10B981), Color(0xFF34D399)],
     successGradient: LinearGradient(
       colors: [Color(0xFF10B981), Color(0xFF059669)],
     ),
@@ -287,94 +309,108 @@ class AppColors {
     infoGradient: LinearGradient(
       colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
     ),
+    executiveHeroGradient: LinearGradient(
+      begin: Alignment.topRight,
+      end: Alignment.bottomLeft,
+      colors: [Color(0xFF087F68), Color(0xFF075B55), Color(0xFF123F49)],
+    ),
+    executiveGoldAccent: Color(0xFFFFD98A),
+    executiveGoldIcon: Color(0xFFFFE7B0),
+    emeraldDark: Color(0xFF087F68),
+    emeraldDeep: Color(0xFF064F43),
+    emeraldGlow: Color(0xFF10B981),
+    skyAccent: Color(0xFF0284C7),
+    purpleAccent: Color(0xFF7C3AED),
+    amberAccent: Color(0xFFD97706),
+    roseAccent: Color(0xFFBE123C),
   );
 
   // ===========================================================================
-  // لوحة ألوان الوضع الداكن (Dark Palette)
+  // لوحة ألوان الوضع الداكن (Dark Palette - VIP Obsidian & Emerald)
   // ===========================================================================
   static const darkColors = AppColors(
-    primary: Color(0xFF35B98A),
-    onPrimary: Color(0xFF062B20),
-    primaryContainer: Color(0xFF174D3B),
-    onPrimaryContainer: Color(0xFFC4F2DE),
-    primaryFixed: Color(0xFFD8EFE5),
-    primaryFixedDim: Color(0xFFB6E3D0),
-    onPrimaryFixed: Color(0xFF064B38),
-    onPrimaryFixedVariant: Color(0xFF0B654A),
+    primary: Color(0xFF10B981),
+    onPrimary: Color(0xFF022C22),
+    primaryContainer: Color(0xFF064E3B),
+    onPrimaryContainer: Color(0xFFA7F3D0),
+    primaryFixed: Color(0xFFD1FAE5),
+    primaryFixedDim: Color(0xFFA7F3D0),
+    onPrimaryFixed: Color(0xFF064E3B),
+    onPrimaryFixedVariant: Color(0xFF10B981),
 
-    secondary: Color(0xFF6AB1C7),
-    onSecondary: Color(0xFF082D37),
-    secondaryContainer: Color(0xFF244B58),
-    onSecondaryContainer: Color(0xFFDDF4FA),
-    secondaryFixed: Color(0xFFDCEEF2),
-    secondaryFixedDim: Color(0xFFB8DDE5),
-    onSecondaryFixed: Color(0xFF164653),
-    onSecondaryFixedVariant: Color(0xFF1E6075),
+    secondary: Color(0xFF14B8A6),
+    onSecondary: Color(0xFF042F2E),
+    secondaryContainer: Color(0xFF115E59),
+    onSecondaryContainer: Color(0xFF99F6E4),
+    secondaryFixed: Color(0xFFCCFBF1),
+    secondaryFixedDim: Color(0xFF99F6E4),
+    onSecondaryFixed: Color(0xFF115E59),
+    onSecondaryFixedVariant: Color(0xFF14B8A6),
 
-    tertiary: Color(0xFFAAA8DC),
-    onTertiary: Color(0xFF28274D),
-    tertiaryContainer: Color(0xFF45436F),
-    onTertiaryContainer: Color(0xFFE8EAF6),
-    tertiaryFixed: Color(0xFFE8EAF6),
-    tertiaryFixedDim: Color(0xFFD1D5ED),
-    onTertiaryFixed: Color(0xFF303B69),
-    onTertiaryFixedVariant: Color(0xFF4A5688),
+    tertiary: Color(0xFF34D399),
+    onTertiary: Color(0xFF022C22),
+    tertiaryContainer: Color(0xFF065F46),
+    onTertiaryContainer: Color(0xFFD1FAE5),
+    tertiaryFixed: Color(0xFFD1FAE5),
+    tertiaryFixedDim: Color(0xFFA7F3D0),
+    onTertiaryFixed: Color(0xFF022C22),
+    onTertiaryFixedVariant: Color(0xFF059669),
 
-    error: Color(0xFFFFB4AB),
-    onError: Color(0xFF690005),
-    errorContainer: Color(0xFF93000A),
-    onErrorContainer: Color(0xFFFFDAD6),
-    onErrorVariant: Color(0xFFFFDAD6),
+    error: Color(0xFFF87171),
+    onError: Color(0xFF450A0A),
+    errorContainer: Color(0xFF7F1D1D),
+    onErrorContainer: Color(0xFFFEE2E2),
+    onErrorVariant: Color(0xFFFEE2E2),
 
-    success: Color(0xFF81C784),
-    onSuccess: Color(0xFF1B5E20),
-    successContainer: Color(0xFF2E7D32),
-    onSuccessContainer: Color(0xFFC8E6C9),
-    onSuccessVariant: Color(0xFFC8E6C9),
+    success: Color(0xFF34D399),
+    onSuccess: Color(0xFF022C22),
+    successContainer: Color(0xFF064E3B),
+    onSuccessContainer: Color(0xFFA7F3D0),
+    onSuccessVariant: Color(0xFFA7F3D0),
 
-    warning: Color(0xFFFFB74D),
-    onWarning: Color(0xFF6D4C00),
-    warningContainer: Color(0xFFF57C00),
-    onWarningContainer: Color(0xFFFFE0B2),
-    onWarningVariant: Color(0xFFFFE0B2),
+    warning: Color(0xFFFBBF24),
+    onWarning: Color(0xFF451A03),
+    warningContainer: Color(0xFF78350F),
+    onWarningContainer: Color(0xFFFEF3C7),
+    onWarningVariant: Color(0xFFFEF3C7),
 
-    info: Color(0xFF90CAF9),
-    onInfo: Color(0xFF0D47A1),
-    infoContainer: Color(0xFF1976D2),
-    onInfoContainer: Color(0xFFBBDEFB),
-    onInfoVariant: Color(0xFFBBDEFB),
+    info: Color(0xFF60A5FA),
+    onInfo: Color(0xFF172554),
+    infoContainer: Color(0xFF1E3A8A),
+    onInfoContainer: Color(0xFFDBEAFE),
+    onInfoVariant: Color(0xFFDBEAFE),
 
-    surface: Color(0xFF111C17),
-    onSurface: Color(0xFFE8F1EB),
-    surfaceVariant: Color(0xFF26372F),
-    onSurfaceVariant: Color(0xFFA7B8AE),
-    surfaceTint: Color(0xFF47C79A),
-    surfaceDim: Color(0xFF09110D),
-    surfaceBright: Color(0xFF2D4036),
-    surfaceContainerLowest: Color(0xFF0D1712),
-    surfaceContainerLow: Color(0xFF111D18),
-    surfaceContainer: Color(0xFF16231C),
-    surfaceContainerHigh: Color(0xFF1B2A22),
-    surfaceContainerHighest: Color(0xFF23362B),
+    surface: Color(0xFF0F172A),
+    onSurface: Color(0xFFF8FAFC),
+    surfaceVariant: Color(0xFF1E293B),
+    onSurfaceVariant: Color(0xFF94A3B8),
+    surfaceTint: Color(0xFF10B981),
+    surfaceDim: Color(0xFF0B0F17),
+    surfaceBright: Color(0xFF1E293B),
+    surfaceContainerLowest: Color(0xFF070A10),
+    surfaceContainerLow: Color(0xFF0D1522),
+    surfaceContainer: Color(0xFF111C2D),
+    surfaceContainerHigh: Color(0xFF162236),
+    surfaceContainerHighest: Color(0xFF1E2D44),
 
-    background: Color(0xFF0B1411),
-    onBackground: Color(0xFFE8F1EB),
+    background: Color(0xFF0B0F17),
+    onBackground: Color(0xFFF8FAFC),
 
-    inverseSurface: Color(0xFFE0E3E1),
-    onInverseSurface: Color(0xFF191C1B),
-    inversePrimary: Color(0xFF0D7A5F),
+    inverseSurface: Color(0xFFF8FAFC),
+    onInverseSurface: Color(0xFF0F172A),
+    inversePrimary: Color(0xFF059669),
 
-    outline: Color(0xFF7D9385),
-    outlineVariant: Color(0xFF34483B),
+    outline: Color(0xFF64748B),
+    outlineVariant: Color(0xFF1E293B),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
 
-    disabled: Color(0xFF3F4945),
-    onDisabled: Color(0xFF89938E),
+    disabled: Color(0xFF334155),
+    onDisabled: Color(0xFF64748B),
 
-    divider: Color(0xFF263A30),
+    divider: Color(0xFF1E293B),
 
-    primaryGradient: [Color(0xFF35BE8F), Color(0xFF69C6B5), Color(0xFF85B4D1)],
+    primaryGradient: [Color(0xFF059669), Color(0xFF10B981), Color(0xFF34D399)],
     successGradient: LinearGradient(
       colors: [Color(0xFF10B981), Color(0xFF059669)],
     ),
@@ -387,6 +423,20 @@ class AppColors {
     infoGradient: LinearGradient(
       colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
     ),
+    executiveHeroGradient: LinearGradient(
+      begin: Alignment.topRight,
+      end: Alignment.bottomLeft,
+      colors: [Color(0xFF087F68), Color(0xFF075B55), Color(0xFF123F49)],
+    ),
+    executiveGoldAccent: Color(0xFFFFD98A),
+    executiveGoldIcon: Color(0xFFFFE7B0),
+    emeraldDark: Color(0xFF087F68),
+    emeraldDeep: Color(0xFF064F43),
+    emeraldGlow: Color(0xFF10B981),
+    skyAccent: Color(0xFF0284C7),
+    purpleAccent: Color(0xFF7C3AED),
+    amberAccent: Color(0xFFD97706),
+    roseAccent: Color(0xFFBE123C),
   );
 }
 

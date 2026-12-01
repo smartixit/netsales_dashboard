@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:netsales_dashboard/widgets/toasts/custom_toast.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// ============================================================================
@@ -429,7 +430,7 @@ class UrlLauncherService {
   ///
   /// [latitude]: خط العرض.
   /// [longitude]: خط الطول.
-  /// [label]: التسمية التوضيحية للموقع أو اسم المنشأة (اختياري).
+  /// [label]: التسمية التوضيحية للموقع أو اسم الشبكة (اختياري).
   /// [preference]: تفضيل التطبيق المطلوب (Google Maps, Apple Maps, Waze, إلخ).
   static Future<UrlLaunchResult> openMapCoordinates({
     required double latitude,
@@ -727,7 +728,7 @@ class UrlLauncherService {
   /// - Microsoft Store (Windows)
   /// - Huawei AppGallery (اختياري)
   ///
-  /// [androidPackageName]: معرف حزمة أندرويد (مثال: 'com.smartix.netsales_dashboard').
+  /// [androidPackageName]: معرف حزمة أندرويد (مثال: 'com.smartix.netsales').
   /// [iosAppId]: معرف تطبيق آبل الرقمي (مثال: '1234567890').
   /// [windowsStoreId]: معرف متجر ويندوز (مثال: '9NZSTR123456').
   /// [huaweiAppId]: معرف متجر هواوي (اختياري).
@@ -889,6 +890,7 @@ class UrlLauncherService {
       if (instance._config.enableLogging) {
         developer.log('[UrlLauncherService] Copied to clipboard: $text');
       }
+      CustomToast.show(message: confirmationMessage ?? 'تم النسخ بنجاح');
       return true;
     } catch (e, stackTrace) {
       if (instance._config.enableLogging) {

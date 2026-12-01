@@ -43,10 +43,6 @@ class AppBreakpoints {
   /// الحد الأقصى لكافة الهواتف الذكية
   static const double mobileMax = 600.0;
 
-  /// Minimum content width for the shared tabular DataGrid. Below this width,
-  /// AppDataGrid switches to feature-specific record cards using the allocated width.
-  static const double dataGridCompactMax = 760.0;
-
   /// الحد الأقصى للأجهزة اللوحية وأجهزة نقاط البيع المتنقلة
   static const double tabletMax = 900.0;
 
@@ -70,9 +66,6 @@ class AppBreakpoints {
   /// الارتفاع المتوسط للشاشات
   static const double mediumHeightMax = 900.0;
 
-  /// Below this available desktop height, authentication layouts use compact vertical rhythm.
-  static const double desktopCompactHeightMax = 760.0;
-
   // ═══════════════════════════════════════════════════════════════════════════
   // 3. سقوف أبعاد المحتوى والنوافذ (Design Constraints in dp)
   // ═══════════════════════════════════════════════════════════════════════════
@@ -83,17 +76,11 @@ class AppBreakpoints {
   /// أقصى عرض للمحتوى الرئيسي والبطاقات في الشاشات العريضة لمنع تشتت القراءة
   static const double maxContentWidth = 1200.0;
 
-  /// Wider content ceiling reserved for high-density enterprise dashboards.
-  static const double maxDashboardContentWidth = 1800.0;
-
   /// أقصى عرض للنوافذ المنبثقة وصناديق الحوار المعتمدة
   static const double maxModalWidth = 480.0;
 
   /// أقصى عرض للقائمة الجانبية الممتدة (Navigation Drawer)
   static const double maxDrawerWidth = 320.0;
-
-  /// Standard width for compact dashboard filter search controls.
-  static const double filterSearchWidth = 288.0;
 
   /// العرض القياسي للشريط الجانبي المصغر (Navigation Rail)
   static const double navigationRailWidth = 72.0;

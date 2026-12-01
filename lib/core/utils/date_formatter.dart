@@ -1,4 +1,5 @@
 import 'package:hijri/hijri_calendar.dart';
+import 'package:netsales_dashboard/core/utils/greeting_formatter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart'
     hide TextDirection; // مهم: منع تعارض TextDirection مع Flutter
@@ -81,6 +82,12 @@ class DateFormatter {
       _digits(DateFormat('d MMMM yyyy', _locale(lang)).format(d));
 
   // ---------- الوقت ----------
+
+  /// صباح الخير / طاب يومك / مساء الخير بحسب توقيت اليوم
+  static String greeting([DateTime? time, DateLang lang = DateLang.ar]) =>
+      lang == DateLang.en
+      ? GreetingFormatter.greetingEn(time)
+      : GreetingFormatter.greeting(time);
 
   /// 02:30 م / 02:30 PM
   static String time(

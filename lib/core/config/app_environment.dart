@@ -16,9 +16,9 @@ class AppEnvironment {
   static const String _baseUrlOverride = String.fromEnvironment('API_BASE_URL');
 
   static AppEnv get current => switch (_envName) {
-    'prod' => AppEnv.prod,
+    'dev' => AppEnv.dev,
     'staging' => AppEnv.staging,
-    _ => AppEnv.dev,
+    _ => AppEnv.prod,
   };
 
   static bool get isProd => current == AppEnv.prod;
@@ -27,8 +27,7 @@ class AppEnvironment {
   static const String _devBaseUrl = 'http://192.168.1.4:8000/api/v1';
   static const String _stagingBaseUrl =
       'https://staging.netsales.smartix.app/api/v1';
-  static const String _prodBaseUrl =
-      'https://netsales.kesug.com/api/v1';
+  static const String _prodBaseUrl = 'https://netsales.kesug.com/api/v1';
 
   /// عنوان الـ API الفعّال للبيئة الحالية.
   static String get apiBaseUrl {

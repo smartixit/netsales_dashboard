@@ -38,7 +38,7 @@ class AuthFlowProgress extends StatelessWidget {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(
+              padding:  EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
                 vertical: AppSpacing.xxs,
               ),

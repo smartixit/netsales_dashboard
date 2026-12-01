@@ -7,14 +7,30 @@ import 'package:document_engine/document_engine_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=';
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late PayvTextShapingProvider shapingProvider;
 
   setUpAll(() async {
+    final faces = await loadDocumentEngineFontFaces(
+      regularAssetPath: 'assets/fonts/IBM-Regular.ttf',
+      thinAssetPath: 'assets/fonts/IBM-Thin.ttf',
+      extraLightAssetPath: 'assets/fonts/IBM-ExtraLight.ttf',
+      lightAssetPath: 'assets/fonts/IBM-Light.ttf',
+      mediumAssetPath: 'assets/fonts/IBM-Medium.ttf',
+      semiBoldAssetPath: 'assets/fonts/IBM-SemiBold.ttf',
+      boldAssetPath: 'assets/fonts/IBM-Bold.ttf',
+    );
     shapingProvider = PayvTextShapingProvider(
-      await loadDocumentEngineArabicFont(),
+      faces[DocumentFontWeight.regular]!,
       languageTag: 'ar-YE',
+      thinFontBytes: faces[DocumentFontWeight.thin],
+      extraLightFontBytes: faces[DocumentFontWeight.extraLight],
+      lightFontBytes: faces[DocumentFontWeight.light],
+      mediumFontBytes: faces[DocumentFontWeight.medium],
+      semiBoldFontBytes: faces[DocumentFontWeight.semiBold],
+      boldFontBytes: faces[DocumentFontWeight.bold],
     );
   });
 
@@ -27,9 +43,9 @@ void main() {
       final streamIndex = source.indexOf('stream', cursor);
       if (streamIndex < 0) break;
       var dataStart = streamIndex + 'stream'.length;
-      if (source.startsWith('\\r\\n', dataStart)) {
+      if (source.startsWith('\r\n', dataStart)) {
         dataStart += 2;
-      } else if (source.startsWith('\\n', dataStart)) {
+      } else if (source.startsWith('\n', dataStart)) {
         dataStart += 1;
       }
       final end = source.indexOf('endstream', dataStart);
@@ -38,17 +54,26 @@ void main() {
       final dictionary = dictionaryStart < 0
           ? ''
           : source.substring(dictionaryStart, streamIndex);
+      var dataEnd = end;
+      if (dataEnd > dataStart && source.codeUnitAt(dataEnd - 1) == 0x0A) {
+        dataEnd--;
+        if (dataEnd > dataStart && source.codeUnitAt(dataEnd - 1) == 0x0D) {
+          dataEnd--;
+        }
+      } else if (dataEnd > dataStart &&
+          source.codeUnitAt(dataEnd - 1) == 0x0D) {
+        dataEnd--;
+      }
+      final streamBytes = bytes.sublist(dataStart, dataEnd);
       if (dictionary.contains('/FlateDecode')) {
         try {
-          decoded.add(
-            latin1.decode(
-              ZLibDecoder().convert(bytes.sublist(dataStart, end)),
-            ),
-          );
+          decoded.add(latin1.decode(ZLibDecoder().convert(streamBytes)));
         } on FormatException {
           // Ignore non-zlib streams; the test asserts the expected page stream
           // was decoded below rather than treating unrelated streams as text.
         }
+      } else {
+        decoded.add(latin1.decode(streamBytes));
       }
       cursor = end + 'endstream'.length;
     }
@@ -67,6 +92,7 @@ void main() {
       TemplateCapability.metrics,
       TemplateCapability.charts,
       TemplateCapability.coverPage,
+      TemplateCapability.watermark,
       TemplateCapability.pageNumbering,
       TemplateCapability.repeatingHeader,
       TemplateCapability.repeatingFooter,
@@ -417,7 +443,7 @@ void main() {
         pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         watermark: DocumentWatermark(
-          imageBytes: Uint8List.fromList(base64.decode('$b64')),
+          imageBytes: Uint8List.fromList(base64.decode(b64)),
         ),
       ),
     );
@@ -426,6 +452,30 @@ void main() {
       (result as DocumentRenderSuccess).artifact.byteLength,
       greaterThan(100),
     );
+  });
+
+  test('embeds and renders every supplied IBM Arabic weight', () async {
+    final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
+    final result = await renderer.render(
+      snapshot: snapshot(
+        languageTag: 'en-US',
+        nodes: [
+          for (final weight in DocumentTextWeight.values)
+            DocumentParagraph(
+              text: 'نموذج وزن ${weight.name} — NetSales 2026',
+              direction: DocumentTextDirection.rightToLeft,
+              weight: weight,
+            ),
+        ],
+      ),
+      template: template,
+      options: options(),
+    );
+
+    expect(result, isA<DocumentRenderSuccess>());
+    final artifact = (result as DocumentRenderSuccess).artifact;
+    expect(artifact.bytes, containsAll([37, 80, 68, 70, 45]));
+    expect(artifact.byteLength, greaterThan(1000));
   });
 
   test('renders Arabic text when a shaping provider is injected', () async {
@@ -508,7 +558,7 @@ void main() {
     final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
     final rtlCases = <List<DocumentNode>>[
       const [DocumentParagraph(text: 'Invoice INV-2026-001 رقم الفاتورة')],
-      const [DocumentHeading(text: 'Customer details بيانات العميل')],
+      [DocumentHeading(text: 'Customer details بيانات العميل')],
       [
         DocumentTable(
           columns: [
@@ -847,7 +897,7 @@ void main() {
       final artifact = (result as DocumentRenderSuccess).artifact;
       expect(artifact.bytes.take(5), [37, 80, 68, 70, 45]);
       expect(artifact.byteLength, greaterThan(500));
-      expect(artifact.rendererVersion, '1.3.0');
+      expect(artifact.rendererVersion, '1.4.0');
     },
   );
 

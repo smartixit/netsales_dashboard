@@ -1,31 +1,34 @@
-import 'dart:async';
 import 'dart:developer';
 
-import 'package:desktop_windowing/desktop_windowing.dart';
 import 'package:get/get.dart';
-import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
-import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
+import 'package:netsales_dashboard/features/splash/domain/entities/boot_verification_unavailable_exception.dart';
 import 'package:netsales_dashboard/features/splash/domain/usecases/determine_boot_destination_use_case.dart';
 import 'package:netsales_dashboard/features/splash/domain/usecases/initialize_app_use_case.dart';
-import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
 
-/// Coordinates startup timing and delegates routing decisions to Domain.
+/// متحكم واجهة الإقلاع المسؤول عن تنسيق توقيت الظهور واتخاذ قرار التوجيه
+///
+/// يعتمد المعمارية النظيفة الصارمة (Strict Clean Architecture):
+/// - خلو تام من أي تبعيات للبنية التحتية أو الخدمات المباشرة.
+/// - التنسيق عبر حالات الاستخدام (Use Cases) المحقونة حصراً.
 class SplashController extends GetxController {
+  final InitializeAppUseCase initializeAppUseCase;
+  final DetermineBootDestinationUseCase determineBootDestinationUseCase;
+
   SplashController({
     required this.initializeAppUseCase,
     required this.determineBootDestinationUseCase,
   });
 
-  final InitializeAppUseCase initializeAppUseCase;
-  final DetermineBootDestinationUseCase determineBootDestinationUseCase;
-
+  /// مدة ظهور شاشة الإقلاع الأدنى لضمان استمتاع المستخدم بالهوية البصرية وانسيابية الحركة
   static const Duration minSplashDuration = AppMotion.splashMinimum;
 
-  final RxString statusMessage = 'تهيئة بيئة العمل والتحقق من النظام...'.obs;
-  final RxDouble progress = 0.18.obs;
-
   bool _isDisposed = false;
+  bool _infrastructureReady = false;
+
+  final RxBool isRetryableError = false.obs;
+  final RxBool isRetrying = false.obs;
+  final RxString retryMessage = ''.obs;
 
   @override
   void onInit() {
@@ -33,68 +36,53 @@ class SplashController extends GetxController {
     _bootstrapApp();
   }
 
-  void _updatePhase(String message, double targetProgress) {
-    if (_isDisposed) return;
-    statusMessage.value = message;
-    progress.value = targetProgress;
-  }
-
   Future<void> _bootstrapApp() async {
+    final stopwatch = Stopwatch()..start();
     try {
-      final stopwatch = Stopwatch()..start();
-
-      _updatePhase('تهيئة بيئة العمل والتحقق من النظام...', 0.22);
-      final initFuture = initializeAppUseCase();
-
-      await Future<void>.delayed(const Duration(milliseconds: 550));
-      if (_isDisposed) return;
-
-      _updatePhase('مزامنة الجلسة وإعدادات الأمان...', 0.58);
-      await initFuture;
-      if (_isDisposed) return;
-
-      _updatePhase('التحقق من هوية المنصة وسياسات الوصول...', 0.85);
-      final destinationFuture = determineBootDestinationUseCase();
-
+      await initializeAppUseCase();
+      _infrastructureReady = true;
       final elapsed = stopwatch.elapsed;
       if (elapsed < minSplashDuration) {
         await Future<void>.delayed(minSplashDuration - elapsed);
       }
-      if (_isDisposed) return;
-
-      final destination = await destinationFuture;
-      if (_isDisposed) return;
-
-      _updatePhase('اكتملت الجاهزية — جاري فتح المنصة...', 1.0);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      if (_isDisposed) return;
-
-      log('[SplashController] Startup complete. Navigating to: $destination');
-      if (Get.isRegistered<DesktopWindowingController>()) {
-        await Get.find<DesktopWindowingController>().applyRoute(destination);
-      }
-      if (!_isDisposed) {
-        unawaited(Get.offNamed<void>(destination));
-      }
-    } catch (error, stackTrace) {
-      final cleanMessage = AppException.sanitizeMessage(error);
-      CustomSnackbar.show(
-        title: 'تعذر تهيئة المنصة',
-        message: cleanMessage,
-        type: SnackType.error,
-      );
-      log('[SplashController] Startup failed: $error', stackTrace: stackTrace);
-      if (!_isDisposed) {
-        if (Get.isRegistered<DesktopWindowingController>()) {
-          await Get.find<DesktopWindowingController>().applyRoute(
-            AppRoutes.login,
-          );
-        }
-        if (!_isDisposed) {
-          unawaited(Get.offNamed<void>(AppRoutes.login));
-        }
-      }
+      await _navigateToBootDestination();
+    } catch (error, stack) {
+      _showRetryState(error, stack);
     }
+  }
+
+  Future<void> retryBoot() async {
+    if (isRetrying.value || _isDisposed) return;
+    isRetrying.value = true;
+    isRetryableError.value = false;
+    try {
+      if (!_infrastructureReady) {
+        await initializeAppUseCase();
+        _infrastructureReady = true;
+      }
+      await _navigateToBootDestination();
+    } catch (error, stack) {
+      _showRetryState(error, stack);
+    } finally {
+      isRetrying.value = false;
+    }
+  }
+
+  Future<void> _navigateToBootDestination() async {
+    if (_isDisposed) return;
+    final destination = await determineBootDestinationUseCase();
+    if (_isDisposed) return;
+    isRetryableError.value = false;
+    log('🚀 [SplashController] Boot destination resolved: $destination');
+    await Get.offNamed<void>(destination);
+  }
+
+  void _showRetryState(Object error, StackTrace stack) {
+    log('❌ [SplashController] Boot verification failed.', stackTrace: stack);
+    retryMessage.value = error is BootVerificationUnavailableException
+        ? error.toString()
+        : 'تعذر إكمال تهيئة التطبيق. تحقق من الاتصال ثم أعد المحاولة.';
+    isRetryableError.value = true;
   }
 
   @override

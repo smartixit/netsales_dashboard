@@ -13,7 +13,7 @@ import 'package:netsales_dashboard/core/services/device_service.dart';
 import 'package:netsales_dashboard/core/services/infinityfree_challenge_solver.dart';
 import 'package:netsales_dashboard/core/services/storage_service.dart';
 
-/// مدير الكاش المؤمّن لوسائط وملفات نظام NetSales Dashboard (NetSalesCacheManager)
+/// مدير الكاش المؤمّن لوسائط وملفات نظام NetSales (NetSalesCacheManager)
 ///
 /// يدير التخزين المؤقت المحلي للملفات والصور والمستندات على القرص والذاكرة مع:
 /// - حل تحديات الاستضافة الأمنية وتصفية صفحات الـ HTML.

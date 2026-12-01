@@ -98,7 +98,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
     if (item.isPdf) {
       return Container(
-        color: colors.surfaceContainerHighest,
+        color: colors.surfaceContainer,
         child: Center(
           child: Icon(
             Icons.picture_as_pdf_rounded,
@@ -111,7 +111,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
     if (item.isSpreadsheet) {
       return Container(
-        color: colors.surfaceContainerHighest,
+        color: colors.surfaceContainer,
         child: Center(
           child: Icon(
             Icons.table_chart_rounded,
@@ -124,7 +124,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
     if (!item.isImage) {
       return Container(
-        color: colors.surfaceContainerHighest,
+        color: colors.surfaceContainer,
         child: Center(
           child: Icon(
             Icons.insert_drive_file_rounded,
@@ -152,7 +152,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
   Widget _buildFallback(AppColors colors) {
     return Container(
-      color: colors.surfaceContainerHighest,
+      color: colors.surfaceContainer,
       child: Center(
         child: Icon(
           Icons.image_outlined,

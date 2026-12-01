@@ -1,15 +1,17 @@
-import 'dart:typed_data';
-
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:payv/payv.dart' as payv;
 
 import '../../document/document_locale.dart';
+import 'document_font_weight.dart';
 import 'payv_text_shaping_provider.dart';
+import 'pdf_font_face_cache.dart';
 
-final Expando<pw.Font> _unicodeFontCache = Expando<pw.Font>(
-  'document-engine-shaped-text-font',
-);
+double _pathCoordinate(dynamic value) {
+  if (value is num) {
+    return value.toDouble();
+  }
+  throw StateError('Payv outline coordinate is not numeric: $value');
+}
 
 /// A single-line, vector-outline PDF text widget.
 ///
@@ -26,6 +28,7 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
     required this.fontSize,
     this.height,
     this.color = PdfColors.black,
+    this.fontWeight = DocumentFontWeight.regular,
     this.direction = DocumentTextDirection.auto,
     this.alignment = ShapedPdfTextAlignment.start,
   }) {
@@ -51,13 +54,14 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
   final double fontSize;
   final double? height;
   final PdfColor color;
+  final DocumentFontWeight fontWeight;
   final DocumentTextDirection direction;
   final ShapedPdfTextAlignment alignment;
 
   @override
   pw.Widget build(pw.Context context) {
-    final shaped = provider.shapeLine(text, direction: direction);
-    final scale = fontSize / provider.font.unitsPerEm;
+    final shaped = provider.shapeLine(text, direction: direction, fontWeight: fontWeight);
+    final scale = fontSize / provider.fontFor(fontWeight).unitsPerEm;
     final measuredWidth = shaped.advance * scale;
     final boxHeight = height ?? fontSize * 1.8;
 
@@ -80,9 +84,7 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
       ShapedPdfTextAlignment.right => freeSpace,
     };
 
-    final unicodeFont = _unicodeFontCache[provider] ??= pw.Font.ttf(
-      ByteData.sublistView(provider.fontBytes),
-    );
+    final unicodeFont = pdfFontFace(provider, fontWeight);
 
     return pw.Stack(
       children: [
@@ -93,42 +95,46 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
         final baseline = (boxHeight - fontSize) / 2;
         for (final run in shaped.visualRuns) {
           for (final glyph in run.glyphs) {
-            final originX = penX + glyph.xOffset * scale;
-            final originY = baseline + glyph.yOffset * scale;
-            canvas.setFillColor(color);
+            final outline = glyph.outline;
+            if (outline != null && outline.isNotEmpty) {
+              final originX = penX + glyph.xOffset * scale;
+              final originY = baseline + glyph.yOffset * scale;
+              canvas.setFillColor(color);
 
-            for (final command in glyph.outline.cubicCommands) {
-              switch (command) {
-                case payv.MoveTo():
-                  canvas.moveTo(
-                    originX + command.x * scale,
-                    originY + command.y * scale,
-                  );
-                case payv.LineTo():
-                  canvas.lineTo(
-                    originX + command.x * scale,
-                    originY + command.y * scale,
-                  );
-                case payv.CubicTo():
-                  canvas.curveTo(
-                    originX + command.c1x * scale,
-                    originY + command.c1y * scale,
-                    originX + command.c2x * scale,
-                    originY + command.c2y * scale,
-                    originX + command.x * scale,
-                    originY + command.y * scale,
-                  );
-                case payv.QuadTo():
-                  // cubicCommands converts every quadratic exactly. Keep this
-                  // defensive branch so a future Payv API change fails loudly.
-                  throw StateError(
-                    'Payv cubicCommands returned an unconverted quadratic.',
-                  );
-                case payv.ClosePath():
-                  canvas.closePath();
+              for (final command in outline.cubicCommands) {
+                final dynamic pathCommand = command;
+                switch (command.runtimeType.toString()) {
+                  case 'MoveTo':
+                    canvas.moveTo(
+                      originX + _pathCoordinate(pathCommand.x) * scale,
+                      originY + _pathCoordinate(pathCommand.y) * scale,
+                    );
+                  case 'LineTo':
+                    canvas.lineTo(
+                      originX + _pathCoordinate(pathCommand.x) * scale,
+                      originY + _pathCoordinate(pathCommand.y) * scale,
+                    );
+                  case 'CubicTo':
+                    canvas.curveTo(
+                      originX + _pathCoordinate(pathCommand.c1x) * scale,
+                      originY + _pathCoordinate(pathCommand.c1y) * scale,
+                      originX + _pathCoordinate(pathCommand.c2x) * scale,
+                      originY + _pathCoordinate(pathCommand.c2y) * scale,
+                      originX + _pathCoordinate(pathCommand.x) * scale,
+                      originY + _pathCoordinate(pathCommand.y) * scale,
+                    );
+                  case 'QuadTo':
+                    // cubicCommands converts every quadratic exactly. Keep this
+                    // defensive branch so a future Payv API change fails loudly.
+                    throw StateError(
+                      'Payv cubicCommands returned an unconverted quadratic.',
+                    );
+                  case 'ClosePath':
+                    canvas.closePath();
+                  default:
+                    throw StateError('Unsupported Payv outline command: $command');
+                }
               }
-            }
-            if (glyph.outline.isNotEmpty) {
               canvas.fillPath();
             }
             penX += glyph.xAdvance * scale;

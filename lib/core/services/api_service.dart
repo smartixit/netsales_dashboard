@@ -1,22 +1,24 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
-import 'package:netsales/core/config/app_environment.dart';
-import 'package:netsales/core/constants/api_constants.dart';
-import 'package:netsales/core/exceptions/app_exception.dart';
-import 'package:netsales/core/models/api_response.dart';
-import 'package:netsales/core/services/app_crypto_service.dart';
-import 'package:netsales/core/services/device_service.dart';
-import 'package:netsales/core/services/infinityfree_challenge_solver.dart';
-import 'package:netsales/core/services/internet_connection_service.dart';
-import 'package:netsales/core/services/package_info_service.dart';
-import 'package:netsales/core/services/sms_retriever_service.dart';
-import 'package:netsales/core/services/storage_service.dart';
-import 'package:netsales/core/utils/connection_failure.dart';
+import 'package:netsales_dashboard/core/config/app_environment.dart';
+import 'package:netsales_dashboard/core/constants/api_constants.dart';
+import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
+import 'package:netsales_dashboard/core/models/api_response.dart';
+import 'package:netsales_dashboard/core/services/api_request_replay_state.dart';
+import 'package:netsales_dashboard/core/services/app_crypto_service.dart';
+import 'package:netsales_dashboard/core/services/device_service.dart';
+import 'package:netsales_dashboard/core/services/infinityfree_challenge_interceptor.dart';
+import 'package:netsales_dashboard/core/services/internet_connection_service.dart';
+import 'package:netsales_dashboard/core/services/package_info_service.dart';
+import 'package:netsales_dashboard/core/services/sms_retriever_service.dart';
+import 'package:netsales_dashboard/core/services/storage_service.dart';
+import 'package:netsales_dashboard/core/utils/connection_failure.dart';
 import 'package:sodium/sodium.dart' show KeyPair;
 
 /// ============================================================================
@@ -57,7 +59,9 @@ class ApiService {
   Dio get dio => _dio;
 
   /// دالة رد نداء تُستدعى تلقائياً عند انتهاء صلاحية الجلسة (401 Unauthorized)
-  static void Function()? onUnauthorized;
+  static Future<void> Function()? onUnauthorized;
+
+  static int sessionGeneration = 0;
 
   /// تهيئة عميل الاتصال وضبط تجاوز الشهادات في بيئة التطوير
   void _configureHttpClient() {
@@ -86,8 +90,11 @@ class ApiService {
       // 0. Centralized connectivity guard (fail-fast, no retries when offline)
       _ConnectivityInterceptor(),
       _RetryInterceptor(_dio),
-      _InfinityFreeChallengeInterceptor(_dio),
-      _SessionAuthInterceptor(),
+      // Dio 5.11.1 executes request, response, and error interceptors FIFO.
+      // Hosting challenges must be recognized before session invalidation and
+      // before the crypto interceptor disposes the request's ephemeral key.
+      InfinityFreeChallengeInterceptor(_dio),
+      SessionAuthInterceptor(),
       _CryptoInterceptor(_dio),
     ]);
   }
@@ -111,15 +118,21 @@ class ApiService {
         options: options,
         cancelToken: cancelToken,
       );
-      log('📍 Response -> ${response.data}');
+      _logResponse(endpoint, response.statusCode);
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
+      final Object? statusLabel;
+      if (e.requestOptions.extra[infinityFreeChallengeFailureFlagKey] == true) {
+        statusLabel = 'verification-unavailable';
+      } else {
+        statusLabel = e.response?.statusCode;
+      }
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=$statusLabel ${e.message}',
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<T>(e, endpoint);
     }
   }
@@ -167,16 +180,16 @@ class ApiService {
             return list.map((item) => fromJson(item)).toList();
           }
         }
-        log('📍 Response -> ${response.data}');
+        _logResponse(endpoint, response.statusCode);
         return <T>[];
-      });
+      }, statusCode: response.statusCode);
     } on DioException catch (e) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusCode}',
       );
       return _handleDioError<List<T>>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<List<T>>(e, endpoint);
     }
   }
@@ -205,15 +218,15 @@ class ApiService {
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
       );
-      log('📍 Response -> ${response.data}');
+      _logResponse(endpoint, response.statusCode);
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusMessage}',
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<T>(e, endpoint);
     }
   }
@@ -240,15 +253,15 @@ class ApiService {
         options: effectiveOptions,
         cancelToken: cancelToken,
       );
-      log('📍 Response -> ${response.data}');
+      _logResponse(endpoint, response.statusCode);
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusCode}',
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<T>(e, endpoint);
     }
   }
@@ -275,15 +288,15 @@ class ApiService {
         options: effectiveOptions,
         cancelToken: cancelToken,
       );
-      log('📍 Response -> ${response.data}');
+      _logResponse(endpoint, response.statusCode);
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusCode}',
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<T>(e, endpoint);
     }
   }
@@ -310,15 +323,15 @@ class ApiService {
         options: effectiveOptions,
         cancelToken: cancelToken,
       );
-      log('📍 Response -> ${response.data}');
+      _logResponse(endpoint, response.statusCode);
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusCode}',
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<T>(e, endpoint);
     }
   }
@@ -365,15 +378,15 @@ class ApiService {
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
       );
-      log('📍 Response -> ${response.data}');
+      _logResponse(endpoint, response.statusCode);
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, error=${e.error}, message=${e.message}, status=${e.response?.statusCode} -> data=${e.response?.data}',
+        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusCode}',
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
-      log('📍 Error -> $e');
+      log('📍 API call failed [$endpoint].');
       return _handleUnexpectedError<T>(e, endpoint);
     }
   }
@@ -394,10 +407,7 @@ class ApiService {
       if (bytes.isEmpty) {
         return ApiResponse<T>(success: false, message: 'محتوى الملف فارغ');
       }
-      final multipartFile = MultipartFile.fromBytes(
-        bytes,
-        filename: fileName,
-      );
+      final multipartFile = MultipartFile.fromBytes(bytes, filename: fileName);
       final formData = FormData.fromMap({
         fileField: multipartFile,
         ...?extraFields,
@@ -509,12 +519,14 @@ class ApiService {
           fromJson,
           isIdempotentHit: isIdempotentHit,
           idempotencyKey: idempotencyKey,
+          statusCode: response.statusCode,
         );
       }
       return ApiResponse<T>.fromSimpleJson(
         body,
         isIdempotentHit: isIdempotentHit,
         idempotencyKey: idempotencyKey,
+        statusCode: response.statusCode,
       );
     }
 
@@ -526,12 +538,14 @@ class ApiService {
           fromJson,
           isIdempotentHit: isIdempotentHit,
           idempotencyKey: idempotencyKey,
+          statusCode: response.statusCode,
         );
       }
       return ApiResponse<T>.fromSimpleJson(
         map,
         isIdempotentHit: isIdempotentHit,
         idempotencyKey: idempotencyKey,
+        statusCode: response.statusCode,
       );
     }
 
@@ -539,6 +553,7 @@ class ApiService {
     return ApiResponse<T>(
       success: isSuccess,
       message: isSuccess ? 'تمت العملية بنجاح' : 'حدث خطأ في الاستجابة',
+      statusCode: response.statusCode,
       data: isSuccess && fromJson != null && body != null
           ? fromJson(body)
           : null,
@@ -548,13 +563,21 @@ class ApiService {
   }
 
   ApiResponse<T> _handleDioError<T>(DioException e, String endpoint) {
+    if (e.requestOptions.extra[infinityFreeChallengeFailureFlagKey] == true) {
+      return ApiResponse<T>(
+        success: false,
+        message: AppException.sanitizeMessage(
+          e.error,
+          fallback: 'تعذر إكمال تحقق الاستضافة. لم يتم تغيير حالة الجلسة، يرجى إعادة المحاولة.',
+        ),
+        statusCode: null,
+      );
+    }
+
     if (AppEnvironment.enableLogging) {
       log(
-        '❌ Dio Error [$endpoint]: ${e.message} | Status: ${e.response?.statusCode}',
+        '❌ Dio Error [$endpoint]: ${e.type} | Status: ${e.response?.statusCode}',
       );
-      if (e.response?.data != null) {
-        log('Response data: ${e.response?.data}');
-      }
     }
 
     // 1. فحص انقطاع أو ضعف الاتصال بالإنترنت
@@ -563,6 +586,7 @@ class ApiService {
         success: false,
         message:
             'لا يتوفر اتصال بالإنترنت، يرجى التحقق من اتصالك والمحاولة مجدداً',
+        statusCode: e.response?.statusCode,
       );
     }
 
@@ -573,6 +597,7 @@ class ApiService {
       return ApiResponse<T>(
         success: false,
         message: 'انتهت مهلة الاتصال بالخادم، يرجى المحاولة مرة أخرى',
+        statusCode: e.response?.statusCode,
       );
     }
 
@@ -605,6 +630,7 @@ class ApiService {
         success: false,
         message: AppException.sanitizeMessage(message),
         errors: errors,
+        statusCode: statusCode,
       );
     }
 
@@ -616,7 +642,7 @@ class ApiService {
 
   ApiResponse<T> _handleUnexpectedError<T>(dynamic error, String endpoint) {
     if (AppEnvironment.enableLogging) {
-      log('❌ Unexpected Error [$endpoint]: $error');
+      log('❌ Unexpected API error [$endpoint]: ${error.runtimeType}');
     }
     return ApiResponse<T>(
       success: false,
@@ -625,6 +651,12 @@ class ApiService {
         fallback: 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً',
       ),
     );
+  }
+
+  void _logResponse(String endpoint, int? statusCode) {
+    if (AppEnvironment.enableLogging) {
+      log('📍 API response received [$endpoint] | Status: $statusCode');
+    }
   }
 
   String _extractUserFriendlyMessage({
@@ -672,12 +704,18 @@ class ApiService {
 // ============================================================================
 
 /// معترض المصادقة وحقن الترويسات الرسمية (X-Session-Id, X-Device-Uuid)
-class _SessionAuthInterceptor extends Interceptor {
+class SessionAuthInterceptor extends Interceptor {
   @override
   void onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (options.extra[infinityFreeVerificationProbeFlagKey] == true) {
+      return handler.next(options);
+    }
+
+    options.extra['session_generation'] = ApiService.sessionGeneration;
+
     final storage = StorageService.instance;
 
     // حقن معرف الجلسة
@@ -707,8 +745,9 @@ class _SessionAuthInterceptor extends Interceptor {
       options.headers['X-App-Signature'] = appSignature;
     }
 
-    // تجاوز التشفير أثناء بيئة التطوير والاختبار
-    if (!AppEnvironment.isProd) {
+    // Allow plaintext transport only for the explicitly configured local
+    // development environment. Staging must exercise the production crypto path.
+    if (AppEnvironment.isDev) {
       options.headers['X-Bypass-Encryption'] = 'true';
     }
 
@@ -721,104 +760,55 @@ class _SessionAuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
+    final isVerificationProbe =
+        err.requestOptions.extra[infinityFreeVerificationProbeFlagKey] == true;
+    final isChallengeFailure =
+        err.requestOptions.extra[infinityFreeChallengeFailureFlagKey] == true;
+    final isSessionAuthAlreadyHandled =
+        err.requestOptions.extra[infinityFreeSessionAuthHandledFlagKey] == true;
+    if (isVerificationProbe ||
+        isChallengeFailure ||
+        isSessionAuthAlreadyHandled) {
+      return handler.next(err);
+    }
+
     final statusCode = err.response?.statusCode;
 
-    // التعامل مع انتهاء صلاحية الجلسة
+    // dart format off
     if (statusCode == 401) {
       final path = err.requestOptions.path;
       final isPublicAuth =
           path.contains('/auth/login') ||
           path.contains('/auth/register') ||
           path.contains('/auth/password');
+      final isSessionValidation = path.endsWith('/auth/me');
+      Object? responseData = err.response?.data;
+      if (responseData is String) {
+        try {
+          responseData = jsonDecode(responseData);
+        } on FormatException {
+          responseData = null;
+        }
+      }
+      final errorCode = responseData is Map
+          ? responseData['code']?.toString()
+          : err.response?.headers.value('X-Error-Code');
+      final requestGeneration =
+          err.requestOptions.extra['session_generation'];
+      final isCurrentSessionGeneration =
+          requestGeneration is int &&
+          requestGeneration == ApiService.sessionGeneration;
 
-      if (!isPublicAuth) {
-        await StorageService.instance.clearSession();
-        ApiService.onUnauthorized?.call();
+      if (!isPublicAuth &&
+          !isSessionValidation &&
+          errorCode == 'SESSION_INVALID' &&
+          isCurrentSessionGeneration) {
+        await ApiService.onUnauthorized?.call();
       }
     }
+    // dart format on
 
     return handler.next(err);
-  }
-}
-
-/// معترض حل تحدي الاستضافة المجانية InfinityFree تلقائياً
-class _InfinityFreeChallengeInterceptor extends Interceptor {
-  final Dio _dio;
-  static const _retryFlagKey = '__test_retried';
-  static final Map<String, String> _cachedCookies = {};
-  static final Map<String, DateTime> _cookieExpiry = {};
-
-  _InfinityFreeChallengeInterceptor(this._dio);
-
-  @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
-    final host = Uri.tryParse(options.uri.toString())?.host;
-    if (host != null && _cachedCookies.containsKey(host)) {
-      final expiry = _cookieExpiry[host];
-      if (expiry == null || DateTime.now().isBefore(expiry)) {
-        options.headers['Cookie'] = '__test=${_cachedCookies[host]}';
-      } else {
-        _cachedCookies.remove(host);
-        _cookieExpiry.remove(host);
-      }
-    }
-    options.headers['User-Agent'] =
-        InfinityFreeChallengeSolver.browserUserAgent;
-    return handler.next(options);
-  }
-
-  @override
-  void onResponse(
-    Response<dynamic> response,
-    ResponseInterceptorHandler handler,
-  ) async {
-    final body = response.data;
-
-    final isChallenge =
-        (body is String && InfinityFreeChallengeSolver.isChallengeBody(body)) ||
-        (body is Uint8List &&
-            InfinityFreeChallengeSolver.computeFromBytes(body) != null);
-
-    if (!isChallenge) return handler.next(response);
-
-    if (response.requestOptions.extra[_retryFlagKey] == true) {
-      return handler.next(response);
-    }
-
-    final String? cookie;
-    if (body is String) {
-      cookie = InfinityFreeChallengeSolver.solveChallenge(body);
-    } else if (body is Uint8List) {
-      cookie = InfinityFreeChallengeSolver.computeFromBytes(body);
-    } else {
-      cookie = null;
-    }
-
-    if (cookie == null) return handler.next(response);
-
-    final host =
-        Uri.tryParse(response.requestOptions.uri.toString())?.host ?? '';
-    _cachedCookies[host] = cookie;
-    _cookieExpiry[host] = DateTime.now().add(const Duration(hours: 5));
-
-    final options = response.requestOptions;
-    options.headers['Cookie'] = '__test=$cookie';
-    options.headers['User-Agent'] =
-        InfinityFreeChallengeSolver.browserUserAgent;
-    options.extra[_retryFlagKey] = true;
-
-    try {
-      final retried = await _dio.fetch<dynamic>(options);
-      return handler.resolve(retried);
-    } catch (e) {
-      if (AppEnvironment.enableLogging) {
-        log('❌ إعادة المحاولة بعد تحدي InfinityFree فشلت: $e');
-      }
-      return handler.next(response);
-    }
   }
 }
 
@@ -854,6 +844,9 @@ class _RetryInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     final requestOptions = err.requestOptions;
+    if (requestOptions.extra[infinityFreeVerificationProbeFlagKey] == true) {
+      return handler.next(err);
+    }
     final retryCount = (requestOptions.extra['retry_count'] as int?) ?? 0;
 
     final statusCode = err.response?.statusCode;
@@ -927,7 +920,7 @@ class _CryptoInterceptor extends Interceptor {
         options.extra['bypass_encryption'] == true ||
         _isBypassEndpoint(options.path);
 
-    if (isBypassed) {
+    if (isBypassed || ApiRequestReplayState.isCryptoPrepared(options)) {
       return handler.next(options);
     }
 
@@ -936,25 +929,39 @@ class _CryptoInterceptor extends Interceptor {
     }
 
     if (!crypto.isReady) {
-      return handler.next(options);
+      return handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.unknown,
+          error: const AppException(
+            'تعذر تهيئة مكتبة التشفير الآمن؛ أُوقف الطلب لحماية بياناته.',
+          ),
+        ),
+      );
     }
 
     try {
       final method = options.method.toUpperCase();
 
-      // 1. طلبات التعديل والإرسال التي تحتوي حمولة (POST, PUT, PATCH) وليست FormData
+      // 1. Encrypt mutating requests with the current server X25519 public key.
       if (['POST', 'PUT', 'PATCH'].contains(method) &&
           options.data != null &&
           options.data is! FormData) {
         if (!crypto.hasServerBoxKey) {
-          await crypto.syncServerPublicKeys(dio: _dio);
+          final synchronized = await crypto.syncServerPublicKeys(dio: _dio);
+          if (!synchronized || !crypto.hasServerBoxKey) {
+            throw const AppException(
+              'تعذر جلب مفتاح التشفير العام من الخادم؛ أُوقف تسجيل الدخول ولم تُرسل بيانات الاعتماد دون تشفير.',
+            );
+          }
         }
+
         final sealed = crypto.sealRequestPayload(options.data);
         options.data = sealed.body;
         options.headers['X-Client-Public-Key'] = sealed.clientPublicKeyHex;
         options.extra['_crypto_keypair'] = sealed.ephemeralKeyPair;
       } else {
-        // 2. طلبات القراءة أو الحذف التي تتطلب استجابة مشفرة من الخادم
+        // 2. Read/delete requests still need a response key pair.
         final ephemeral = crypto.generateEphemeralKeyPair();
         final clientPublicKeyHex = AppCryptoService.bytesToHex(
           ephemeral.publicKey,
@@ -962,9 +969,18 @@ class _CryptoInterceptor extends Interceptor {
         options.headers['X-Client-Public-Key'] = clientPublicKeyHex;
         options.extra['_crypto_keypair'] = ephemeral;
       }
+
+      ApiRequestReplayState.markCryptoPrepared(options);
     } catch (e, stack) {
       log(
-        '⚠️ [CryptoInterceptor] Encryption failed for ${options.uri}: $e\n$stack',
+        '❌ [CryptoInterceptor] Secure request preparation failed for ${options.uri}: $e\n$stack',
+      );
+      return handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.unknown,
+          error: e,
+        ),
       );
     }
 
@@ -976,6 +992,12 @@ class _CryptoInterceptor extends Interceptor {
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
+    final options = response.requestOptions;
+
+    if (!ApiRequestReplayState.tryFinishCryptoLifecycle(options)) {
+      return handler.next(response);
+    }
+
     final keyPair =
         response.requestOptions.extra['_crypto_keypair'] as KeyPair?;
 
@@ -1017,10 +1039,12 @@ class _CryptoInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    final keyPair = err.requestOptions.extra['_crypto_keypair'] as KeyPair?;
-    try {
-      keyPair?.dispose();
-    } catch (_) {}
+    if (ApiRequestReplayState.tryFinishCryptoLifecycle(err.requestOptions)) {
+      final keyPair = err.requestOptions.extra['_crypto_keypair'] as KeyPair?;
+      try {
+        keyPair?.dispose();
+      } catch (_) {}
+    }
 
     return handler.next(err);
   }
@@ -1030,6 +1054,6 @@ class _CryptoInterceptor extends Interceptor {
     return path.contains(ApiConstants.securityPublicKeys) ||
         path.contains(ApiConstants.systemSettingsPublic) ||
         path.contains(ApiConstants.healthCheck) ||
-        path.contains(ApiConstants.file(path));
+        path.contains(ApiConstants.filesPathPrefix);
   }
 }

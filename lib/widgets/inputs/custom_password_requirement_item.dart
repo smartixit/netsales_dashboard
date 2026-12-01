@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 
-/// عنصر متناسق لعرض شروط ومعايير قوة كلمة المرور باستخدام قياسات ثابتة.
+/// عنصر متناسق لعرض شروط ومعايير قوة كلمة المرور بالاعتماد الكامل على ScreenUtil
 class CustomPasswordRequirementItem extends StatelessWidget {
   const CustomPasswordRequirementItem({
     super.key,
@@ -26,8 +27,8 @@ class CustomPasswordRequirementItem extends StatelessWidget {
           AnimatedContainer(
             duration: AppMotion.fast,
             curve: AppMotion.standard,
-            width: 18,
-            height: 18,
+            width: 18.w,
+            height: 18.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isValid
@@ -36,7 +37,7 @@ class CustomPasswordRequirementItem extends StatelessWidget {
             ),
             child: Icon(
               isValid ? Icons.check_rounded : Icons.circle_outlined,
-              size: 13,
+              size: 13.r,
               color: isValid ? colors.success : colors.onSurfaceVariant,
             ),
           ),

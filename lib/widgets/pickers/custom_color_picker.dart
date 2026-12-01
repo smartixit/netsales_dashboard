@@ -147,7 +147,6 @@ class CustomColorPicker extends StatelessWidget {
                             style: AppTypography.titleSmall.copyWith(
                               color: colors.onSurface,
                               fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
                             ),
                           ),
                         ],
@@ -261,6 +260,7 @@ class CustomColorPicker extends StatelessWidget {
           AppSpacing.vXs,
         ],
         SingleChildScrollView(
+          clipBehavior: Clip.none,
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: Row(

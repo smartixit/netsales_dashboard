@@ -3,13 +3,13 @@ import 'dart:developer';
 import 'dart:math' as math;
 
 import 'package:get/get.dart';
-import 'package:netsales/core/constants/api_constants.dart';
-import 'package:netsales/core/constants/storage_keys.dart';
-import 'package:netsales/core/enums/server_task_result.dart';
-import 'package:netsales/core/services/api_service.dart';
-import 'package:netsales/core/services/internet_connection_service.dart';
-import 'package:netsales/core/services/session_service.dart';
-import 'package:netsales/core/services/storage_service.dart';
+import 'package:netsales_dashboard/core/constants/api_constants.dart';
+import 'package:netsales_dashboard/core/constants/storage_keys.dart';
+import 'package:netsales_dashboard/core/enums/server_task_result.dart';
+import 'package:netsales_dashboard/core/services/api_service.dart';
+import 'package:netsales_dashboard/core/services/internet_connection_service.dart';
+import 'package:netsales_dashboard/core/services/session_service.dart';
+import 'package:netsales_dashboard/core/services/storage_service.dart';
 
 /// ============================================================================
 /// خدمة مشغل مهام السيرفر ومحرك الاستدراك الذكي (Server Task Runner Service)
@@ -29,18 +29,20 @@ class ServerTaskRunnerService extends GetxService {
 
   static ServerTaskRunnerService get to =>
       Get.isRegistered<ServerTaskRunnerService>()
-          ? Get.find<ServerTaskRunnerService>()
-          : instance;
+      ? Get.find<ServerTaskRunnerService>()
+      : instance;
 
   // ─── الإعدادات الزمنية الافتراضية ───
-  /// الحد الأدنى الافتراضي بين كل عملية استدراك (5 دقائق) لمنع إجهاد الخادم
-  static const Duration minCatchupInterval = Duration(minutes: 5);
+  /// الحد الأدنى الافتراضي بين كل عملية استدراك (1 دقائق) لمنع إجهاد الخادم
+  static const Duration minCatchupInterval = Duration(minutes: 1);
 
   /// أقصى مدة للتهدئة والتراجع الأسي عند تكرار الفشل (15 دقيقة)
   static const Duration maxBackoffDuration = Duration(minutes: 15);
 
   // ─── الحالة الداخلية للخدمة ───
   bool _isExecutionLocked = false;
+  int _executionSequence = 0;
+  int _activeExecutionId = 0;
   Timer? _heartbeatTimer;
 
   /// هل النبض الدوري للواجهة الأمامية نشط حالياً
@@ -61,9 +63,12 @@ class ServerTaskRunnerService extends GetxService {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /// بدء النبض الدوري الخفيف أثناء استخدام التطبيق
-  void startForegroundHeartbeat({
-    Duration interval = minCatchupInterval,
-  }) {
+  void startForegroundHeartbeat({Duration interval = minCatchupInterval}) {
+    if (!SessionService.to.isAuthenticated ||
+        !SessionService.to.isSessionVerified) {
+      log('⏭️ [ServerTaskRunnerService] تأجيل النبض حتى التحقق من الجلسة.');
+      return;
+    }
     if (isHeartbeatRunning) {
       log('⚙️ [ServerTaskRunnerService] النبض الدوري يعمل بالفعل');
       return;
@@ -108,13 +113,21 @@ class ServerTaskRunnerService extends GetxService {
     }
 
     _isExecutionLocked = true;
+    final executionId = ++_executionSequence;
+    _activeExecutionId = executionId;
+    final sessionGeneration = ApiService.sessionGeneration;
 
     try {
       // 2. التحقق من وجود جلسة صالحة ومصادقة نشطة
       final session = SessionService.to;
       final sessionId = session.currentSessionId;
-      if (!session.isAuthenticated || sessionId == null || sessionId.isEmpty) {
-        log('⏭️ [ServerTaskRunnerService] لا توجد جلسة نشطة — تخطي مهام السيرفر');
+      if (!session.isAuthenticated ||
+          !session.isSessionVerified ||
+          sessionId == null ||
+          sessionId.isEmpty) {
+        log(
+          '⏭️ [ServerTaskRunnerService] لا توجد جلسة نشطة — تخطي مهام السيرفر',
+        );
         return ServerTaskResult.skippedNoSession;
       }
 
@@ -139,8 +152,8 @@ class ServerTaskRunnerService extends GetxService {
       }
 
       // 5. التحقق من الاتصال بالإنترنت
-      final hasInternet =
-          await InternetConnectionService.instance.hasInternet();
+      final hasInternet = await InternetConnectionService.instance
+          .hasInternet();
       if (!hasInternet) {
         log(
           '🌐 [ServerTaskRunnerService] لا يتوفر اتصال بالإنترنت، تخطي المهام',
@@ -148,7 +161,9 @@ class ServerTaskRunnerService extends GetxService {
         return ServerTaskResult.skippedNoNetwork;
       }
 
-      log('🔄 [ServerTaskRunnerService] جاري إرسال نبضة استدراك المهام للخادم...');
+      log(
+        '🔄 [ServerTaskRunnerService] جاري إرسال نبضة استدراك المهام للخادم...',
+      );
 
       // 6. استدعاء نقطة النهاية المعتمدة في الخادم (Scheduled Tasks Catch-up Endpoint)
       final response = await ApiService.instance.post<Map<String, dynamic>>(
@@ -164,8 +179,25 @@ class ServerTaskRunnerService extends GetxService {
             json is Map<String, dynamic> ? json : <String, dynamic>{},
       );
 
+      if (sessionGeneration != ApiService.sessionGeneration ||
+          !session.isAuthenticated ||
+          !session.isSessionVerified ||
+          session.currentSessionId != sessionId) {
+        log(
+          '⏭️ [ServerTaskRunnerService] تجاهل نتيجة نبضة تعود إلى جلسة سابقة.',
+        );
+        return ServerTaskResult.skippedNoSession;
+      }
+
       if (response.success) {
         await storage.setInt(StorageKeys.lastServerCatchupRun, nowMs);
+        if (sessionGeneration != ApiService.sessionGeneration ||
+            session.currentSessionId != sessionId) {
+          if (storage.getInt(StorageKeys.lastServerCatchupRun) == nowMs) {
+            await storage.remove(StorageKeys.lastServerCatchupRun);
+          }
+          return ServerTaskResult.skippedNoSession;
+        }
         await _recordSuccess();
 
         log(
@@ -174,7 +206,8 @@ class ServerTaskRunnerService extends GetxService {
         return ServerTaskResult.success;
       } else {
         final message = response.message.toLowerCase();
-        final isLocked = message.contains('lock') ||
+        final isLocked =
+            message.contains('lock') ||
             message.contains('running') ||
             message.contains('concurrent') ||
             response.message.contains('قيد التنفيذ');
@@ -193,11 +226,18 @@ class ServerTaskRunnerService extends GetxService {
         return ServerTaskResult.failed;
       }
     } catch (e) {
+      if (executionId != _activeExecutionId ||
+          sessionGeneration != ApiService.sessionGeneration) {
+        log('⏭️ [ServerTaskRunnerService] تجاهل فشل طلب تابع لجلسة سابقة.');
+        return ServerTaskResult.skippedNoSession;
+      }
       log('❌ [ServerTaskRunnerService] خطأ أثناء تشغيل مهام السيرفر: $e');
       await _recordFailure();
       return ServerTaskResult.failed;
     } finally {
-      _isExecutionLocked = false;
+      if (executionId == _activeExecutionId) {
+        _isExecutionLocked = false;
+      }
     }
   }
 
@@ -247,6 +287,8 @@ class ServerTaskRunnerService extends GetxService {
   /// تصفير الحالات والمؤقتات وسجلات التخزين (عند تسجيل الخروج)
   Future<void> reset() async {
     stopForegroundHeartbeat();
+    _executionSequence++;
+    _activeExecutionId = _executionSequence;
     _isExecutionLocked = false;
     final storage = StorageService.instance;
     await storage.remove(StorageKeys.lastServerCatchupRun);
@@ -254,4 +296,3 @@ class ServerTaskRunnerService extends GetxService {
     log('🧹 [ServerTaskRunnerService] تم تصفير سجلات ومؤقتات مشغل المهام');
   }
 }
-

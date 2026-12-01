@@ -9,7 +9,7 @@ import 'package:netsales_dashboard/widgets/interactions/custom_interactive_bounc
 
 /// عنصر تبديل متكامل وعالي الجودة قابل لإعادة الاستخدام (Enterprise CustomSwitchListTile)
 /// ودجت عام في lib/widgets يمكن استخدامه في أي شاشة أو مشروع لإدارة الحالات التبديلية (On/Off)
-/// مبني بالكامل على معايير NetSales Dashboard التصميمية ويعتمد على [CustomSwitch] كعنصر تحكم أصيل.
+/// مبني بالكامل على معايير NetSales التصميمية ويعتمد على [CustomSwitch] كعنصر تحكم أصيل.
 class CustomSwitchListTile extends StatelessWidget {
   /// العنوان الرئيسي
   final String title;

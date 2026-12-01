@@ -21,7 +21,7 @@ class SplashBinding extends Bindings {
     Get.lazyPut<DetermineBootDestinationUseCase>(
       () => DetermineBootDestinationUseCase(Get.find<SplashRepository>()),
     );
-    Get.put(
+    Get.put<SplashController>(
       SplashController(
         initializeAppUseCase: Get.find<InitializeAppUseCase>(),
         determineBootDestinationUseCase:

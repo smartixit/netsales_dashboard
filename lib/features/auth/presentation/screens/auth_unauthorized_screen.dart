@@ -7,7 +7,6 @@ import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_gradients.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
-import 'package:netsales_dashboard/widgets/dashboard_layout/desktop_title_bar.dart';
 import 'package:netsales_dashboard/widgets/interactions/custom_interactive_bounce.dart';
 
 /// واجهة رفض الصلاحية أو عدم التخويل (AuthUnauthorizedScreen)
@@ -23,7 +22,6 @@ class AuthUnauthorizedScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const DesktopTitleBar(),
             Expanded(
               child: DecoratedBox(
                 decoration: BoxDecoration(

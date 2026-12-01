@@ -11,6 +11,7 @@ class DashboardMetricCard extends StatelessWidget {
   const DashboardMetricCard({
     required this.metric,
     this.state = DashboardMetricState.data,
+    this.height,
     this.emptyMessage,
     this.errorMessage,
     this.retryLabel = 'Retry',
@@ -22,6 +23,7 @@ class DashboardMetricCard extends StatelessWidget {
 
   final DashboardMetricData metric;
   final DashboardMetricState state;
+  final double? height;
   final String? emptyMessage;
   final String? errorMessage;
   final String retryLabel;
@@ -49,14 +51,17 @@ class DashboardMetricCard extends StatelessWidget {
           child: AnimatedContainer(
             duration: tokens.motionDuration,
             curve: tokens.motionCurve,
-            padding: EdgeInsets.all(tokens.cardPadding),
+            padding: EdgeInsets.symmetric(
+              horizontal: tokens.cardPadding,
+              vertical: tokens.cardPadding * 0.85,
+            ),
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: tokens.cardBorder),
               boxShadow: tokens.cardShadows,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 132),
+              constraints: BoxConstraints(minHeight: height ?? 88),
               child: state == DashboardMetricState.data
                   ? DashboardMetricContent(
                       metric: metric,

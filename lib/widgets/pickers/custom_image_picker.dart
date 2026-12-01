@@ -10,9 +10,9 @@ import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_skeleton_shimmer.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/widgets/sheets/custom_bottom_sheet.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_skeleton_shimmer.dart';
 
 /// أنماط عرض منتقي الصور الموحد
 enum ImagePickerVariant {
@@ -161,9 +161,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
               color: colors.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
-                color: hasImage
-                    ? colors.primary.withValues(alpha: 0.5)
-                    : colors.outlineVariant.withValues(alpha: 0.4),
+                color: colors.outlineVariant.withValues(alpha: 0.4),
                 width: hasImage ? 1.5 : 1.0,
               ),
             ),
@@ -288,7 +286,10 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   Widget _buildAvatarPicker(BuildContext context, File? file) {
     final colors = context.colors;
     final avatarRadius = (widget.size ?? 90.r) / 2;
-    final hasImage = file != null;
+    final hasImage =
+        file != null ||
+        (widget.existingImageUrl != null &&
+            widget.existingImageUrl!.isNotEmpty);
 
     return Center(
       child: Column(
@@ -310,9 +311,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                     shape: BoxShape.circle,
                     color: colors.surfaceContainerLowest,
                     border: Border.all(
-                      color: hasImage
-                          ? colors.primary
-                          : colors.outlineVariant.withValues(alpha: 0.5),
+                      color: colors.outlineVariant.withValues(alpha: 0.5),
                       width: 2,
                     ),
                     boxShadow: AppElevation.level2(context),
@@ -320,7 +319,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                   child: ClipOval(
                     child: _isPicking
                         ? _buildAvatarSkeleton(colors, avatarRadius)
-                        : hasImage
+                        : (hasImage && file != null)
                         ? Image.file(
                             file,
                             width: avatarRadius * 2,
@@ -348,7 +347,6 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                               widget.existingImageUrl!.isNotEmpty)
                         ? CustomCachedImage.avatar(
                             url: widget.existingImageUrl,
-                            radius: avatarRadius,
                             fallback: _buildAvatarPlaceholder(colors),
                           )
                         : _buildAvatarPlaceholder(colors),
@@ -462,7 +460,8 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   /// عرض النافذة السفلية لاختيار المصدر (Source BottomSheet)
   void _showSourceBottomSheet(BuildContext context, bool hasImage) {
     CustomBottomSheet.showActions<void>(
-      title: widget.label,
+      title: 'اختر المصدر',
+      leadingIcon: Icons.upload_rounded,
       items: [
         CustomBottomSheetActionItem(
           title: 'التقاط صورة بالكاميرا',

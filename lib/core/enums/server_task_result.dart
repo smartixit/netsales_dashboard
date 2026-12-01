@@ -1,4 +1,4 @@
-import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 
 /// حالات ونتائج تشغيل مهام السيرفر ومحرك الاستدراك الذكي (Server Task Catch-up Results)
 /// تمثل الحالات المعتمدة لعمليات النبض الدوري واستدراك المهام المجدولة وطوابير المعالجة.
@@ -75,4 +75,3 @@ enum ServerTaskResult {
     return ServerTaskResult.unknown;
   }
 }
-

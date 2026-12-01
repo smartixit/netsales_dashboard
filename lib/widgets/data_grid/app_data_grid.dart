@@ -16,9 +16,9 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_empty_state.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_error_state.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_skeleton_grid.dart';
+import 'package:netsales_dashboard/widgets/feedback/states/custom_empty_state.dart';
+import 'package:netsales_dashboard/widgets/feedback/states/custom_error_state.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/widgets/inputs/custom_text_field.dart';
 import 'package:syncfusion_flutter_core/theme.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
@@ -123,14 +123,8 @@ class AppDataGrid<T> extends StatelessWidget {
   final VoidCallback? noResultsAction;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final availableWidth = constraints.hasBoundedWidth
-          ? constraints.maxWidth
-          : MediaQuery.sizeOf(context).width;
-      final useCompactPresentation =
-          availableWidth < AppBreakpoints.dataGridCompactMax;
-      final selectedGridRows = source.rows
+  Widget build(BuildContext context) {
+    final selectedGridRows = source.rows
         .where((row) {
           final item = source.itemForRow(row);
           return item != null && selectedItems.contains(item);
@@ -144,7 +138,7 @@ class AppDataGrid<T> extends StatelessWidget {
             searchController != null ||
             headerActions.isNotEmpty ||
             source.items.isNotEmpty ||
-            (!useCompactPresentation &&
+            (!AppBreakpoints.isMobile(context) &&
                 exportController != null &&
                 viewState == AppDataGridViewState.success))
           _GridToolbar(
@@ -156,7 +150,7 @@ class AppDataGrid<T> extends StatelessWidget {
             onClearSearch: onClearSearch,
             actions: headerActions,
             exportController:
-                !useCompactPresentation &&
+                !AppBreakpoints.isMobile(context) &&
                     viewState == AppDataGridViewState.success &&
                     source.items.isNotEmpty
                 ? exportController
@@ -167,16 +161,11 @@ class AppDataGrid<T> extends StatelessWidget {
             selectedRows: selectedGridRows,
             isRemote: features.dataMode == AppDataGridDataMode.remote,
           ),
-        Expanded(
-          child: _buildBody(
-            context,
-            useCompactPresentation: useCompactPresentation,
-          ),
-        ),
+        Expanded(child: _buildBody(context)),
         if (viewState == AppDataGridViewState.success && pagination.isEnabled)
           if (pagination.mode == AppDataGridPaginationMode.pageBased &&
               pagination.delegate != null &&
-              !useCompactPresentation)
+              !AppBreakpoints.isMobile(context))
             SfDataPagerTheme(
               data: SfDataPagerThemeData(
                 backgroundColor: context.colors.surfaceContainerHigh,
@@ -258,20 +247,25 @@ class AppDataGrid<T> extends StatelessWidget {
             ),
           ),
       ],
-      );
-    },
-  );
+    );
+  }
 
-  Widget _buildBody(
-    BuildContext context, {
-    required bool useCompactPresentation,
-  }) {
+  Widget _buildBody(BuildContext context) {
     switch (viewState) {
       case AppDataGridViewState.loading:
         return const Padding(
           key: ValueKey('data-grid-loading'),
           padding: EdgeInsets.all(16),
-          child: CustomSkeletonGrid(count: 6, crossAxisCount: 2),
+          child: CustomStateView.loading(
+            presentation: CustomStatePresentation.skeletonOnly,
+            skeleton: CustomStateSkeleton(
+              layout: CustomStateSkeletonLayout.grid,
+              itemCount: 6,
+              maxColumns: 2,
+              minItemWidth: 180,
+              cardHeight: 116,
+            ),
+          ),
         );
       case AppDataGridViewState.error:
         return CustomErrorState.boxed(
@@ -307,7 +301,7 @@ class AppDataGrid<T> extends StatelessWidget {
             onAction: onEmptyAction,
           );
         }
-        if (useCompactPresentation) {
+        if (AppBreakpoints.isMobile(context)) {
           return _MobileGridList<T>(
             key: const ValueKey('data-grid-mobile'),
             source: source,
@@ -657,22 +651,21 @@ class _GridToolbar extends StatelessWidget {
               ],
             ),
           AppSpacing.vXs,
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
               CustomChip(
                 label: isRemote ? '$itemCount سجل محمّل' : '$itemCount سجل',
                 icon: Icons.table_rows_outlined,
                 isCompact: true,
               ),
-              if (selectedCount > 0)
+              if (selectedCount > 0) ...[
+                AppSpacing.hXs,
                 CustomChip(
                   label: '$selectedCount محدد',
                   icon: Icons.check_circle_outline_rounded,
                   isCompact: true,
                 ),
+              ],
             ],
           ),
         ],
@@ -870,63 +863,6 @@ class _GridPaginationBar extends StatelessWidget {
     final label = pagination.mode == AppDataGridPaginationMode.pageBased
         ? 'صفحة ${pagination.currentPage} من ${pagination.totalPages}'
         : pagination.pageLabel ?? 'تصفح النتائج';
-    final labelWidget = Text(
-      label,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: AppTypography.caption.copyWith(
-        color: context.colors.onSurfaceVariant,
-      ),
-    );
-    final navigationControls = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CustomButton.icon(
-          icon: Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_right_rounded
-              : Icons.chevron_left_rounded,
-          tooltip: 'السابق',
-          size: AppButtonSize.small,
-          enabled:
-              !pagination.isLoading &&
-              (pagination.mode == AppDataGridPaginationMode.pageBased
-                  ? pagination.currentPage > 1
-                  : pagination.hasPrevious),
-          onPressed: pagination.isLoading
-              ? null
-              : () {
-                  if (pagination.mode == AppDataGridPaginationMode.pageBased) {
-                    onPageChanged?.call(pagination.currentPage - 1);
-                  } else {
-                    pagination.onPrevious?.call();
-                  }
-                },
-        ),
-        AppSpacing.hXs,
-        CustomButton.icon(
-          icon: Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_left_rounded
-              : Icons.chevron_right_rounded,
-          tooltip: 'التالي',
-          size: AppButtonSize.small,
-          enabled:
-              !pagination.isLoading &&
-              (pagination.mode == AppDataGridPaginationMode.pageBased
-                  ? pagination.currentPage < pagination.totalPages
-                  : pagination.hasNext),
-          onPressed: pagination.isLoading
-              ? null
-              : () {
-                  if (pagination.mode == AppDataGridPaginationMode.pageBased) {
-                    onPageChanged?.call(pagination.currentPage + 1);
-                  } else {
-                    pagination.onNext?.call();
-                  }
-                },
-        ),
-      ],
-    );
-
     return Container(
       padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.md,
@@ -937,31 +873,65 @@ class _GridPaginationBar extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: context.colors.outlineVariant)),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < 480) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                labelWidget,
-                AppSpacing.vXs,
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: navigationControls,
-                ),
-              ],
-            );
-          }
-
-          return Row(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: AppTypography.caption.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+          Row(
             children: [
-              Expanded(child: labelWidget),
-              AppSpacing.hSm,
-              navigationControls,
+              CustomButton.icon(
+                icon: Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_right_rounded
+                    : Icons.chevron_right_rounded,
+                tooltip: 'السابق',
+                size: AppButtonSize.small,
+                enabled:
+                    !pagination.isLoading &&
+                    (pagination.mode == AppDataGridPaginationMode.pageBased
+                        ? pagination.currentPage > 1
+                        : pagination.hasPrevious),
+                onPressed: pagination.isLoading
+                    ? null
+                    : () {
+                        if (pagination.mode ==
+                            AppDataGridPaginationMode.pageBased) {
+                          onPageChanged?.call(pagination.currentPage - 1);
+                        } else {
+                          pagination.onPrevious?.call();
+                        }
+                      },
+              ),
+              AppSpacing.hXs,
+              CustomButton.icon(
+                icon: Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_right_rounded
+                    : Icons.chevron_right_rounded,
+                tooltip: 'التالي',
+                size: AppButtonSize.small,
+                enabled:
+                    !pagination.isLoading &&
+                    (pagination.mode == AppDataGridPaginationMode.pageBased
+                        ? pagination.currentPage < pagination.totalPages
+                        : pagination.hasNext),
+                onPressed: pagination.isLoading
+                    ? null
+                    : () {
+                        if (pagination.mode ==
+                            AppDataGridPaginationMode.pageBased) {
+                          onPageChanged?.call(pagination.currentPage + 1);
+                        } else {
+                          pagination.onNext?.call();
+                        }
+                      },
+              ),
             ],
-          );
-        },
+          ),
+        ],
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -15,8 +17,14 @@ import '../document_page_profile.dart';
 import '../document_render_options.dart';
 import '../document_render_result.dart';
 import '../document_renderer.dart';
+import 'document_font_weight.dart';
 import 'payv_text_shaping_provider.dart';
+import 'pdf_font_face_cache.dart';
 import 'shaped_pdf_paragraph.dart';
+import 'shaped_pdf_text_line.dart';
+
+final Expando<Map<DocumentFontRole, pw.Font>> _brandingFontFaces =
+    Expando<Map<DocumentFontRole, pw.Font>>('document-engine-branding-font-faces');
 
 /// PDF backend for bounded, non-official client-side documents.
 ///
@@ -33,7 +41,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
   String get rendererId => 'document-engine.pdf';
 
   @override
-  String get rendererVersion => '1.3.0';
+  String get rendererVersion => '1.4.0';
 
   @override
   Future<DocumentRenderResult> render({
@@ -62,7 +70,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       if (options.coverPage) {
         document.addPage(
           pw.Page(
-            theme: _pdfTheme(options.branding),
+            theme: _pdfTheme(options.branding, textShapingProvider),
             pageFormat: pageFormat,
             margin: pw.EdgeInsets.fromLTRB(
               profile.marginLeft,
@@ -77,13 +85,18 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
       document.addPage(
         pw.MultiPage(
-          theme: _pdfTheme(options.branding),
-          pageFormat: pageFormat,
-          margin: pw.EdgeInsets.fromLTRB(
-            profile.marginLeft,
-            profile.marginTop,
-            profile.marginRight,
-            profile.marginBottom,
+          pageTheme: pw.PageTheme(
+            pageFormat: pageFormat,
+            theme: _pdfTheme(options.branding, textShapingProvider),
+            margin: pw.EdgeInsets.fromLTRB(
+              profile.marginLeft,
+              profile.marginTop,
+              profile.marginRight,
+              profile.marginBottom,
+            ),
+            buildBackground: options.watermark == null
+                ? null
+                : (_) => _watermarkBackground(options.watermark!, profile),
           ),
           maxPages: options.maxPages - (options.coverPage ? 1 : 0),
           header: (context) {
@@ -108,11 +121,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                   : null,
             );
           },
-          build: (_) => [
-            if (options.watermark != null)
-              _watermarkWidget(options.watermark!, profile),
-            ..._buildContent(snapshot, template, options.branding),
-          ],
+          build: (_) => _buildContent(snapshot, template, options.branding),
         ),
       );
 
@@ -130,7 +139,13 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           pageCount: pageCount,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      developer.log(
+        'DOCUMENT_ENGINE_PDF_RENDER_FAILURE: $error',
+        name: 'document_engine.pdf',
+        error: error,
+        stackTrace: stackTrace,
+      );
       final message = error.toString().toLowerCase();
       final isPageLimit =
           message.contains('toomanypagesexception') ||
@@ -165,9 +180,6 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       );
     }
 
-    final rtlPattern = RegExp(
-      r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]',
-    );
     final locale = snapshot.metadata.locale.languageTag.toLowerCase();
     if (textShapingProvider == null &&
         (snapshot.metadata.locale.direction ==
@@ -437,6 +449,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                 textAlign: layout == DocumentTemplateLayout.receipt
                     ? pw.TextAlign.center
                     : pw.TextAlign.left,
+                fontWeight: DocumentFontWeight.medium,
               ),
               if (branding.tagline case final tagline?)
                 pw.Padding(
@@ -447,6 +460,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                     textAlign: layout == DocumentTemplateLayout.receipt
                         ? pw.TextAlign.center
                         : pw.TextAlign.left,
+                    fontWeight: DocumentFontWeight.extraLight,
                   ),
                 ),
             ],
@@ -493,6 +507,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           textAlign: layout == DocumentTemplateLayout.receipt
               ? pw.TextAlign.center
               : pw.TextAlign.left,
+          fontWeight: DocumentFontWeight.light,
         ),
       );
     }
@@ -514,19 +529,42 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                     ? primary
                     : null,
               ),
+              fontWeight: DocumentFontWeight.semiBold,
+              branding: branding,
             ),
           ),
         );
       }
       for (final node in section.nodes) {
         switch (node) {
-          case DocumentParagraph(:final text, :final direction):
-            widgets.add(_paragraph(text, direction: direction));
-          case DocumentHeading(:final text, :final level, :final direction):
+          case DocumentParagraph(
+            :final text,
+            :final direction,
+            :final weight,
+          ):
+            widgets.add(
+              _paragraph(
+                text,
+                direction: direction,
+                fontWeight: _pdfFontWeight(weight),
+                branding: branding,
+              ),
+            );
+          case DocumentHeading(
+            :final text,
+            :final level,
+            :final direction,
+            :final weight,
+          ):
             widgets.add(
               pw.Header(
                 level: level > 5 ? 5 : level,
-                child: _text(text, direction: direction),
+                child: _text(
+                  text,
+                  direction: direction,
+                  fontWeight: _pdfFontWeight(weight),
+                  branding: branding,
+                ),
               ),
             );
           case DocumentMetric(:final label, :final value, :final caption):
@@ -600,6 +638,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                           fontSize: node.compact ? 7 : 8,
                           color: muted,
                         ),
+                        fontWeight: DocumentFontWeight.medium,
                       ),
                       pw.SizedBox(height: node.compact ? 3 : 5),
                       _text(
@@ -610,6 +649,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                           fontWeight: pw.FontWeight.bold,
                           color: textColor,
                         ),
+                        fontWeight: DocumentFontWeight.semiBold,
                       ),
                     ],
                   ),
@@ -662,6 +702,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                     fontSize: 9,
                     fontWeight: pw.FontWeight.bold,
                   ),
+                  fontWeight: DocumentFontWeight.semiBold,
                 ),
                 if (node.detail != null)
                   pw.Padding(
@@ -730,6 +771,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                             ? pw.FontWeight.bold
                             : pw.FontWeight.normal,
                       ),
+                      fontWeight: isTotal
+                          ? DocumentFontWeight.semiBold
+                          : DocumentFontWeight.medium,
                     ),
                     if (line.note != null)
                       pw.Padding(
@@ -753,6 +797,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       ? pw.FontWeight.bold
                       : pw.FontWeight.normal,
                 ),
+                fontWeight: isTotal || isOutstanding
+                    ? DocumentFontWeight.bold
+                    : DocumentFontWeight.medium,
               ),
             ],
           ),
@@ -790,6 +837,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                   fontSize: 10,
                   fontWeight: pw.FontWeight.bold,
                 ),
+                fontWeight: DocumentFontWeight.semiBold,
               ),
             ),
           ...rows,
@@ -823,6 +871,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               fontSize: 9,
               fontWeight: pw.FontWeight.bold,
             ),
+            fontWeight: DocumentFontWeight.semiBold,
           ),
           pw.SizedBox(height: 4),
           _text(
@@ -926,13 +975,25 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
   pw.Widget _signatureAreaWidget(DocumentSignatureArea node) {
     final details = <pw.Widget>[
-      _text(node.label, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-      if (node.signerName != null) _text(node.signerName!),
-      if (node.roleLabel != null) _text(node.roleLabel!),
+      _text(
+        node.label,
+        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+        fontWeight: DocumentFontWeight.semiBold,
+      ),
+      if (node.signerName != null)
+        _text(node.signerName!, fontWeight: DocumentFontWeight.medium),
+      if (node.roleLabel != null)
+        _text(node.roleLabel!, fontWeight: DocumentFontWeight.regular),
       if (node.approvalReference != null)
-        _text('Approval reference: ${node.approvalReference!}'),
+        _text(
+          'Approval reference: ${node.approvalReference!}',
+          fontWeight: DocumentFontWeight.regular,
+        ),
       if (node.approvedAt != null)
-        _text('Approved at: ${node.approvedAt!.toIso8601String()}'),
+        _text(
+          'Approved at: ${node.approvedAt!.toIso8601String()}',
+          fontWeight: DocumentFontWeight.regular,
+        ),
     ];
     final imageBytes = node.visualSignatureBytes;
     return pw.Container(
@@ -964,22 +1025,116 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     );
   }
 
-  pw.ThemeData? _pdfTheme(DocumentBranding? branding) {
+  pw.ThemeData? _pdfTheme(
+    DocumentBranding? branding,
+    PayvTextShapingProvider? provider,
+  ) {
     if (branding == null) return null;
-    final bodyBytes =
-        branding.fontBytes(DocumentFontRole.body) ??
-        branding.fontBytes(DocumentFontRole.numeric);
-    final headingBytes =
-        branding.fontBytes(DocumentFontRole.heading) ??
-        branding.fontBytes(DocumentFontRole.display) ??
-        bodyBytes;
-    if (bodyBytes == null && headingBytes == null) return null;
-    final baseBytes = bodyBytes ?? headingBytes!;
-    final boldBytes = headingBytes ?? bodyBytes!;
+
+    final baseFont = provider != null
+        ? pdfFontFace(provider, DocumentFontWeight.regular)
+        : _brandingFont(
+            branding,
+            const [
+              DocumentFontRole.body,
+              DocumentFontRole.medium,
+              DocumentFontRole.semiBold,
+              DocumentFontRole.heading,
+              DocumentFontRole.display,
+              DocumentFontRole.numeric,
+              DocumentFontRole.bold,
+            ],
+          );
+    final boldFont = provider != null
+        ? pdfFontFace(provider, DocumentFontWeight.bold)
+        : _brandingFont(
+            branding,
+            const [
+              DocumentFontRole.bold,
+              DocumentFontRole.heading,
+              DocumentFontRole.display,
+              DocumentFontRole.semiBold,
+              DocumentFontRole.medium,
+              DocumentFontRole.body,
+              DocumentFontRole.numeric,
+            ],
+          );
+    if (baseFont == null && boldFont == null) return null;
+
     return pw.ThemeData.withFont(
-      base: pw.Font.ttf(ByteData.sublistView(baseBytes)),
-      bold: pw.Font.ttf(ByteData.sublistView(boldBytes)),
+      base: baseFont ?? boldFont!,
+      bold: boldFont ?? baseFont!,
     );
+  }
+
+  pw.Font? _brandingPdfFont(
+    DocumentBranding? branding,
+    DocumentFontWeight weight,
+  ) {
+    if (branding == null) return null;
+    final roles = switch (weight) {
+      DocumentFontWeight.thin => const [
+        DocumentFontRole.thin,
+        DocumentFontRole.extraLight,
+        DocumentFontRole.light,
+        DocumentFontRole.body,
+      ],
+      DocumentFontWeight.extraLight => const [
+        DocumentFontRole.extraLight,
+        DocumentFontRole.thin,
+        DocumentFontRole.light,
+        DocumentFontRole.body,
+      ],
+      DocumentFontWeight.light => const [
+        DocumentFontRole.light,
+        DocumentFontRole.extraLight,
+        DocumentFontRole.body,
+      ],
+      DocumentFontWeight.regular => const [
+        DocumentFontRole.body,
+      ],
+      DocumentFontWeight.medium => const [
+        DocumentFontRole.medium,
+        DocumentFontRole.semiBold,
+        DocumentFontRole.body,
+      ],
+      DocumentFontWeight.semiBold => const [
+        DocumentFontRole.semiBold,
+        DocumentFontRole.medium,
+        DocumentFontRole.bold,
+      ],
+      DocumentFontWeight.bold => const [
+        DocumentFontRole.bold,
+        DocumentFontRole.display,
+        DocumentFontRole.heading,
+        DocumentFontRole.semiBold,
+      ],
+    };
+    for (final role in roles) {
+      final bytes = branding.fontBytes(role);
+      if (bytes != null) {
+        final faces = _brandingFontFaces[branding] ??=
+            <DocumentFontRole, pw.Font>{};
+        return faces.putIfAbsent(
+          role,
+          () => pw.Font.ttf(ByteData.sublistView(bytes)),
+        );
+      }
+    }
+    return null;
+  }
+
+  pw.Font? _brandingFont(
+    DocumentBranding branding,
+    List<DocumentFontRole> roles,
+  ) {
+    for (final role in roles) {
+      final bytes = branding.fontBytes(role);
+      if (bytes != null) {
+        return pw.Font.ttf(ByteData.sublistView(bytes));
+      }
+    }
+    return null;
   }
 
   pw.Widget _coverWidget(DocumentRenderOptions options) {
@@ -1067,20 +1222,24 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     );
   }
 
-  pw.Widget _watermarkWidget(
+  /// Watermarks belong to the page decoration layer, not the MultiPage
+  /// flow. A page-sized Watermark in the flow has unbounded height and makes
+  /// the PDF paginator fail before the actual report content is laid out.
+  pw.Widget _watermarkBackground(
     DocumentWatermark watermark,
     DocumentPageProfile profile,
   ) {
-    return pw.Watermark(
-      angle: watermark.angleRadians,
-      fit: pw.BoxFit.contain,
+    return pw.Center(
       child: pw.Opacity(
         opacity: watermark.opacity,
-        child: pw.Image(
-          pw.MemoryImage(watermark.imageBytes),
-          width: profile.widthPoints * watermark.widthFactor,
-          height: profile.heightPoints * watermark.heightFactor,
-          fit: pw.BoxFit.contain,
+        child: pw.Transform.rotate(
+          angle: watermark.angleRadians,
+          child: pw.Image(
+            pw.MemoryImage(watermark.imageBytes),
+            width: profile.widthPoints * watermark.widthFactor,
+            height: profile.heightPoints * watermark.heightFactor,
+            fit: pw.BoxFit.contain,
+          ),
         ),
       ),
     );
@@ -1097,6 +1256,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     child: _text(
       text,
       style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+      fontWeight: DocumentFontWeight.medium,
     ),
   );
 
@@ -1107,12 +1267,14 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           child: _text(
             text,
             style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+            fontWeight: DocumentFontWeight.thin,
           ),
         ),
       if (pageNumber != null)
         _text(
           pageNumber,
           style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          fontWeight: DocumentFontWeight.thin,
         ),
     ];
     return pw.Container(
@@ -1150,7 +1312,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _text(label, style: pw.TextStyle(fontSize: 9, color: muted)),
+          _text(
+            label,
+            style: pw.TextStyle(fontSize: 9, color: muted),
+            fontWeight: DocumentFontWeight.medium,
+          ),
           pw.SizedBox(height: 4),
           _text(
             _valueText(value),
@@ -1166,6 +1332,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               child: _text(
                 caption,
                 style: pw.TextStyle(fontSize: 8, color: muted),
+                fontWeight: DocumentFontWeight.extraLight,
               ),
             ),
         ],
@@ -1238,7 +1405,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                 columns[index].alignment,
                 false,
                 style.compact,
-                entry.$2.cells[index].direction,
+                entry.$2.cells[index].direction ?? DocumentTextDirection.auto,
               ),
           ],
         ),
@@ -1287,6 +1454,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           fontSize: isHeader ? 9 : 8,
           fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
         ),
+        fontWeight: isHeader
+            ? DocumentFontWeight.semiBold
+            : DocumentFontWeight.regular,
       ),
     );
   }
@@ -1299,6 +1469,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         child: _text(
           chart.title,
           style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+          fontWeight: DocumentFontWeight.semiBold,
         ),
       ),
       if (chart.subtitle != null)
@@ -1354,6 +1525,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       _text(
                         series.label,
                         style: const pw.TextStyle(fontSize: 8),
+                        fontWeight: DocumentFontWeight.medium,
                       ),
                     ],
                   ),
@@ -1415,6 +1587,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         fontSize: 7,
         fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
       ),
+      fontWeight: header
+          ? DocumentFontWeight.semiBold
+          : DocumentFontWeight.regular,
     ),
   );
 
@@ -1562,6 +1737,17 @@ final class PdfDocumentRenderer implements DocumentRenderer {
   }
 
 
+  DocumentFontWeight _pdfFontWeight(DocumentTextWeight weight) =>
+      switch (weight) {
+        DocumentTextWeight.thin => DocumentFontWeight.thin,
+        DocumentTextWeight.extraLight => DocumentFontWeight.extraLight,
+        DocumentTextWeight.light => DocumentFontWeight.light,
+        DocumentTextWeight.regular => DocumentFontWeight.regular,
+        DocumentTextWeight.medium => DocumentFontWeight.medium,
+        DocumentTextWeight.semiBold => DocumentFontWeight.semiBold,
+        DocumentTextWeight.bold => DocumentFontWeight.bold,
+      };
+
   /// Central text gateway: all RTL and mixed-direction strings use the same
   /// Payv shaping pipeline, including table cells, metadata, headers, footers,
   /// metric cards, chart labels, signatures, QR captions and cover fields.
@@ -1574,8 +1760,14 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     bool? softWrap,
     int? maxLines,
     DocumentTextDirection direction = DocumentTextDirection.auto,
+    DocumentFontWeight? fontWeight,
+    DocumentBranding? branding,
   }) {
     final provider = textShapingProvider;
+    final resolvedFontWeight = fontWeight ??
+        (style?.fontWeight == pw.FontWeight.bold
+            ? DocumentFontWeight.bold
+            : DocumentFontWeight.regular);
     final requestedDirection = direction != DocumentTextDirection.auto
         ? direction
         : switch (textDirection) {
@@ -1589,9 +1781,20 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]',
         ).hasMatch(text);
     if (provider == null || !containsRtl) {
+      final selectedFont = provider == null
+          ? _brandingPdfFont(branding, resolvedFontWeight)
+          : pdfFontFace(provider, resolvedFontWeight);
+      final effectiveStyle = selectedFont == null
+          ? style
+          : (style ?? pw.TextStyle()).copyWith(
+              font: selectedFont,
+              // The selected OpenType face already carries its actual weight.
+              // Prevent pdf/widgets from substituting a synthetic theme bold.
+              fontWeight: pw.FontWeight.normal,
+            );
       return pw.Text(
         text,
-        style: style,
+        style: effectiveStyle,
         textAlign: textAlign,
         textDirection: textDirection,
         softWrap: softWrap,
@@ -1610,9 +1813,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         final intrinsicWidth = provider.shapeLine(
               text,
               direction: resolvedDirection,
+              fontWeight: resolvedFontWeight,
             ).advance *
             fontSize /
-            provider.font.unitsPerEm;
+            provider.fontFor(resolvedFontWeight).unitsPerEm;
         final width = availableWidth != null &&
                 availableWidth.isFinite &&
                 availableWidth > 0
@@ -1632,6 +1836,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           fontSize: fontSize,
           color: style?.color ?? PdfColors.black,
           direction: resolvedDirection,
+          fontWeight: resolvedFontWeight,
           alignment: alignment,
         );
       },
@@ -1643,11 +1848,15 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     pw.TextStyle? style,
     pw.TextAlign? textAlign,
     DocumentTextDirection direction = DocumentTextDirection.auto,
+    DocumentFontWeight? fontWeight,
+    DocumentBranding? branding,
   }) => _text(
     text,
     style: style,
     textAlign: textAlign,
     direction: direction,
+    fontWeight: fontWeight,
+    branding: branding,
   );
 
   String _valueText(DocumentValue value) => switch (value) {

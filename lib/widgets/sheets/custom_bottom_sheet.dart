@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -50,6 +52,9 @@ class CustomBottomSheet extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final double? maxHeightFactor;
 
+  /// Optional maximum surface width for centered desktop/tablet sheets.
+  final double? maxWidth;
+
   const CustomBottomSheet({
     super.key,
     this.title,
@@ -63,7 +68,8 @@ class CustomBottomSheet extends StatelessWidget {
     this.scrollable = false,
     this.padding,
     this.maxHeightFactor,
-  });
+    this.maxWidth,
+  }) : assert(maxWidth == null || (maxWidth > 0 && maxWidth < double.infinity));
 
   /// 1. مصنع النوافذ السفلية لقائمة الإجراءات والخيارات (Actions List)
   factory CustomBottomSheet.actions({
@@ -110,9 +116,7 @@ class CustomBottomSheet extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isDestructive
                           ? colors.error.withValues(alpha: 0.08)
-                          : colors.surfaceContainerHighest.withValues(
-                              alpha: 0.35,
-                            ),
+                          : colors.surfaceContainer.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
                         color: isDestructive
@@ -211,6 +215,10 @@ class CustomBottomSheet extends StatelessWidget {
         Expanded(
           child: CustomButton.outline(
             text: cancelLabel,
+            foregroundColor: AppColors.of(Get.overlayContext!).onSurface
+                .withValues(alpha: 0.6),
+            borderColor: AppColors.of(Get.overlayContext!).onSurface
+                .withValues(alpha: 0.4),
             onPressed: () {
               Get.back<void>();
               onCancel?.call();
@@ -271,6 +279,7 @@ class CustomBottomSheet extends StatelessWidget {
     bool scrollable = false,
     EdgeInsetsGeometry? padding,
     double? maxHeightFactor,
+    double? maxWidth,
     bool isScrollControlled = true,
     bool isDismissible = true,
     bool enableDrag = true,
@@ -288,6 +297,7 @@ class CustomBottomSheet extends StatelessWidget {
         scrollable: scrollable,
         padding: padding,
         maxHeightFactor: maxHeightFactor,
+        maxWidth: maxWidth,
         child: child,
       ),
       isScrollControlled: isScrollControlled,
@@ -328,19 +338,23 @@ class CustomBottomSheet extends StatelessWidget {
     IconData? leadingIcon,
     String confirmLabel = 'تأكيد',
     String cancelLabel = 'إلغاء',
-    VoidCallback? onConfirm,
+    FutureOr<void> Function()? onConfirm,
     VoidCallback? onCancel,
     bool isDestructive = false,
     bool isDismissible = true,
-  }) {
-    return Get.bottomSheet<T>(
+  }) async {
+    var confirmed = false;
+    final result = await Get.bottomSheet<T>(
       CustomBottomSheet.confirmation(
         title: title,
         message: message,
         leadingIcon: leadingIcon,
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
-        onConfirm: onConfirm,
+        // Defer the external action until the sheet route has fully popped.
+        // Starting navigation from the button callback races the bottom-sheet
+        // route transition and can trip Navigator's _debugLocked assertion.
+        onConfirm: () => confirmed = true,
         onCancel: onCancel,
         isDestructive: isDestructive,
       ),
@@ -348,6 +362,11 @@ class CustomBottomSheet extends StatelessWidget {
       isDismissible: isDismissible,
       backgroundColor: Colors.transparent,
     );
+
+    if (confirmed) {
+      await onConfirm?.call();
+    }
+    return result;
   }
 
   @override
@@ -357,7 +376,7 @@ class CustomBottomSheet extends StatelessWidget {
     final effectiveMaxHeight =
         mediaQuery.size.height * (maxHeightFactor ?? 0.88);
 
-    return Container(
+    final sheet = Container(
       constraints: BoxConstraints(maxHeight: effectiveMaxHeight),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -519,6 +538,17 @@ class CustomBottomSheet extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (maxWidth == null) return sheet;
+
+    final effectiveWidth = mediaQuery.size.width < maxWidth!
+        ? mediaQuery.size.width
+        : maxWidth!;
+
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: SizedBox(width: effectiveWidth, child: sheet),
     );
   }
 }

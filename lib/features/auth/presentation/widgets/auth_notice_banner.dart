@@ -24,7 +24,7 @@ class AuthNoticeBanner extends StatelessWidget {
     final colors = context.colors;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: accentColor.withValues(alpha: 0.075),
         borderRadius: BorderRadius.circular(AppRadius.lg),

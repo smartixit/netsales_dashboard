@@ -68,7 +68,7 @@ class LoginBrandPanel extends StatelessWidget {
                           // Small product descriptor establishes a clear
                           // hierarchy before the primary brand statement.
                           Container(
-                            padding: const EdgeInsets.symmetric(
+                            padding:  EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,
                               vertical: AppSpacing.xs,
                             ),
@@ -313,8 +313,8 @@ class _PillarHighlightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardPadding = prominent
-        ? const EdgeInsets.all(AppSpacing.md)
-        : const EdgeInsetsDirectional.symmetric(
+        ?  EdgeInsets.all(AppSpacing.md)
+        :  EdgeInsetsDirectional.symmetric(
             horizontal: AppSpacing.xs,
             vertical: AppSpacing.sm,
           );

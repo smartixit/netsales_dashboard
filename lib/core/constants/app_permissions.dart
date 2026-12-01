@@ -8,8 +8,10 @@ abstract final class AppRoles {
   static const String superAdmin = 'SUPER_ADMIN';
   static const String networkOwner = 'NETWORK_OWNER';
   static const String networkUser = 'NETWORK_USER';
+  static const String networkAccountant = 'NETWORK_ACCOUNTANT';
   static const String posAgent = 'POS_AGENT';
   static const String posUser = 'POS_USER';
+  static const String posAccountant = 'POS_ACCOUNTANT';
   static const String supportAgent = 'SUPPORT_AGENT';
   static const String accountant = 'ACCOUNTANT';
 }
@@ -45,11 +47,39 @@ abstract final class AppPermissions {
   static const String networksView = 'networks.view';
   static const String networksCreate = 'networks.create';
   static const String networksEdit = 'networks.edit';
+  static const String networkCreatePosLink = 'networks.create_pos_link';
+  static const String networkUpdatePosLink = 'networks.update_pos_link';
+  static const String networkDeletePosLink = 'networks.delete_pos_link';
+  static const String networkTogglePosLink = 'networks.toggle_pos_link';
+  static const String networkViewPosAgreements = 'networks.view_pos_agreements';
+  static const String networkManagePosAgreements = 'networks.manage_pos_agreements';
+  static const String networkViewPosLinkEvents = 'networks.view_pos_link_events';
+  static const String networkRestorePosLink = 'networks.restore_pos_link';
+  static const String posViewNetworkAgreements = 'pos.view_network_agreements';
+  static const String posManageNetworkAgreements = 'pos.manage_network_agreements';
+  static const String posViewNetworkLinkEvents = 'pos.view_network_link_events';
+  static const String posRestoreNetworkLink = 'pos.restore_network_link';
+  static const String voucherPackageDiscountsView = 'voucher_package_discounts.view';
+  static const String voucherPackageDiscountsCreate = 'voucher_package_discounts.create';
+  static const String voucherPackageDiscountsEdit = 'voucher_package_discounts.edit';
+  static const String voucherPackageDiscountsToggleStatus = 'voucher_package_discounts.toggle_status';
+  static const String voucherPackageDiscountsDelete = 'voucher_package_discounts.delete';
+  static const String voucherPackageDiscountsRestore = 'voucher_package_discounts.restore';
+  static const String networkCreateLinkChallenge = 'networks.create_link_challenge';
+  static const String networkRevokeLinkChallenge = 'networks.revoke_link_challenge';
   static const String networksDelete = 'networks.delete';
+  static const String networksRestore = 'networks.restore';
   static const String networksApprove = 'networks.approve';
   static const String networksReject = 'networks.reject';
   static const String networksReport = 'networks.report';
   static const String networksExport = 'networks.export';
+
+  // 5.1. عضويات الشبكات (network_members)
+  static const String networkMembersView = 'network_members.view';
+  static const String networkMembersCreate = 'network_members.create';
+  static const String networkMembersChangeRole = 'network_members.change_role';
+  static const String networkMembersChangeStatus = 'network_members.change_status';
+  static const String networkMembersDelete = 'network_members.delete';
 
   // 6. محافظ الشبكات (network_wallets)
   static const String networkWalletsView = 'network_wallets.view';
@@ -64,8 +94,18 @@ abstract final class AppPermissions {
   static const String posCreate = 'pos.create';
   static const String posEdit = 'pos.edit';
   static const String posDelete = 'pos.delete';
+  static const String posRestore = 'pos.restore';
+  static const String posPreviewLinkChallenge = 'pos.preview_link_challenge';
+  static const String posConfirmLinkChallenge = 'pos.confirm_link_challenge';
   static const String posReport = 'pos.report';
   static const String posExport = 'pos.export';
+
+  // 7.1. عضويات نقاط البيع (pos_members)
+  static const String posMembersView = 'pos_members.view';
+  static const String posMembersCreate = 'pos_members.create';
+  static const String posMembersChangeRole = 'pos_members.change_role';
+  static const String posMembersChangeStatus = 'pos_members.change_status';
+  static const String posMembersDelete = 'pos_members.delete';
 
   // 8. محافظ نقاط البيع (pos_wallets)
   static const String posWalletsView = 'pos_wallets.view';
@@ -86,8 +126,10 @@ abstract final class AppPermissions {
   static const String requestsView = 'requests.view';
   static const String requestsCreate = 'requests.create';
   static const String requestsEdit = 'requests.edit';
+  static const String requestsCancel = 'requests.cancel';
   static const String requestsDelete = 'requests.delete';
   static const String requestsApprove = 'requests.approve';
+  static const String requestsPreviewModification = 'requests.preview_modification';
   static const String requestsReject = 'requests.reject';
   static const String requestsReport = 'requests.report';
 
@@ -115,16 +157,6 @@ abstract final class AppPermissions {
   static const String subscriptionsApprove = 'subscriptions.approve';
   static const String subscriptionsReject = 'subscriptions.reject';
   static const String subscriptionsReport = 'subscriptions.report';
-
-  // 13.1 محرك الفوترة والاشتراكات متعدد العملات (billing)
-  static const String billingView = 'billing.view';
-  static const String billingCreate = 'billing.create';
-  static const String billingEdit = 'billing.edit';
-  static const String billingDelete = 'billing.delete';
-  static const String billingApprove = 'billing.approve';
-  static const String billingReport = 'billing.report';
-  static const String billingExport = 'billing.export';
-  static const String billingManage = 'billing.manage';
 
   // 14. الحسابات البنكية ومحافظ السداد (bank_accounts)
   static const String bankAccountsView = 'bank_accounts.view';
