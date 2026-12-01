@@ -67,11 +67,7 @@ class GuestGuard extends GetMiddleware {
   @override
   RouteSettings? redirect(String? route) {
     if (Get.isRegistered<SessionService>() &&
-        (SessionService.to.isAccessBlocked ||
-            (SessionService.to.isAuthenticated &&
-                SessionService.to.currentUser?.isPlatformUser == true &&
-                route != AppRoutes.platformDashboard &&
-                route != AppRoutes.dashboard))) {
+        SessionService.to.isAccessBlocked) {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
 
