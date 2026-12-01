@@ -18,23 +18,19 @@ class PlatformNetworkDecisionTab extends StatelessWidget {
         FItem(
           title: const Text('حالة الطلب'),
           subtitle: Text(network.statusLabel),
-          prefix: const Icon(FIcons.gitPullRequest, size: 18),
         ),
         FItem(
           title: const Text('تاريخ الاعتماد'),
           subtitle: Text(network.approvedAt ?? 'لم يتم الاعتماد'),
-          prefix: const Icon(FIcons.checkCircle2, size: 18),
         ),
         FItem(
           title: const Text('تاريخ الرفض'),
           subtitle: Text(network.rejectedAt ?? 'لم يتم الرفض'),
-          prefix: const Icon(FIcons.xCircle, size: 18),
         ),
         if (network.rejectionReason != null)
           FItem(
             title: const Text('سبب الرفض المسجل'),
             subtitle: Text(network.rejectionReason!),
-            prefix: const Icon(FIcons.messageSquareWarning, size: 18),
           ),
       ],
     ),
