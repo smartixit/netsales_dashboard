@@ -170,7 +170,9 @@ class MyApp extends StatelessWidget {
     final themeService = ThemeService.to;
 
     return ScreenUtilInit(
-      designSize: const Size(375, 812),
+      designSize: defaultTargetPlatform == TargetPlatform.windows
+          ? const Size(1440, 900)
+          : const Size(375, 812),
       minTextAdapt: true,
       builder: (context, child) {
         return Obx(() {
