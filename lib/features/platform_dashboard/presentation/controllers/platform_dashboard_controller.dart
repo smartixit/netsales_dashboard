@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_review_controller.dart';
 import 'package:netsales_dashboard/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
@@ -16,10 +18,17 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column
 /// Coordinates the platform overview and rejects stale responses when the
 /// selected reporting period changes before an earlier request completes.
 class PlatformDashboardController extends GetxController {
-  PlatformDashboardController(this._getOverview, this._logoutUseCase);
+  PlatformDashboardController(
+    this._getOverview,
+    this._logoutUseCase,
+    this.networkReviewController,
+  );
 
   final GetPlatformDashboardOverviewUseCase _getOverview;
   final LogoutUseCase _logoutUseCase;
+  final PlatformNetworkReviewController networkReviewController;
+  final PlatformCapabilityService _platformCapabilities =
+      const PlatformCapabilityService();
 
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
   final Rx<PlatformDashboardPeriod> selectedPeriod =
@@ -28,6 +37,7 @@ class PlatformDashboardController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
   final RxBool isLoggingOut = false.obs;
+  final RxBool isNetworkReviewOpen = false.obs;
   final RxnString errorMessage = RxnString();
 
   int _requestGeneration = 0;
@@ -206,6 +216,24 @@ class PlatformDashboardController extends GetxController {
     'pending_trial_redemptions' => 'طلبات تفعيل التجربة',
     _ => key,
   };
+
+
+  bool get canReviewNetworks => _platformCapabilities.can('networks.view');
+
+  int get pendingNetworkCount =>
+      overview.value?.attention['pending_networks']?.count ?? 0;
+
+  void openNetworkReview() {
+    if (!canReviewNetworks) return;
+    isNetworkReviewOpen.value = true;
+    if (networkReviewController.pendingNetworks.isEmpty) {
+      networkReviewController.loadPendingNetworks();
+    }
+  }
+
+  void closeNetworkReview() {
+    isNetworkReviewOpen.value = false;
+  }
 
   @override
   void onInit() {
