@@ -71,10 +71,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             runSpacing: 14,
             children: [
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('لوحة تحكم المنصة', style: theme.typography.xl.copyWith(fontWeight: FontWeight.w800)),
+                Text('لوحة تحكم المنصة', style: theme.typography.display.xl.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 Text('ملخص الأداء والعمليات الفعلية في NetSales',
-                  style: theme.typography.sm.copyWith(color: theme.colors.mutedForeground)),
+                  style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground)),
               ]),
               Wrap(spacing: 7, children: PlatformDashboardPeriod.values.map((period) => FButton(
                 variant: selectedPeriod == period ? FButtonVariant.primary : FButtonVariant.outline,
