@@ -5,6 +5,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/p
 import 'package:netsales_dashboard/widgets/charts/adapters/netsales_charts_theme_adapter.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
+import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/widgets/chart_card.dart';
 import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
