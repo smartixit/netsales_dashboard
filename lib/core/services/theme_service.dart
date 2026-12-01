@@ -61,7 +61,7 @@ class ThemeService extends GetxService with WidgetsBindingObserver {
       'dark' => ThemeMode.dark,
       'light' => ThemeMode.light,
       'system' => ThemeMode.system,
-      _ => ThemeMode.light,
+      _ => ThemeMode.system,
     };
 
     _themeMode.value = mode;
