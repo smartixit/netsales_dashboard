@@ -32,6 +32,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         errorMessage: controller.errorMessage.value,
         onPeriodChanged: controller.selectPeriod,
         onRefresh: controller.refresh,
+        activitySource: controller.activitySource,
       ),
     );
   });
