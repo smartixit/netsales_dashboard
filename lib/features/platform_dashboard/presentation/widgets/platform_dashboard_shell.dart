@@ -134,7 +134,7 @@ class PlatformDashboardShell extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: Text(
-            user?.userFullName.characters.firstOrNull ?? 'م',
+            user == null || user.userFullName.isEmpty ? 'م' : user.userFullName.substring(0, 1),
             style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
@@ -184,7 +184,7 @@ class PlatformDashboardShell extends StatelessWidget {
       profile: DashboardUserProfile(
         name: user?.userFullName ?? 'مستخدم المنصة',
         subtitle: user?.role?.roleName ?? 'حساب إداري',
-        initials: user?.userFullName.characters.firstOrNull,
+        initials: user == null || user.userFullName.isEmpty ? null : user.userFullName.substring(0, 1),
       ),
       breadcrumbs: const [
         DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
