@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
-import 'package:netsales_dashboard/core/enums/billing_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
@@ -171,6 +170,30 @@ class PlatformNetworkCommercialController extends GetxController {
       selectedPrice.value == null
           ? '—'
           : '${selectedPrice.value!.unitAmount} ${selectedPrice.value!.currency?.code ?? ''} · ${selectedPrice.value!.billingIntervalLabel}';
+
+  String get trialEligibilityModeLabel {
+    final mode = trialPreview.value?.trialPolicy?.eligibilityMode;
+    if (mode == null) return 'لا يوجد نمط أهلية محدد.';
+    return EnumPresentationRegistry.resolveBillingTrialEligibilityMode(
+      mode,
+    ).label;
+  }
+
+  String get trialRedemptionScopeLabel {
+    final scope = trialPreview.value?.trialPolicy?.redemptionScope;
+    if (scope == null) return 'لا يوجد نطاق استرداد محدد.';
+    return EnumPresentationRegistry.resolveBillingTrialRedemptionScope(
+      scope,
+    ).label;
+  }
+
+  String get trialEntitlementModeLabel {
+    final mode = trialPreview.value?.trialPolicy?.entitlementMode;
+    if (mode == null) return 'لا يوجد نمط استحقاق محدد.';
+    return EnumPresentationRegistry.resolveBillingTrialEntitlementMode(
+      mode,
+    ).label;
+  }
 
   String get trialManualApprovalLabel =>
       trialPreview.value?.trialPolicy?.requiresManualApproval == true
@@ -487,7 +510,7 @@ class PlatformNetworkCommercialController extends GetxController {
     );
     final redemptionId = subscription?.trialRedemptionId;
     if (redemptionId == null ||
-        subscription?.trialRedemptionStatus != BillingTrialRedemptionStatus.pendingApproval ||
+        subscription?.trialRedemptionStatus != BillingStatus.pendingApproval ||
         !canApproveTrial ||
         isApprovingTrial.value) {
       return;

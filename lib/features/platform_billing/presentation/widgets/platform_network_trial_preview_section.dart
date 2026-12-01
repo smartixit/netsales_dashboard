@@ -74,6 +74,21 @@ class PlatformNetworkTrialPreviewSection extends StatelessWidget {
                     title: const Text('الموافقة اليدوية'),
                     subtitle: Text(controller.trialManualApprovalLabel),
                   ),
+                if (controller.hasTrialPolicy)
+                  ForuiItem(
+                    title: const Text('نمط الأهلية'),
+                    subtitle: Text(controller.trialEligibilityModeLabel),
+                  ),
+                if (controller.hasTrialPolicy)
+                  ForuiItem(
+                    title: const Text('نطاق استرداد التجربة'),
+                    subtitle: Text(controller.trialRedemptionScopeLabel),
+                  ),
+                if (controller.hasTrialPolicy)
+                  ForuiItem(
+                    title: const Text('نمط الاستحقاق'),
+                    subtitle: Text(controller.trialEntitlementModeLabel),
+                  ),
               ],
             ),
             if (controller.hasTrialPolicy)

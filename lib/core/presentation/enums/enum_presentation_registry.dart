@@ -19,11 +19,13 @@ import 'package:netsales_dashboard/core/enums/wallet_operation_type.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
-import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_interval.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_mode.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_scope.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_reason.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
@@ -689,49 +691,6 @@ class EnumPresentationRegistry {
     };
   }
 
-  static EnumPresentation resolveBillingTrialRedemptionStatus(
-    BillingTrialRedemptionStatus status, {
-    String? serverLabel,
-    bool english = false,
-  }) {
-    final fallback = switch (status) {
-      BillingTrialRedemptionStatus.reserved =>
-        english ? 'Reserved, awaiting trial start' : 'محجوزة بانتظار بدء التجربة',
-      BillingTrialRedemptionStatus.pendingApproval =>
-        english ? 'Pending platform approval' : 'بانتظار موافقة المنصة',
-      BillingTrialRedemptionStatus.active =>
-        english ? 'Trial in progress' : 'تجربة قيد الاستخدام',
-      BillingTrialRedemptionStatus.completed =>
-        english ? 'Completed' : 'مكتملة',
-      BillingTrialRedemptionStatus.revoked =>
-        english ? 'Revoked' : 'ملغاة',
-      BillingTrialRedemptionStatus.unknown =>
-        english ? 'Unknown trial state' : 'حالة تجربة غير معروفة',
-    };
-    final tone = switch (status) {
-      BillingTrialRedemptionStatus.reserved ||
-      BillingTrialRedemptionStatus.pendingApproval => SemanticTone.warning,
-      BillingTrialRedemptionStatus.active ||
-      BillingTrialRedemptionStatus.completed => SemanticTone.success,
-      BillingTrialRedemptionStatus.revoked ||
-      BillingTrialRedemptionStatus.unknown => SemanticTone.neutral,
-    };
-    final icon = switch (status) {
-      BillingTrialRedemptionStatus.reserved => Icons.hourglass_empty_rounded,
-      BillingTrialRedemptionStatus.pendingApproval => Icons.pending_actions_rounded,
-      BillingTrialRedemptionStatus.active => Icons.play_circle_rounded,
-      BillingTrialRedemptionStatus.completed => Icons.task_alt_rounded,
-      BillingTrialRedemptionStatus.revoked => Icons.remove_circle_outline_rounded,
-      BillingTrialRedemptionStatus.unknown => Icons.help_outline_rounded,
-    };
-    return EnumPresentation(
-      label: _effectiveLabel(serverLabel, fallback),
-      tone: tone,
-      icon: icon,
-      isKnown: status.isKnown,
-    );
-  }
-
   // ──────────────────────────────────────────────────────────────────────────
   // حالات الاشتراكات والتجارب والفواتير والمدفوعات (BillingStatus)
   // ──────────────────────────────────────────────────────────────────────────
@@ -1344,6 +1303,18 @@ class EnumPresentationRegistry {
     );
   }
 
+  static EnumPresentation resolveBillingTrialEntitlementMode(
+    BillingTrialEntitlementMode mode, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, mode.label),
+      tone: mode.tone,
+      icon: Icons.policy_outlined,
+      isKnown: mode != BillingTrialEntitlementMode.unknown,
+    );
+  }
+
   static EnumPresentation resolveBillingTrialEligibilityReason(
     BillingTrialEligibilityReason reason, {
     String? serverLabel,
@@ -1369,6 +1340,50 @@ class EnumPresentationRegistry {
       tone: blocker.isKnown ? SemanticTone.warning : SemanticTone.neutral,
       icon: Icons.block_rounded,
       isKnown: blocker.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialRedemptionStatus(
+    BillingTrialRedemptionStatus status, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, status.label),
+      tone: status.tone,
+      icon: switch (status) {
+        BillingTrialRedemptionStatus.reserved => Icons.bookmark_outline_rounded,
+        BillingTrialRedemptionStatus.pendingApproval => Icons.pending_actions_rounded,
+        BillingTrialRedemptionStatus.active => Icons.play_circle_fill_rounded,
+        BillingTrialRedemptionStatus.completed => Icons.check_circle_outline_rounded,
+        BillingTrialRedemptionStatus.expired => Icons.timer_off_outlined,
+        BillingTrialRedemptionStatus.revoked => Icons.cancel_outlined,
+        BillingTrialRedemptionStatus.unknown => Icons.help_outline_rounded,
+      },
+      isKnown: status.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialEligibilityMode(
+    BillingTrialEligibilityMode mode, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, mode.label),
+      tone: SemanticTone.neutral,
+      icon: Icons.rule_folder_outlined,
+      isKnown: mode.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialRedemptionScope(
+    BillingTrialRedemptionScope scope, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, scope.label),
+      tone: SemanticTone.neutral,
+      icon: Icons.hub_outlined,
+      isKnown: scope.isKnown,
     );
   }
 

@@ -1,15 +1,19 @@
-enum BillingTrialRedemptionStatus {
-  reserved('RESERVED', 'محجوزة بانتظار بدء التجربة'),
-  pendingApproval('PENDING_APPROVAL', 'بانتظار موافقة المنصة'),
-  active('ACTIVE', 'تجربة قيد الاستخدام'),
-  completed('COMPLETED', 'مكتملة'),
-  revoked('REVOKED', 'ملغاة'),
-  unknown('UNKNOWN', 'حالة تجربة غير معروفة');
+import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 
-  const BillingTrialRedemptionStatus(this.wireValue, this.label);
+enum BillingTrialRedemptionStatus {
+  reserved('RESERVED', 'محجوزة بانتظار بدء التجربة', SemanticTone.info),
+  pendingApproval('PENDING_APPROVAL', 'بانتظار موافقة المنصة', SemanticTone.warning),
+  active('ACTIVE', 'تجربة قيد الاستخدام', SemanticTone.success),
+  completed('COMPLETED', 'مكتملة', SemanticTone.neutral),
+  expired('EXPIRED', 'منتهية', SemanticTone.neutral),
+  revoked('REVOKED', 'ملغاة', SemanticTone.danger),
+  unknown('UNKNOWN', 'حالة تجربة غير معروفة', SemanticTone.neutral);
+
+  const BillingTrialRedemptionStatus(this.wireValue, this.label, this.tone);
 
   final String wireValue;
   final String label;
+  final SemanticTone tone;
 
   static BillingTrialRedemptionStatus fromWire(String? raw) {
     final value = raw?.trim();

@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/enums/billing_interval.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
-import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_mode.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_scope.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_account_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_plan_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_subscription_purchase_result_model.dart';
@@ -120,6 +122,8 @@ void main() {
             'requires_manual_approval': true,
             'end_behavior': 'CREATE_INVOICE',
             'entitlement_mode': 'FULL_PLAN',
+            'eligibility_mode': 'NEW_NETWORK',
+            'redemption_scope': 'NETWORK',
           },
         },
         'dunning': {'ready': true},
@@ -137,6 +141,8 @@ void main() {
       expect(preview.trialPolicy?.startTrigger, BillingTrialStartTrigger.firstActivation);
       expect(preview.trialPolicy?.endBehavior, BillingTrialEndBehavior.createInvoice);
       expect(preview.trialPolicy?.entitlementMode, BillingTrialEntitlementMode.fullPlan);
+      expect(preview.trialPolicy?.eligibilityMode, BillingTrialEligibilityMode.newNetwork);
+      expect(preview.trialPolicy?.redemptionScope, BillingTrialRedemptionScope.network);
       expect(preview.trialPolicy?.requiresManualApproval, isTrue);
     });
 
@@ -208,6 +214,11 @@ void main() {
         'plan_id': 2,
         'current_version': {'status': 'FUTURE_PLAN_STATE'},
       });
+      final subscription = PlatformSubscriptionModel.fromJson({
+        'billing_subscription_id': 3,
+        'status': 'ACTIVE',
+        'trial_redemption': {'status': 'FUTURE_REDEMPTION'},
+      });
       final policy = PlatformTrialEligibilityModel.fromJson({
         'trial': {
           'policy': {
@@ -218,6 +229,8 @@ void main() {
             'requires_manual_approval': false,
             'end_behavior': 'CONVERT_TO_FREE',
             'entitlement_mode': 'FUTURE_MODE',
+            'eligibility_mode': 'FUTURE_ELIGIBILITY',
+            'redemption_scope': 'FUTURE_SCOPE',
           },
         },
       }).trialPolicy;
@@ -228,5 +241,11 @@ void main() {
       expect(policy?.startTrigger, BillingTrialStartTrigger.unknown);
       expect(policy?.endBehavior, BillingTrialEndBehavior.unknown);
       expect(policy?.entitlementMode, BillingTrialEntitlementMode.unknown);
+      expect(policy?.eligibilityMode, BillingTrialEligibilityMode.unknown);
+      expect(policy?.redemptionScope, BillingTrialRedemptionScope.unknown);
+      expect(
+        subscription.trialRedemptionStatus,
+        BillingTrialRedemptionStatus.unknown,
+      );
     });
 
