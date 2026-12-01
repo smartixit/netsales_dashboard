@@ -1300,18 +1300,6 @@ class EnumPresentationRegistry {
     );
   }
 
-  static EnumPresentation resolveBillingTrialEntitlementMode(
-    BillingTrialEntitlementMode mode, {
-    String? serverLabel,
-  }) {
-    return EnumPresentation(
-      label: _effectiveLabel(serverLabel, mode.label),
-      tone: mode.tone,
-      icon: Icons.policy_outlined,
-      isKnown: mode != BillingTrialEntitlementMode.unknown,
-    );
-  }
-
   static EnumPresentation resolveBillingTrialEligibilityReason(
     BillingTrialEligibilityReason reason, {
     String? serverLabel,
