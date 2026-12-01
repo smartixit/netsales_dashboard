@@ -41,6 +41,8 @@ class PlatformDashboardController extends GetxController {
   final RxBool isNetworkReviewOpen = false.obs;
   final RxBool showTrendDataTable = false.obs;
   final ChartController trendChartController = ChartController();
+  final ChartController distributionChartController = ChartController();
+  final RxBool showDistributionDataTable = false.obs;
   final RxnString errorMessage = RxnString();
 
   int _requestGeneration = 0;
@@ -289,6 +291,63 @@ class PlatformDashboardController extends GetxController {
       state: series.isEmpty ? ChartState.empty : ChartState.data,
       stateMessage: 'لا توجد بيانات للفترة المحددة.',
     );
+  }
+
+
+  ChartDefinition get providerDistributionDefinition {
+    final distribution = overview.value?.charts.providerDistribution ?? const [];
+    if (distribution.isEmpty) {
+      return const ChartDefinition(
+        family: ChartFamily.comparison,
+        type: ChartType.stackedColumn,
+        series: [],
+        state: ChartState.empty,
+        stateMessage: 'لا توجد بيانات لتوزيع الحالات.',
+      );
+    }
+
+    final entityKeys = distribution.map((item) => item.entity).toSet();
+    final statuses = distribution.map((item) => item.status).toSet();
+
+    return ChartDefinition(
+      family: ChartFamily.comparison,
+      type: ChartType.stackedColumn,
+      series: statuses.map((status) {
+        final statusRows = distribution
+            .where((item) => item.status == status)
+            .toList(growable: false);
+        return ChartSeries(
+          id: status,
+          name: statusRows.first.statusLabel,
+          data: entityKeys.map((entity) {
+            final value = statusRows
+                .where((item) => item.entity == entity)
+                .fold<int>(0, (total, item) => total + item.value);
+            return ChartDataPoint(
+              x: entity == 'network' ? 'الشبكات' : 'نقاط البيع',
+              y: value,
+            );
+          }).toList(growable: false),
+        );
+      }).toList(growable: false),
+      options: ChartOptions(
+        xAxis: const ChartAxisConfig(kind: ChartAxisKind.category),
+        yAxis: const ChartAxisConfig(
+          kind: ChartAxisKind.numeric,
+          minimum: 0,
+        ),
+        showLegend: statuses.length > 1,
+        showTooltip: true,
+        showDataLabels: false,
+        enableZoom: false,
+        animationDuration: 480,
+      ),
+      state: ChartState.data,
+    );
+  }
+
+  void toggleDistributionDataTable() {
+    showDistributionDataTable.toggle();
   }
 
   void toggleTrendDataTable() {
