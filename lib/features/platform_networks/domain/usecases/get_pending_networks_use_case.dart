@@ -6,7 +6,10 @@ class GetPendingNetworksUseCase {
 
   final PlatformNetworkReviewRepository _repository;
 
-  Future<PlatformNetworkReviewPageEntity> execute({String? cursor}) {
-    return _repository.getPendingNetworks(cursor: cursor);
+  Future<PlatformNetworkReviewPageEntity> execute({
+    String? cursor,
+    String? search,
+  }) {
+    return _repository.getPendingNetworks(cursor: cursor, search: search);
   }
 }
