@@ -2,6 +2,7 @@ class PlatformNetworkReviewEntity {
   const PlatformNetworkReviewEntity({
     required this.id,
     required this.name,
+    required this.networkUuid,
     required this.status,
     required this.statusLabel,
     required this.holderName,
@@ -19,6 +20,7 @@ class PlatformNetworkReviewEntity {
 
   final int id;
   final String name;
+  final String networkUuid;
   final String status;
   final String statusLabel;
   final String? holderName;
