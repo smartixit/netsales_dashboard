@@ -1,0 +1,160 @@
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart' hide FLucideIcons;
+import 'package:forui_lucide/forui_lucide.dart';
+import 'package:netsales_dashboard/core/services/session_service.dart';
+import 'package:netsales_dashboard/core/services/theme_service.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
+import 'package:netsales_dashboard/widgets/images/custom_brand_logo.dart';
+
+class PlatformDashboardShell extends StatelessWidget {
+  const PlatformDashboardShell({
+    super.key,
+    required this.child,
+    required this.onLogout,
+    required this.onOverviewSelected,
+    this.isLoggingOut = false,
+    this.sidebarCollapsed,
+    this.onSidebarCollapsedChanged,
+  });
+
+  final Widget child;
+  final VoidCallback onLogout;
+  final VoidCallback onOverviewSelected;
+  final bool isLoggingOut;
+  final bool? sidebarCollapsed;
+  final ValueChanged<bool>? onSidebarCollapsedChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = SessionService.to.currentUser;
+    final theme = FBuildContext(context).theme;
+
+    return DashboardShell(
+      config: const DashboardLayoutConfig(
+        expandedSidebarWidth: 264,
+        collapsedSidebarWidth: 76,
+        topbarHeight: 66,
+        contentPadding: 28,
+        mobileBreakpoint: 900,
+        showBreadcrumbs: true,
+      ),
+      navigation: const DashboardNavigationSection(
+        items: [
+          DashboardNavigationItem(
+            id: 'overview',
+            label: 'لوحة التحكم',
+            icon: FLucideIcons.layoutDashboard,
+          ),
+        ],
+      ),
+      selectedNavigationId: 'overview',
+      sidebarCollapsed: sidebarCollapsed,
+      onSidebarCollapsedChanged: onSidebarCollapsedChanged,
+      onNavigationSelected: (id) {
+        if (id == 'overview') onOverviewSelected();
+      },
+      sidebarHeader: LayoutBuilder(
+        builder: (context, constraints) {
+          const logo = CustomBrandLogo.sm();
+          if (constraints.maxWidth < 150) return logo;
+          return Row(children: [
+            logo,
+            const SizedBox(width: 10),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 3),
+                Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
+              ],
+            ),
+          ]);
+        },
+      ),
+      sidebarFooter: LayoutBuilder(
+        builder: (context, constraints) {
+          final avatar = Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: theme.colors.muted,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              user == null || user.userFullName.isEmpty
+                  ? 'م'
+                  : user.userFullName.substring(0, 1),
+              style: theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          );
+          final logout = FButton.icon(
+            variant: FButtonVariant.ghost,
+            onPress: isLoggingOut ? null : onLogout,
+            child: const Icon(FLucideIcons.logOut),
+          );
+          if (constraints.maxWidth < 150) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [avatar, const SizedBox(height: 8), logout],
+            );
+          }
+          return Row(children: [
+            avatar,
+            const SizedBox(width: 9),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user?.userFullName ?? 'مستخدم المنصة',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  user?.role?.roleName ?? 'حساب إداري',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+              ],
+            )),
+            logout,
+          ]);
+        },
+      ),
+      topbarActions: [
+        FButton.icon(
+          variant: FButtonVariant.ghost,
+          onPress: ThemeService.to.toggleTheme,
+          child: Icon(
+            ThemeService.to.isDarkMode ? FLucideIcons.sun : FLucideIcons.moon,
+          ),
+        ),
+      ],
+      profile: DashboardUserProfile(
+        name: user?.userFullName ?? 'مستخدم المنصة',
+        subtitle: user?.role?.roleName ?? 'حساب إداري',
+        initials: user == null || user.userFullName.isEmpty
+            ? null
+            : user.userFullName.substring(0, 1),
+      ),
+      breadcrumbs: const [
+        DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
+        DashboardBreadcrumb(label: 'لوحة التحكم'),
+      ],
+      pageHeader: const DashboardPageHeaderData(
+        title: 'لوحة تحكم المنصة',
+        description: 'ملخص الأداء والعمليات الفعلية في NetSales',
+        icon: FLucideIcons.layoutDashboard,
+      ),
+      child: child,
+    );
+  }
+}

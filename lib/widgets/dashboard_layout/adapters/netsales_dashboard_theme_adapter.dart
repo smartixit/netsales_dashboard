@@ -1,76 +1,90 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/widgets/charts/src/theme/charts_theme.dart';
+import 'package:netsales_dashboard/widgets/dashboard_metrics/src/theme/dashboard_metrics_theme.dart';
 
-import '../../../core/constants/app_radius.dart';
-import '../../../core/constants/app_spacing.dart';
-import '../../../core/themes/app_breakpoints.dart';
-import '../../../core/themes/app_colors.dart';
-import '../../../core/themes/app_elevation.dart';
-import '../../../core/themes/app_motion.dart';
+/// Adds the existing dashboard chart and KPI theme extensions to the
+/// application's Flutter Material theme.
+///
+/// Forui's [FThemeData.toApproximateMaterialTheme] returns the separate
+/// material_ui ThemeData type. Keep that bridge isolated in the Forui subtree;
+/// the legacy dashboard widgets continue to read Flutter's ThemeData.
+abstract final class NetSalesDashboardThemeAdapter {
+  NetSalesDashboardThemeAdapter._();
 
-import '../src/theme/dashboard_layout_theme.dart';
+  static ThemeData withDashboardExtensions({
+    required ThemeData base,
+    required AppColors colors,
+  }) {
+    final muted = colors.onSurfaceVariant;
+    final outline = colors.outlineVariant;
+    final shadow = base.brightness == Brightness.dark
+        ? Colors.black.withValues(alpha: 0.22)
+        : Colors.black.withValues(alpha: 0.035);
 
-/// Maps the NetSales design language to reusable dashboard semantic roles.
-class NetSalesDashboardThemeAdapter {
-  const NetSalesDashboardThemeAdapter._();
+    final dashboardMetrics = DashboardMetricsTheme(
+      primary: colors.primary,
+      success: colors.success,
+      warning: colors.warning,
+      danger: colors.error,
+      info: colors.info,
+      neutral: muted,
+      cardBackground: colors.surfaceContainerLow,
+      cardBorder: outline,
+      mutedForeground: muted,
+      cardRadius: 14,
+      cardPadding: 18,
+      iconRadius: 9,
+      gridSpacing: 16,
+      cardShadows: [
+        BoxShadow(
+          color: shadow,
+          blurRadius: 18,
+          offset: const Offset(0, 5),
+        ),
+      ],
+    );
 
-  static DashboardLayoutTheme of(BuildContext context) {
-    final colors = AppColors.of(context);
-    final isDesktop = AppBreakpoints.isDesktop(context);
+    final charts = ChartsTheme(
+      primary: colors.primary,
+      text: colors.onSurface,
+      mutedText: muted,
+      surface: colors.background,
+      cardSurface: colors.surfaceContainerLow,
+      border: outline,
+      gridLine: outline.withValues(alpha: 0.38),
+      tooltipSurface: colors.inverseSurface,
+      tooltipText: colors.onInverseSurface,
+      palette: [
+        colors.primary,
+        colors.info,
+        colors.success,
+        colors.warning,
+        colors.secondary,
+        colors.error,
+      ],
+      success: colors.success,
+      warning: colors.warning,
+      danger: colors.error,
+      cardRadius: 14,
+      cardPadding: 18,
+      cardElevation: [
+        BoxShadow(
+          color: shadow,
+          blurRadius: 18,
+          offset: const Offset(0, 5),
+        ),
+      ],
+      axisLabelSize: 11,
+      titleSize: 15,
+    );
 
-    // Convert ScreenUtil-backed design tokens back to their logical baseline.
-    // This preserves the established token source without scaling desktop
-    // navigation geometry by the mobile 375dp design width.
-    final screenUtil = ScreenUtil();
-    final widthScale = screenUtil.scaleWidth == 0 ? 1.0 : screenUtil.scaleWidth;
-    final radiusScale = screenUtil.radius(1) == 0 ? 1.0 : screenUtil.radius(1);
-
-    return DashboardLayoutTheme(
-      sidebarBackground: colors.surfaceContainerLowest,
-      sidebarForeground: colors.onSurface,
-      sidebarMuted: colors.onSurfaceVariant,
-      sidebarSelectedBackground: colors.primaryContainer,
-      sidebarSelectedForeground: colors.onPrimaryContainer,
-      sidebarHoverBackground: colors.surfaceContainerLow,
-      topbarBackground: colors.surfaceContainerLowest,
-      contentBackground: colors.background,
-      border: colors.outlineVariant,
-      badgeBackground: colors.primary,
-      badgeForeground: colors.onPrimary,
-      itemRadius: AppRadius.md / radiusScale,
-      sidebarPadding: isDesktop
-          ? AppSpacing.lg / widthScale
-          : AppSpacing.md / widthScale,
-      itemSpacing: AppSpacing.xs / widthScale,
-      sectionSpacing: isDesktop
-          ? AppSpacing.xl / widthScale
-          : AppSpacing.lg / widthScale,
-      contentPadding: isDesktop
-          ? AppSpacing.xxl / widthScale
-          : AppSpacing.lg / widthScale,
-      motionDuration: AppMotion.duration(context, AppMotion.normal),
-      motionCurve: AppMotion.standard,
+    return base.copyWith(
+      extensions: [
+        ...base.extensions.values,
+        dashboardMetrics,
+        charts,
+      ],
     );
   }
-
-  /// Wrap the shell once at the host boundary; generic widgets consume only
-  /// the ThemeExtension and never import NetSales core services.
-  static Widget wrap({required BuildContext context, required Widget child}) {
-    final baseTheme = Theme.of(context);
-    return Theme(
-      data: baseTheme.copyWith(
-        extensions: <ThemeExtension<dynamic>>[
-          ...baseTheme.extensions.values.where(
-            (extension) => extension is! DashboardLayoutTheme,
-          ),
-          of(context),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  /// Exposes the established shadow vocabulary to host-provided surfaces.
-  static List<BoxShadow> sidebarElevation(BuildContext context) =>
-      AppElevation.level1(context);
 }

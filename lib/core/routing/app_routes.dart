@@ -33,6 +33,7 @@ abstract final class AppRoutes {
   // ============================================================================
   /// مسار التوجيه المركزي العام بعد تسجيل الدخول (يتولى حارس WorkspaceGuard توجيهه)
   static const String dashboard = '/dashboard';
+  static const String platformDashboard = '/platform-dashboard';
 
   /// Developer-only KPI visual showcase (registered in debug builds only).
   static const String dashboardMetricsShowcase = '/dev/dashboard-metrics';
@@ -54,10 +55,12 @@ abstract final class AppRoutes {
   static const String networkEntityDirectory = '/network/entities';
   static const String posEntityDirectory = '/pos/entities';
   static const String networkEntityDetails = '/network/entities/:id';
-  static const String networkEntityRelationships = '/network/entities/:id/relationships';
+  static const String networkEntityRelationships =
+      '/network/entities/:id/relationships';
   static const String networkEntityMembers = '/network/entities/:id/members';
   static const String posEntityDetails = '/pos/entities/:id';
-  static const String posEntityRelationships = '/pos/entities/:id/relationships';
+  static const String posEntityRelationships =
+      '/pos/entities/:id/relationships';
   static const String networkPosLifecycle = '/network-pos/:id/lifecycle';
   static const String posEntityMembers = '/pos/entities/:id/members';
   static const String networkEntityCreate = '/network/entities/create';

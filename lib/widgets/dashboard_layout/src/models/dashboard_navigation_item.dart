@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 @immutable
 class DashboardNavigationItem {
@@ -11,8 +11,7 @@ class DashboardNavigationItem {
     this.badge,
     this.tooltip,
     this.children = const [],
-  }) : assert(id != ''),
-       assert(children.length == 0 || children.length <= 20);
+  }) : assert(id != '');
 
   final String id;
   final String label;
@@ -24,6 +23,10 @@ class DashboardNavigationItem {
   final List<DashboardNavigationItem> children;
 
   bool get hasChildren => children.isNotEmpty;
+
+  /// Returns whether this item or one of its descendants matches [targetId].
+  bool containsId(String targetId) =>
+      id == targetId || children.any((child) => child.containsId(targetId));
 }
 
 @immutable

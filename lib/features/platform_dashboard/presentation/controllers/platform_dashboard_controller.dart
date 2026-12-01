@@ -1,0 +1,295 @@
+import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/features/auth/domain/usecases/logout_use_case.dart';
+import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
+import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/domain/usecases/get_platform_dashboard_overview_use_case.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
+import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
+import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
+import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
+
+/// Coordinates the platform overview and rejects stale responses when the
+/// selected reporting period changes before an earlier request completes.
+class PlatformDashboardController extends GetxController {
+  PlatformDashboardController(this._getOverview, this._logoutUseCase);
+
+  final GetPlatformDashboardOverviewUseCase _getOverview;
+  final LogoutUseCase _logoutUseCase;
+
+  final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
+  final Rx<PlatformDashboardPeriod> selectedPeriod =
+      PlatformDashboardPeriod.days30.obs;
+  final RxnBool sidebarCollapsed = RxnBool();
+  final RxBool isLoading = false.obs;
+  final RxBool isRefreshing = false.obs;
+  final RxBool isLoggingOut = false.obs;
+  final RxnString errorMessage = RxnString();
+
+  int _requestGeneration = 0;
+
+  late final NetSalesDataGridSource<PlatformRecentActivityEntity>
+  activitySource = NetSalesDataGridSource<PlatformRecentActivityEntity>(
+    items: const [],
+    columns: [
+      AppDataGridColumn(
+        name: 'activity',
+        label: 'النشاط',
+        valueGetter: (row) => row.title,
+        width: 280,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+      AppDataGridColumn(
+        name: 'module',
+        label: 'الوحدة',
+        valueGetter: (row) => row.module,
+        width: 140,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+      AppDataGridColumn(
+        name: 'actor',
+        label: 'المنفذ',
+        valueGetter: (row) => row.actorName ?? '—',
+        width: 180,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+      AppDataGridColumn(
+        name: 'occurred_at',
+        label: 'التاريخ',
+        valueGetter: (row) => PlatformDashboardDateFormatter.format(row.occurredAt),
+        width: 190,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+    ],
+  );
+
+  List<PlatformDashboardPeriodOption> get periodOptions => const [
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.days7,
+      label: 'آخر 7 أيام',
+    ),
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.days30,
+      label: 'آخر 30 يوماً',
+    ),
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.days90,
+      label: 'آخر 90 يوماً',
+    ),
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.months12,
+      label: 'آخر 12 شهراً',
+    ),
+  ];
+
+  List<DashboardMetricData> get entityMetricCards {
+    final metrics = overview.value?.metrics;
+    if (metrics == null) return const [];
+
+    final result = <DashboardMetricData>[];
+    if (metrics.networks != null) {
+      result.add(
+        DashboardMetricData(
+          id: 'networks',
+          title: 'الشبكات',
+          value: metrics.networks!.total.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.primary,
+          description:
+              'النشطة: ${metrics.networks!.active} • قيد المراجعة: ${metrics.networks!.pending}',
+        ),
+      );
+    }
+    if (metrics.pos != null) {
+      result.add(
+        DashboardMetricData(
+          id: 'pos',
+          title: 'نقاط البيع',
+          value: metrics.pos!.total.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.info,
+          description:
+              'النشطة: ${metrics.pos!.active} • قيد المراجعة: ${metrics.pos!.pending}',
+        ),
+      );
+    }
+    if (metrics.subscriptions != null) {
+      result.add(
+        DashboardMetricData(
+          id: 'subscriptions',
+          title: 'الاشتراكات',
+          value: metrics.subscriptions!.total.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.success,
+          description:
+              'النشطة: ${metrics.subscriptions!.active} • تنتهي خلال 7 أيام: ${metrics.subscriptions!.expiringWithin7Days}',
+        ),
+      );
+    }
+    if (metrics.support != null) {
+      result.add(
+        DashboardMetricData(
+          id: 'support',
+          title: 'تذاكر الدعم',
+          value: metrics.support!.totalTickets.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.warning,
+          description: 'رسائل غير مقروءة: ${metrics.support!.unreadMessages}',
+        ),
+      );
+    }
+    return result;
+  }
+
+  List<DashboardMetricData> get financialMetricCards {
+    final metrics = overview.value?.metrics;
+    if (metrics == null) return const [];
+
+    final result = <DashboardMetricData>[];
+    if (metrics.sales != null) {
+      result.add(
+        DashboardMetricData(
+          id: 'sales',
+          title: 'قيمة المبيعات',
+          value: metrics.sales!.totalAmount,
+          unit: 'ر.ي',
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.primary,
+          description:
+              'الفواتير: ${metrics.sales!.invoiceCount} • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
+        ),
+      );
+    }
+    if (metrics.expenses != null) {
+      result.add(
+        DashboardMetricData(
+          id: 'expenses',
+          title: 'إجمالي المصروفات',
+          value: metrics.expenses!.totalAmount,
+          unit: 'ر.ي',
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.danger,
+          description: 'عدد المصروفات: ${metrics.expenses!.count}',
+        ),
+      );
+    }
+    return result;
+  }
+
+  List<PlatformDashboardAttentionViewData> get attentionCards {
+    final attention = overview.value?.attention;
+    if (attention == null) return const [];
+
+    return attention.entries
+        .map((entry) {
+          return PlatformDashboardAttentionViewData(
+            label: _attentionLabel(entry.key),
+            count: entry.value.count,
+            items: entry.value.items,
+          );
+        })
+        .toList(growable: false);
+  }
+
+  String _attentionLabel(String key) => switch (key) {
+    'pending_networks' => 'طلبات اعتماد الشبكات',
+    'pending_pos' => 'طلبات اعتماد نقاط البيع',
+    'expiring_subscriptions' => 'اشتراكات قاربت على الانتهاء',
+    'pending_trial_redemptions' => 'طلبات تفعيل التجربة',
+    _ => key,
+  };
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadOverview();
+  }
+
+  void setSidebarCollapsed(bool collapsed) =>
+      sidebarCollapsed.value = collapsed;
+
+  Future<void> selectPeriod(PlatformDashboardPeriod period) async {
+    if (selectedPeriod.value == period) return;
+    selectedPeriod.value = period;
+    await loadOverview();
+  }
+
+  Future<void> refreshOverview() => loadOverview();
+
+  Future<void> logout() async {
+    if (isLoggingOut.value || isClosed) return;
+
+    try {
+      isLoggingOut.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ إنهاء جلسة المنصة...',
+      );
+
+      await _logoutUseCase.execute();
+
+      if (isClosed) return;
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تسجيل الخروج بنجاح.',
+      );
+      await Get.offAllNamed<void>(AppRoutes.login);
+    } catch (error) {
+      await CustomAnimationOverlay.hide();
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر تسجيل الخروج',
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر إنهاء جلسة المنصة.',
+        ),
+        type: SnackType.error,
+      );
+    } finally {
+      if (!isClosed) isLoggingOut.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
+  }
+
+  Future<void> loadOverview() async {
+    final generation = ++_requestGeneration;
+    if (overview.value != null) {
+      isRefreshing.value = true;
+    } else {
+      isLoading.value = true;
+    }
+    errorMessage.value = null;
+
+    try {
+      final result = await _getOverview.execute(period: selectedPeriod.value);
+      if (isClosed || generation != _requestGeneration) return;
+      overview.value = result;
+      activitySource.replaceRows(result.recentActivity);
+    } catch (error) {
+      if (isClosed || generation != _requestGeneration) return;
+      errorMessage.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر تحميل بيانات لوحة المنصة.',
+      );
+    } finally {
+      if (!isClosed && generation == _requestGeneration) {
+        isLoading.value = false;
+        isRefreshing.value = false;
+      }
+    }
+  }
+
+  @override
+  void onClose() {
+    _requestGeneration++;
+    super.onClose();
+  }
+}

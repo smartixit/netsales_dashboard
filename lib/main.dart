@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
@@ -28,10 +30,12 @@ import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/core/utils/system_ui_style_resolver.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/adapters/netsales_dashboard_theme_adapter.dart';
 import 'package:netsales_dashboard/widgets/interactions/custome_theme_switcher.dart';
 import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
 
@@ -151,10 +155,16 @@ void main() async {
     unawaited(SmsRetrieverService.instance.initSignature());
   }
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.portraitUp,
-  ]);
+  // Keep desktop windows freely resizable while preserving the mobile
+  // application's established portrait-first interaction.
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+    ]);
+  }
 
   // Edge-to-Edge (Android 15+ standard) — Guaranteed modern system bars
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -172,15 +182,23 @@ class MyApp extends StatelessWidget {
     final themeService = ThemeService.to;
 
     return ScreenUtilInit(
-      designSize: const Size(375, 812),
+      designSize: defaultTargetPlatform == TargetPlatform.windows
+          ? const Size(1440, 900)
+          : const Size(375, 812),
       minTextAdapt: true,
       builder: (context, child) {
         return Obx(() {
           return GetMaterialApp(
             title: AppConstants.appNameEn,
             debugShowCheckedModeBanner: false,
-            theme: AppThemes.light,
-            darkTheme: AppThemes.dark,
+            theme: NetSalesDashboardThemeAdapter.withDashboardExtensions(
+              base: AppThemes.light,
+              colors: AppColors.lightColors,
+            ),
+            darkTheme: NetSalesDashboardThemeAdapter.withDashboardExtensions(
+              base: AppThemes.dark,
+              colors: AppColors.darkColors,
+            ),
             themeMode: themeService.themeMode,
             initialBinding: InitialBinding(),
             initialRoute: AppPages.initial,
@@ -197,7 +215,9 @@ class MyApp extends StatelessWidget {
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
+              ...mui.GlobalMaterialLocalizations.delegates,
               FormBuilderLocalizations.delegate,
+              FLocalizations.delegate,
             ],
             textDirection: TextDirection.rtl,
             builder: (ctx, appChild) {
@@ -213,8 +233,27 @@ class MyApp extends StatelessWidget {
                       maxScaleFactor: 1.15,
                     ),
                   ),
-                  child: CustomThemeSwitcher(
-                    child: appChild ?? const SizedBox.shrink(),
+                  child: Builder(
+                    builder: (_) {
+                      final foruiTheme =
+                          Theme.brightnessOf(ctx) == Brightness.dark
+                          ? FThemes.dark
+                          : FThemes.light;
+                      return mui.Theme(
+                        data: foruiTheme.toApproximateMaterialTheme(),
+                        child: FTheme(
+                          data: foruiTheme,
+                          textDirection: TextDirection.rtl,
+                          child: FToaster(
+                            child: FTooltipGroup(
+                              child: CustomThemeSwitcher(
+                                child: appChild ?? const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               );

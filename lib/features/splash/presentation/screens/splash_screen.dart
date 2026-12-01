@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:forui/forui.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -94,7 +95,26 @@ class SplashScreen extends GetView<SplashController> {
                         ),
                       ),
                       AppSpacing.vXl,
-                      const SplashProgressBar(),
+                      Obx(() {
+                        final isRetryable = controller.isRetryableError.value;
+                        final isRetrying = controller.isRetrying.value;
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SplashProgressBar(),
+                            if (isRetryable) ...[
+                              const SizedBox(height: 14),
+                              FButton(
+                                variant: FButtonVariant.primary,
+                                onPress: isRetrying ? null : controller.retryBoot,
+                                child: Text(
+                                  isRetrying ? 'جارٍ إعادة المحاولة...' : 'إعادة المحاولة',
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                      }),
                     ],
                   ),
                 ),

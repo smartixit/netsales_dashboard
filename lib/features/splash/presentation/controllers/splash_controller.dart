@@ -26,6 +26,8 @@ class SplashController extends GetxController {
   bool _isDisposed = false;
   bool _infrastructureReady = false;
 
+  final RxDouble progress = 0.0.obs;
+  final RxString statusMessage = 'جارٍ تهيئة المنصة...'.obs;
   final RxBool isRetryableError = false.obs;
   final RxBool isRetrying = false.obs;
   final RxString retryMessage = ''.obs;
@@ -39,8 +41,12 @@ class SplashController extends GetxController {
   Future<void> _bootstrapApp() async {
     final stopwatch = Stopwatch()..start();
     try {
+      progress.value = 0.18;
+      statusMessage.value = 'تهيئة خدمات المنصة...';
       await initializeAppUseCase();
       _infrastructureReady = true;
+      progress.value = 0.62;
+      statusMessage.value = 'التحقق من الجلسة والصلاحيات...';
       final elapsed = stopwatch.elapsed;
       if (elapsed < minSplashDuration) {
         await Future<void>.delayed(minSplashDuration - elapsed);
@@ -54,6 +60,8 @@ class SplashController extends GetxController {
   Future<void> retryBoot() async {
     if (isRetrying.value || _isDisposed) return;
     isRetrying.value = true;
+    progress.value = 0.12;
+    statusMessage.value = 'إعادة تهيئة المنصة...';
     isRetryableError.value = false;
     try {
       if (!_infrastructureReady) {
@@ -70,8 +78,12 @@ class SplashController extends GetxController {
 
   Future<void> _navigateToBootDestination() async {
     if (_isDisposed) return;
+    progress.value = 0.88;
+    statusMessage.value = 'تحديد مساحة العمل المناسبة...';
     final destination = await determineBootDestinationUseCase();
     if (_isDisposed) return;
+    progress.value = 1.0;
+    statusMessage.value = 'تم تجهيز NetSales';
     isRetryableError.value = false;
     log('🚀 [SplashController] Boot destination resolved: $destination');
     await Get.offNamed<void>(destination);
@@ -79,9 +91,11 @@ class SplashController extends GetxController {
 
   void _showRetryState(Object error, StackTrace stack) {
     log('❌ [SplashController] Boot verification failed.', stackTrace: stack);
+    progress.value = 0.0;
     retryMessage.value = error is BootVerificationUnavailableException
         ? error.toString()
         : 'تعذر إكمال تهيئة التطبيق. تحقق من الاتصال ثم أعد المحاولة.';
+    statusMessage.value = retryMessage.value;
     isRetryableError.value = true;
   }
 

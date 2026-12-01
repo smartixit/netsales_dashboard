@@ -51,6 +51,10 @@ function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_definitions(${TARGET} PRIVATE "$<$<CONFIG:Debug>:_DEBUG>")
 endfunction()
 
+# CMake 4 removed compatibility for dependencies declaring minimum versions below 3.5.
+# Firebase's Windows C++ SDK still declares 3.5; keep its legacy policy baseline explicit.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 # Flutter library and tool build rules.
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})

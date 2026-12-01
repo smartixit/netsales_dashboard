@@ -1,4 +1,5 @@
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/features/splash/data/datasources/splash_local_data_source.dart';
 import 'package:netsales_dashboard/features/splash/domain/entities/boot_verification_unavailable_exception.dart';
 import 'package:netsales_dashboard/features/splash/domain/repositories/splash_repository.dart';
@@ -19,7 +20,10 @@ class SplashRepositoryImpl implements SplashRepository {
     if (_dataSource.isAuthenticated) {
       final result = await _dataSource.validateSessionWithServer();
       return switch (result) {
-        SessionValidationResult.valid => AppRoutes.dashboard,
+        SessionValidationResult.valid =>
+          SessionService.to.currentUser?.isPlatformUser == true
+              ? AppRoutes.platformDashboard
+              : AppRoutes.dashboard,
         SessionValidationResult.unauthorized => AppRoutes.login,
         SessionValidationResult.forbidden => AppRoutes.unauthorized,
         SessionValidationResult.unavailable =>
