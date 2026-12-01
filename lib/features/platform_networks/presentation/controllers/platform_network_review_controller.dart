@@ -40,6 +40,8 @@ class PlatformNetworkReviewController extends GetxController {
   final TextEditingController rejectionReasonController =
       TextEditingController();
   final RxString rejectionReason = ''.obs;
+  final RxString searchQuery = ''.obs;
+  late final Worker _searchWorker;
 
   int _queueGeneration = 0;
   int _detailGeneration = 0;
@@ -59,6 +61,23 @@ class PlatformNetworkReviewController extends GetxController {
     rejectionReason.value = value;
   }
 
+  @override
+  void onInit() {
+    super.onInit();
+    _searchWorker = debounce<String>(
+      searchQuery,
+      (_) {
+        _currentCursor = null;
+        loadPendingNetworks();
+      },
+      time: const Duration(milliseconds: 350),
+    );
+  }
+
+  void updateSearchQuery(String value) {
+    searchQuery.value = value;
+  }
+
   Future<void> loadPendingNetworks({String? cursor}) async {
     if (!canView) {
       errorMessage.value = 'لا تملك صلاحية عرض طلبات الشبكات.';
@@ -70,7 +89,10 @@ class PlatformNetworkReviewController extends GetxController {
     errorMessage.value = null;
 
     try {
-      final page = await _getPendingNetworks.execute(cursor: cursor);
+      final page = await _getPendingNetworks.execute(
+        cursor: cursor,
+        search: searchQuery.value.trim().isEmpty ? null : searchQuery.value.trim(),
+      );
       if (isClosed || generation != _queueGeneration) return;
 
       pendingNetworks.assignAll(page.items);
@@ -212,6 +234,7 @@ class PlatformNetworkReviewController extends GetxController {
   void onClose() {
     _queueGeneration++;
     _detailGeneration++;
+    _searchWorker.dispose();
     rejectionReasonController.dispose();
     super.onClose();
   }
