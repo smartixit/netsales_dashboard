@@ -65,7 +65,7 @@ class PlatformDashboardShell extends StatelessWidget {
               ],
             )),
             FButton.icon(
-              style: FButtonStyle.ghost(),
+              variant: FButtonVariant.ghost,
               onPress: () async {
                 await SessionService.to.terminateSession();
                 await Get.offAllNamed<void>('/login');
@@ -107,7 +107,7 @@ class _SidebarEntry extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 5),
     child: FButton(
-      style: selected ? FButtonStyle.primary() : FButtonStyle.ghost(),
+      variant: selected ? FButtonVariant.primary : FButtonVariant.ghost,
       onPress: () {},
       child: Row(children: [
         Icon(icon, size: 18),
