@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:forui_assets/forui_assets.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
-import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
@@ -210,13 +208,45 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
 
   Widget _buildAttention(PlatformDashboardOverviewEntity data) {
     if (data.attention.isEmpty) return const SizedBox.shrink();
-    return _section('يتطلب المتابعة', data.attention.entries.map((entry) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(children: [
-        Expanded(child: Text(_attentionLabel(entry.key))),
-        Text(entry.value.count.toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-      ]),
-    )).toList(growable: false));
+    return _section('يتطلب المتابعة', data.attention.entries.map((entry) {
+      final items = entry.value.items.take(3).toList(growable: false);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Expanded(child: Text(_attentionLabel(entry.key))),
+              Text(
+                entry.value.count.toString(),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ]),
+            if (items.isNotEmpty) ...[
+              const SizedBox(height: 7),
+              ...items.map((item) => Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12, top: 5),
+                child: Row(children: [
+                  const Icon(FLucideIcons.circleDot, size: 13),
+                  const SizedBox(width: 8),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(item.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ],
+                  )),
+                  if (item.dueAt != null)
+                    Text(item.dueAt!, style: const TextStyle(fontSize: 10)),
+                ]),
+              )),
+            ],
+          ],
+        ),
+      );
+    }).toList(growable: false));
   }
 
   String _attentionLabel(String key) => switch (key) {
