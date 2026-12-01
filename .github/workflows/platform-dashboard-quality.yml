@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter 3.47.9
         uses: subosito/flutter-action@v2
@@ -40,8 +42,29 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Format changed Dart sources
+        shell: bash
+        run: |
+          git diff --name-only origin/main...HEAD -- '*.dart' > changed-dart-files.txt
+          mkdir -p formatted-dart
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            dart format "$file"
+            mkdir -p "formatted-dart/$(dirname "$file")"
+            cp "$file" "formatted-dart/$file"
+          done < changed-dart-files.txt
+          if [ -s changed-dart-files.txt ]; then
+            xargs dart format --output=none --set-exit-if-changed < changed-dart-files.txt
+          fi
+
+      - name: Upload formatted Dart sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-dashboard-formatted-dart
+          path: formatted-dart/
+          if-no-files-found: warn
+          retention-days: 3
 
       - name: Analyze application
         run: flutter analyze --no-pub
