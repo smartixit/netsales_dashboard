@@ -135,7 +135,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     if (m.sales != null) result.add(DashboardMetricData(
       id: 'sales', title: 'عدد فواتير البيع', value: m.sales!.invoiceCount.toString(),
       variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.primary,
-      description: 'الإجمالي: ${m.sales!.totalAmount} • المحصل: ${m.sales!.paidAmount}',
+      description: 'الإجمالي: ${m.sales!.totalAmount} • المحصل: ${m.sales!.paidAmount} • المتبقي: ${m.sales!.outstandingAmount}',
     ));
     if (m.expenses != null) result.add(DashboardMetricData(
       id: 'expenses', title: 'عدد المصروفات', value: m.expenses!.count.toString(),
