@@ -154,19 +154,23 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         showTrendDataTable: controller.showTrendDataTable.value,
         onToggleTrendDataTable: controller.toggleTrendDataTable,
         trendChartBoundaryKey: controller.trendChartBoundaryKey,
-        onExportTrendPng: controller.trendChartDefinition.hasData
+        onExportTrendPng: controller.trendChartDefinition.hasData &&
+                !controller.showTrendDataTable.value
             ? controller.exportTrendPng
             : null,
-        onExportTrendPdf: controller.trendChartDefinition.hasData
+        onExportTrendPdf: controller.trendChartDefinition.hasData &&
+                !controller.showTrendDataTable.value
             ? controller.exportTrendPdf
             : null,
         onExportTrendCsv: controller.trendChartDefinition.hasData
             ? controller.exportTrendCsv
             : null,
-        onShareTrendPng: controller.trendChartDefinition.hasData
+        onShareTrendPng: controller.trendChartDefinition.hasData &&
+                !controller.showTrendDataTable.value
             ? controller.shareTrendPng
             : null,
-        onShareTrendPdf: controller.trendChartDefinition.hasData
+        onShareTrendPdf: controller.trendChartDefinition.hasData &&
+                !controller.showTrendDataTable.value
             ? controller.shareTrendPdf
             : null,
         onShareTrendCsv: controller.trendChartDefinition.hasData
