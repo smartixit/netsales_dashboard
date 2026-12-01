@@ -44,7 +44,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         child: Row(children: [
           const Expanded(child: Text('NetSales  /  لوحة المنصة')),
           FButton.icon(
-            style: FButtonStyle.ghost(),
+            variant: FButtonVariant.ghost,
             onPress: onRefresh,
             child: const Icon(FLucideIcons.refreshCw),
           ),
@@ -71,7 +71,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
                   style: theme.typography.sm.copyWith(color: theme.colors.mutedForeground)),
               ]),
               Wrap(spacing: 7, children: PlatformDashboardPeriod.values.map((period) => FButton(
-                style: selectedPeriod == period ? FButtonStyle.primary() : FButtonStyle.outline(),
+                variant: selectedPeriod == period ? FButtonVariant.primary : FButtonVariant.outline,
                 onPress: () => onPeriodChanged(period),
                 child: Text(period.label),
               )).toList(growable: false)),
