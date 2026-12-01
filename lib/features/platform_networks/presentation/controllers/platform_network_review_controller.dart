@@ -38,6 +38,7 @@ class PlatformNetworkReviewController extends GetxController {
   final RxBool isNavigatingCursor = false.obs;
   final TextEditingController rejectionReasonController =
       TextEditingController();
+  final RxString rejectionReason = ''.obs;
 
   int _queueGeneration = 0;
   int _detailGeneration = 0;
@@ -49,9 +50,13 @@ class PlatformNetworkReviewController extends GetxController {
   bool get canSubmitRejection =>
       canReject &&
       selectedNetwork.value?.status == 'PENDING' &&
-      rejectionReasonController.text.trim().length >= 3 &&
-      rejectionReasonController.text.trim().length <= 255 &&
+      rejectionReason.value.trim().length >= 3 &&
+      rejectionReason.value.trim().length <= 255 &&
       !isProcessing.value;
+
+  void updateRejectionReason(String value) {
+    rejectionReason.value = value;
+  }
 
   @override
   void onInit() {
@@ -104,6 +109,7 @@ class PlatformNetworkReviewController extends GetxController {
       if (isClosed || generation != _detailGeneration) return;
       selectedNetwork.value = network;
       rejectionReasonController.clear();
+      rejectionReason.value = '';
     } catch (error) {
       if (isClosed || generation != _detailGeneration) return;
       operationError.value = AppException.sanitizeMessage(
@@ -191,6 +197,7 @@ class PlatformNetworkReviewController extends GetxController {
       selectedNetwork.value = rejected;
       operationMessage.value = 'تم رفض الطلب وتوثيق سبب الرفض وإشعار صاحبه.';
       rejectionReasonController.clear();
+      rejectionReason.value = '';
       await refreshQueue();
     } catch (error) {
       if (isClosed) return;
