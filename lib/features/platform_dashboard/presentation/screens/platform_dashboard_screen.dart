@@ -46,7 +46,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
       isLoggingOut: controller.isLoggingOut.value,
       child: PlatformDashboardOverviewContent(
         overview: data,
-        metrics: controller.metricCards,
+        entityMetrics: controller.entityMetricCards,
+        financialMetrics: controller.financialMetricCards,
         periodOptions: controller.periodOptions,
         attention: controller.attentionCards,
         selectedPeriod: controller.selectedPeriod.value,
