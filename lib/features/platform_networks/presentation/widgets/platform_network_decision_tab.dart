@@ -13,8 +13,18 @@ class PlatformNetworkDecisionTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsetsDirectional.only(top: 14, bottom: 12),
-    child: FItemGroup(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (network.status == 'PENDING')
+          const FAlert(
+            title: Text('ما الذي ستفعله الموافقة؟'),
+            subtitle: Text(
+              'ستحوّل الشبكة إلى نشطة، وتفعّل حساب مالكها وأجهزته، وتجهّز محفظة الشبكة وإعدادات الرسائل الأساسية. لن تنشئ الموافقة اشتراكًا أو تبدأ تجربة تلقائيًا.',
+            ),
+          ),
+        FItemGroup(
+          children: [
         FItem(
           title: const Text('حالة الطلب'),
           subtitle: Text(network.statusLabel),
@@ -32,6 +42,8 @@ class PlatformNetworkDecisionTab extends StatelessWidget {
             title: const Text('سبب الرفض المسجل'),
             subtitle: Text(network.rejectionReason!),
           ),
+          ],
+        ),
       ],
     ),
   );
