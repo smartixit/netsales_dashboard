@@ -50,9 +50,9 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           FButton.icon(
-            style: FButtonStyle.ghost(),
+            variant: FButtonVariant.ghost,
             onPress: () {},
-            child: const Icon(FIcons.bell),
+            child: const Icon(FLucideIcons.bell),
           ),
         ]),
       ),
