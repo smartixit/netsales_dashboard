@@ -53,10 +53,10 @@ class PlatformNetworkReviewController extends GetxController {
   int _detailGeneration = 0;
   String? _currentCursor;
 
-  bool get canView => _permissions.can(AppPermissions.networksView);
-  bool get canApprove => _permissions.can(AppPermissions.networksApprove);
-  bool get canReject => _permissions.can(AppPermissions.networksReject);
-  bool get canViewBilling => _permissions.can(AppPermissions.billingView);
+  bool get canView => _permissions.canPlatform(AppPermissions.networksView);
+  bool get canApprove => _permissions.canPlatform(AppPermissions.networksApprove);
+  bool get canReject => _permissions.canPlatform(AppPermissions.networksReject);
+  bool get canViewBilling => _permissions.canPlatform(AppPermissions.billingView);
   bool get canSubmitRejection =>
       canReject &&
       selectedNetwork.value?.status == NetworkStatus.pending &&
