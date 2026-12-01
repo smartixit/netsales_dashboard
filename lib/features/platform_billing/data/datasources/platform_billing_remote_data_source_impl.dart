@@ -8,11 +8,13 @@ import 'package:netsales_dashboard/features/platform_billing/data/models/platfor
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_plan_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_subscription_purchase_result_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_trial_eligibility_model.dart';
+import 'package:netsales_dashboard/features/platform_billing/data/models/platform_subscription_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
 
 class PlatformBillingRemoteDataSourceImpl
     implements PlatformBillingRemoteDataSource {
@@ -77,6 +79,29 @@ class PlatformBillingRemoteDataSourceImpl
         response.message.isNotEmpty
             ? response.message
             : 'تعذر تحميل خطط الاشتراك المنشورة.',
+      );
+    }
+
+    return response.data!;
+  }
+
+  @override
+  Future<List<PlatformSubscriptionEntity>> getNetworkSubscriptions(
+    int networkId,
+  ) async {
+    final response = await ApiService.instance
+        .getList<PlatformSubscriptionModel>(
+          ApiConstants.platformBillingSubscriptions,
+          queryParameters: {'network_id': networkId, 'all': true},
+          perPage: 100,
+          fromJson: PlatformSubscriptionModel.fromJson,
+        );
+
+    if (!response.success || response.data == null) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذر تحميل اشتراكات الشبكة.',
       );
     }
 
