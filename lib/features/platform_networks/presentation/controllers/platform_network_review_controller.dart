@@ -1,0 +1,207 @@
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
+import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_pending_networks_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_review_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/reject_platform_network_use_case.dart';
+
+class PlatformNetworkReviewController extends GetxController {
+  PlatformNetworkReviewController(
+    this._getPendingNetworks,
+    this._getNetwork,
+    this._approveNetwork,
+    this._rejectNetwork,
+    this._capabilities,
+  );
+
+  final GetPendingNetworksUseCase _getPendingNetworks;
+  final GetPlatformNetworkReviewUseCase _getNetwork;
+  final ApprovePlatformNetworkUseCase _approveNetwork;
+  final RejectPlatformNetworkUseCase _rejectNetwork;
+  final PlatformCapabilityService _capabilities;
+
+  final RxList<PlatformNetworkReviewEntity> pendingNetworks =
+      <PlatformNetworkReviewEntity>[].obs;
+  final Rxn<PlatformNetworkReviewEntity> selectedNetwork =
+      Rxn<PlatformNetworkReviewEntity>();
+  final RxnString nextCursor = RxnString();
+  final RxnString previousCursor = RxnString();
+  final RxnString errorMessage = RxnString();
+  final RxnString operationMessage = RxnString();
+  final RxnString operationError = RxnString();
+  final RxBool isQueueLoading = false.obs;
+  final RxBool isDetailLoading = false.obs;
+  final RxBool isProcessing = false.obs;
+  final RxBool isNavigatingCursor = false.obs;
+  final TextEditingController rejectionReasonController =
+      TextEditingController();
+
+  int _queueGeneration = 0;
+  int _detailGeneration = 0;
+  String? _currentCursor;
+
+  bool get canView => _capabilities.can('networks.view');
+  bool get canApprove => _capabilities.can('networks.approve');
+  bool get canReject => _capabilities.can('networks.reject');
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadPendingNetworks();
+  }
+
+  Future<void> loadPendingNetworks({String? cursor}) async {
+    if (!canView) {
+      errorMessage.value = 'لا تملك صلاحية عرض طلبات الشبكات.';
+      return;
+    }
+
+    final generation = ++_queueGeneration;
+    isQueueLoading.value = true;
+    errorMessage.value = null;
+
+    try {
+      final page = await _getPendingNetworks.execute(cursor: cursor);
+      if (isClosed || generation != _queueGeneration) return;
+
+      pendingNetworks.assignAll(page.items);
+      nextCursor.value = page.nextCursor;
+      previousCursor.value = page.previousCursor;
+      _currentCursor = cursor;
+    } catch (error) {
+      if (isClosed || generation != _queueGeneration) return;
+      errorMessage.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر تحميل قائمة طلبات الشبكات.',
+      );
+    } finally {
+      if (!isClosed && generation == _queueGeneration) {
+        isQueueLoading.value = false;
+        isNavigatingCursor.value = false;
+      }
+    }
+  }
+
+  Future<void> selectNetwork(int networkId) async {
+    if (!canView || isDetailLoading.value) return;
+
+    final generation = ++_detailGeneration;
+    isDetailLoading.value = true;
+    operationError.value = null;
+    operationMessage.value = null;
+
+    try {
+      final network = await _getNetwork.execute(networkId);
+      if (isClosed || generation != _detailGeneration) return;
+      selectedNetwork.value = network;
+      rejectionReasonController.clear();
+    } catch (error) {
+      if (isClosed || generation != _detailGeneration) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر تحميل ملف الشبكة.',
+      );
+    } finally {
+      if (!isClosed && generation == _detailGeneration) {
+        isDetailLoading.value = false;
+      }
+    }
+  }
+
+  Future<void> goToNextPage() async {
+    final cursor = nextCursor.value;
+    if (cursor == null || isNavigatingCursor.value) return;
+    isNavigatingCursor.value = true;
+    await loadPendingNetworks(cursor: cursor);
+  }
+
+  Future<void> goToPreviousPage() async {
+    final cursor = previousCursor.value;
+    if (cursor == null || isNavigatingCursor.value) return;
+    isNavigatingCursor.value = true;
+    await loadPendingNetworks(cursor: cursor);
+  }
+
+  Future<void> refreshQueue() => loadPendingNetworks(cursor: _currentCursor);
+
+  Future<void> approveSelectedNetwork() async {
+    final selected = selectedNetwork.value;
+    if (selected == null ||
+        selected.status != 'PENDING' ||
+        !canApprove ||
+        isProcessing.value) {
+      return;
+    }
+
+    try {
+      isProcessing.value = true;
+      operationError.value = null;
+      operationMessage.value = null;
+
+      final approved = await _approveNetwork.execute(selected.id);
+      if (isClosed) return;
+
+      selectedNetwork.value = approved;
+      operationMessage.value =
+          'تم اعتماد الشبكة وتفعيل حسابها. لم يبدأ اشتراك أو تجربة تلقائيًا.';
+      await refreshQueue();
+    } catch (error) {
+      if (isClosed) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر اعتماد طلب الشبكة.',
+      );
+    } finally {
+      if (!isClosed) isProcessing.value = false;
+    }
+  }
+
+  Future<void> rejectSelectedNetwork() async {
+    final selected = selectedNetwork.value;
+    final reason = rejectionReasonController.text.trim();
+    if (selected == null ||
+        selected.status != 'PENDING' ||
+        !canReject ||
+        isProcessing.value ||
+        reason.length < 3 ||
+        reason.length > 255) {
+      return;
+    }
+
+    try {
+      isProcessing.value = true;
+      operationError.value = null;
+      operationMessage.value = null;
+
+      final rejected = await _rejectNetwork.execute(
+        networkId: selected.id,
+        reason: reason,
+      );
+      if (isClosed) return;
+
+      selectedNetwork.value = rejected;
+      operationMessage.value = 'تم رفض الطلب وتوثيق سبب الرفض وإشعار صاحبه.';
+      rejectionReasonController.clear();
+      await refreshQueue();
+    } catch (error) {
+      if (isClosed) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر رفض طلب الشبكة.',
+      );
+    } finally {
+      if (!isClosed) isProcessing.value = false;
+    }
+  }
+
+  @override
+  void onClose() {
+    _queueGeneration++;
+    _detailGeneration++;
+    rejectionReasonController.dispose();
+    super.onClose();
+  }
+}
