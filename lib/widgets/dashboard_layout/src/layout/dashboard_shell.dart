@@ -28,7 +28,7 @@ class DashboardShell extends StatelessWidget {
     this.breadcrumbs = const [],
     this.onBreadcrumbTap,
     this.pageHeader,
-    this.sidebarCollapsed = false,
+    this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
     this.expandedGroupIds = const {},
     this.onGroupExpansionChanged,
@@ -52,7 +52,7 @@ class DashboardShell extends StatelessWidget {
   final List<DashboardBreadcrumb> breadcrumbs;
   final ValueChanged<String>? onBreadcrumbTap;
   final DashboardPageHeaderData? pageHeader;
-  final bool sidebarCollapsed;
+  final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
   final Set<String> expandedGroupIds;
   final ValueChanged<String>? onGroupExpansionChanged;
@@ -62,8 +62,8 @@ class DashboardShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveCollapsed =
-            sidebarCollapsed || constraints.maxWidth < config.mobileBreakpoint;
+        final effectiveCollapsed = sidebarCollapsed ??
+            constraints.maxWidth < config.mobileBreakpoint;
         return FScaffold(
           childPad: false,
           sidebar: DashboardSidebar(
@@ -90,7 +90,7 @@ class DashboardShell extends StatelessWidget {
                         : FButton.icon(
                             variant: FButtonVariant.ghost,
                             onPress: () =>
-                                onSidebarCollapsedChanged!(!sidebarCollapsed),
+                                onSidebarCollapsedChanged!(!effectiveCollapsed),
                             child: Icon(
                               effectiveCollapsed
                                   ? FLucideIcons.panelLeftOpen
