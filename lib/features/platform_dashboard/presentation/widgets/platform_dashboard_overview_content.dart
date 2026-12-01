@@ -9,6 +9,10 @@ import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' 
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/widgets/chart_card.dart';
 import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
+import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
+import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
+import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
+import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 
 class PlatformDashboardOverviewContent extends StatelessWidget {
@@ -20,6 +24,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.errorMessage,
     required this.onPeriodChanged,
     required this.onRefresh,
+    required this.activitySource,
   });
 
   final PlatformDashboardOverviewEntity? overview;
@@ -28,6 +33,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final String? errorMessage;
   final ValueChanged<PlatformDashboardPeriod> onPeriodChanged;
   final VoidCallback onRefresh;
+  final NetSalesDataGridSource<PlatformRecentActivityEntity> activitySource;
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +104,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           _buildAttention(data),
           const SizedBox(height: 22),
           _buildActivity(data),
+          const SizedBox(height: 14),
+          _buildActivityTable(data),
         ]),
       )),
     ]);
@@ -225,6 +233,31 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         Text(item.occurredAt ?? '—', style: const TextStyle(fontSize: 11)),
       ]),
     )).toList(growable: false));
+  }
+
+
+  Widget _buildActivityTable(PlatformDashboardOverviewEntity data) {
+    if (data.recentActivity.isEmpty) return const SizedBox.shrink();
+    return _section('سجل النشاطات التفصيلي', [
+      SizedBox(
+        height: 360,
+        child: AppDataGrid<PlatformRecentActivityEntity>(
+          source: activitySource,
+          viewState: AppDataGridViewState.success,
+          features: const AppDataGridFeatures(
+            allowSorting: false,
+            allowFiltering: false,
+            allowSelection: false,
+            allowColumnResizing: false,
+            allowColumnDragging: false,
+            rowHeight: 54,
+            headerRowHeight: 48,
+          ),
+          emptyTitle: 'لا توجد نشاطات',
+          emptyMessage: 'ستظهر أحدث نشاطات المنصة هنا.',
+        ),
+      ),
+    ]);
   }
 
   Widget _section(String title, List<Widget> children) => Container(
