@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 class PlatformNetworkRejectDialog extends StatelessWidget {
   const PlatformNetworkRejectDialog({
     required this.reasonController,
+    required this.onReasonChanged,
     required this.canSubmit,
     required this.onCancel,
     required this.onConfirm,
@@ -11,6 +12,7 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
   });
 
   final TextEditingController reasonController;
+  final ValueChanged<TextEditingValue> onReasonChanged;
   final bool canSubmit;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
@@ -32,7 +34,10 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         FTextFormField(
-          control: FTextFieldControl.managed(controller: reasonController),
+          control: FTextFieldControl.managed(
+            controller: reasonController,
+            onChange: onReasonChanged,
+          ),
           label: const Text('سبب الرفض'),
           hint: 'اكتب سببًا واضحًا لصاحب الطلب',
           minLines: 3,
