@@ -4,6 +4,7 @@ import 'package:forui_assets/forui_assets.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
@@ -21,6 +22,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.overview,
     required this.metrics,
     required this.attention,
+    required this.periodOptions,
     required this.selectedPeriod,
     required this.isRefreshing,
     required this.errorMessage,
@@ -32,6 +34,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final PlatformDashboardOverviewEntity? overview;
   final List<DashboardMetricData> metrics;
   final List<PlatformDashboardAttentionViewData> attention;
+  final List<PlatformDashboardPeriodOption> periodOptions;
   final PlatformDashboardPeriod selectedPeriod;
   final bool isRefreshing;
   final String? errorMessage;
@@ -57,12 +60,12 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: PlatformDashboardPeriod.values.map((period) => FButton(
-              variant: selectedPeriod == period
+            children: periodOptions.map((option) => FButton(
+              variant: selectedPeriod == option.period
                   ? FButtonVariant.primary
                   : FButtonVariant.outline,
-              onPress: () => onPeriodChanged(period),
-              child: Text(period.label),
+              onPress: () => onPeriodChanged(option.period),
+              child: Text(option.label),
             )).toList(growable: false),
           ),
         ),
