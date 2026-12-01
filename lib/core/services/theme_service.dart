@@ -19,7 +19,7 @@ class ThemeService extends GetxService with WidgetsBindingObserver {
   static ThemeService get to =>
       Get.isRegistered<ThemeService>() ? Get.find<ThemeService>() : instance;
 
-  final Rx<ThemeMode> _themeMode = ThemeMode.light.obs;
+  final Rx<ThemeMode> _themeMode = ThemeMode.system.obs;
 
   /// وضع المظهر الحالي المسجل
   ThemeMode get themeMode => _themeMode.value;
