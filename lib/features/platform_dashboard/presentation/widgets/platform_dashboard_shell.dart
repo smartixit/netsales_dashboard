@@ -4,6 +4,7 @@ import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
+import 'package:netsales_dashboard/widgets/images/custom_brand_logo.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({
@@ -54,22 +55,7 @@ class PlatformDashboardShell extends StatelessWidget {
       },
       sidebarHeader: LayoutBuilder(
         builder: (context, constraints) {
-          final logo = Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: theme.colors.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              'N',
-              style: theme.typography.body.lg.copyWith(
-                color: theme.colors.primaryForeground,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          );
+          const logo = CustomBrandLogo.sm();
           if (constraints.maxWidth < 150) return logo;
           return Row(children: [
             logo,
