@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_commercial_tab.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_decision_tab.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_profile_tab.dart';
 
@@ -12,6 +13,10 @@ class PlatformNetworkDetailPane extends StatelessWidget {
     required this.isProcessing,
     required this.canApprove,
     required this.canReject,
+    required this.canViewBilling,
+    required this.commercialController,
+    required this.onCreateSubscriptionRequested,
+    required this.onApproveTrialRequested,
     required this.errorMessage,
     required this.operationMessage,
     required this.onApprove,
@@ -24,6 +29,10 @@ class PlatformNetworkDetailPane extends StatelessWidget {
   final bool isProcessing;
   final bool canApprove;
   final bool canReject;
+  final bool canViewBilling;
+  final PlatformNetworkCommercialController commercialController;
+  final VoidCallback onCreateSubscriptionRequested;
+  final ValueChanged<int> onApproveTrialRequested;
   final String? errorMessage;
   final String? operationMessage;
   final VoidCallback onApprove;
@@ -132,10 +141,16 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                     label: const Text('قرار المراجعة'),
                     child: PlatformNetworkDecisionTab(network: network!),
                   ),
-                  FTabEntry(
-                    label: const Text('الوضع التجاري'),
-                    child: PlatformNetworkCommercialTab(network: network!),
-                  ),
+                  if (canViewBilling && network!.status == 'ACTIVE')
+                    FTabEntry(
+                      label: const Text('الوضع التجاري'),
+                      child: PlatformNetworkCommercialTab(
+                        controller: commercialController,
+                        onCreateSubscriptionRequested:
+                            onCreateSubscriptionRequested,
+                        onApproveTrialRequested: onApproveTrialRequested,
+                      ),
+                    ),
                 ],
               ),
             ),
