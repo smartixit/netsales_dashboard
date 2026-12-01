@@ -4,7 +4,7 @@ abstract final class PlatformDashboardDateFormatter {
   PlatformDashboardDateFormatter._();
 
   static final RegExp _isoDateTime = RegExp(
-    r'^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{2}):(\\d{2})',
+    r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})',
   );
 
   static String format(String? value, {String fallback = '—'}) {
@@ -19,6 +19,6 @@ abstract final class PlatformDashboardDateFormatter {
     final hour = match.group(4)!;
     final minute = match.group(5)!;
 
-    return '$day/$month/$year  $hour:$minute';
+    return '$day/$month/$year $hour:$minute';
   }
 }
