@@ -226,7 +226,7 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
                             : 'لا يمكن إنشاء الاشتراك الآن',
                       ),
                       subtitle: Text(
-                        controller.trialPreview.value!.trialEligible
+                        controller.hasTrialPolicy
                             ? 'توجد سياسة تجربة مؤهلة. سيطبق محرك Billing مدتها وشروط بدايتها وموافقتها تلقائيًا.'
                             : 'لن تُطبق تجربة على هذا السعر؛ سيُنشئ محرك Billing الاشتراك والفاتورة وفق قواعد الشراء.',
                       ),
@@ -262,7 +262,7 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
                             title: const Text('موعد بدء التجربة'),
                             subtitle: Text(controller.trialStartTriggerLabel),
                           ),
-                        if (controller.trialPreview.value!.trialEligible)
+                        if (controller.hasTrialPolicy)
                           FItem(
                             title: const Text('الموافقة اليدوية'),
                             subtitle: Text(controller.trialManualApprovalLabel),
