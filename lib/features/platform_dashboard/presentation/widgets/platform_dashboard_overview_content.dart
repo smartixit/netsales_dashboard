@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:forui_assets/forui_assets.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
@@ -18,6 +19,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   const PlatformDashboardOverviewContent({
     super.key,
     required this.overview,
+    required this.metrics,
+    required this.attention,
     required this.selectedPeriod,
     required this.isRefreshing,
     required this.errorMessage,
@@ -27,6 +30,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   });
 
   final PlatformDashboardOverviewEntity? overview;
+  final List<DashboardMetricData> metrics;
+  final List<PlatformDashboardAttentionViewData> attention;
   final PlatformDashboardPeriod selectedPeriod;
   final bool isRefreshing;
   final String? errorMessage;
@@ -44,7 +49,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
       );
     }
 
-    final metrics = _metrics(data);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -92,47 +96,11 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             runSpacing: 16,
           ),
         const SizedBox(height: 22),
-        _buildAttention(data),
+        _buildAttention(attention),
         const SizedBox(height: 22),
         _buildActivityTable(data),
       ],
     );
-  }
-
-  List<DashboardMetricData> _metrics(PlatformDashboardOverviewEntity data) {
-    final result = <DashboardMetricData>[];
-    final m = data.metrics;
-    if (m.networks != null) result.add(DashboardMetricData(
-      id: 'networks', title: 'إجمالي الشبكات', value: m.networks!.total.toString(),
-      variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.primary,
-      description: 'النشطة: ${m.networks!.active} • قيد المراجعة: ${m.networks!.pending}',
-    ));
-    if (m.pos != null) result.add(DashboardMetricData(
-      id: 'pos', title: 'إجمالي نقاط البيع', value: m.pos!.total.toString(),
-      variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.info,
-      description: 'النشطة: ${m.pos!.active} • قيد المراجعة: ${m.pos!.pending}',
-    ));
-    if (m.subscriptions != null) result.add(DashboardMetricData(
-      id: 'subscriptions', title: 'الاشتراكات', value: m.subscriptions!.total.toString(),
-      variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.success,
-      description: 'النشطة: ${m.subscriptions!.active} • تنتهي خلال 7 أيام: ${m.subscriptions!.expiringWithin7Days}',
-    ));
-    if (m.support != null) result.add(DashboardMetricData(
-      id: 'support', title: 'تذاكر الدعم', value: m.support!.totalTickets.toString(),
-      variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.warning,
-      description: 'رسائل غير مقروءة: ${m.support!.unreadMessages}',
-    ));
-    if (m.sales != null) result.add(DashboardMetricData(
-      id: 'sales', title: 'عدد فواتير البيع', value: m.sales!.invoiceCount.toString(),
-      variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.primary,
-      description: 'الإجمالي: ${m.sales!.totalAmount} ر.ي • المحصل: ${m.sales!.paidAmount} ر.ي • المتبقي: ${m.sales!.outstandingAmount} ر.ي',
-    ));
-    if (m.expenses != null) result.add(DashboardMetricData(
-      id: 'expenses', title: 'عدد المصروفات', value: m.expenses!.count.toString(),
-      variant: DashboardMetricVariant.standard, tone: DashboardMetricTone.danger,
-      description: 'الإجمالي: ${m.expenses!.totalAmount} ر.ي',
-    ));
-    return result;
   }
 
   Widget _buildTrendCards(PlatformDashboardOverviewEntity data) {
@@ -207,19 +175,19 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildAttention(PlatformDashboardOverviewEntity data) {
-    if (data.attention.isEmpty) return const SizedBox.shrink();
-    return _section('يتطلب المتابعة', data.attention.entries.map((entry) {
-      final items = entry.value.items.take(3).toList(growable: false);
+  Widget _buildAttention(List<PlatformDashboardAttentionViewData> attention) {
+    if (attention.isEmpty) return const SizedBox.shrink();
+    return _section('يتطلب المتابعة', attention.map((group) {
+      final items = group.items.take(3).toList(growable: false);
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              Expanded(child: Text(_attentionLabel(entry.key))),
+              Expanded(child: Text(group.label)),
               Text(
-                entry.value.count.toString(),
+                group.count.toString(),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ]),
@@ -249,14 +217,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
       );
     }).toList(growable: false));
   }
-
-  String _attentionLabel(String key) => switch (key) {
-    'pending_networks' => 'طلبات اعتماد الشبكات',
-    'pending_pos' => 'طلبات اعتماد نقاط البيع',
-    'expiring_subscriptions' => 'اشتراكات قاربت على الانتهاء',
-    'pending_trial_redemptions' => 'طلبات تفعيل التجربة',
-    _ => key,
-  };
 
   Widget _buildActivityTable(PlatformDashboardOverviewEntity data) {
     if (data.recentActivity.isEmpty) return const SizedBox.shrink();
