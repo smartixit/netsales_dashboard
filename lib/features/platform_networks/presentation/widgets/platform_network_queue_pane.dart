@@ -43,10 +43,10 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-              FButton.icon(
+              FButton(
                 variant: FButtonVariant.ghost,
                 onPress: isLoading ? null : onRefresh,
-                child: const Icon(FIcons.refreshCw),
+                child: const Text('تحديث'),
               ),
             ],
           ),
@@ -89,7 +89,6 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                           details: Text(network.createdAt ?? '—'),
                           selected: network.id == selectedNetworkId,
                           onPress: () => onSelectNetwork(network.id),
-                          suffix: const Icon(FIcons.chevronLeft, size: 16),
                         ),
                       )
                       .toList(growable: false),
