@@ -33,6 +33,15 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.trendChartController,
     required this.showTrendDataTable,
     required this.onToggleTrendDataTable,
+    required this.trendChartBoundaryKey,
+    required this.onExportTrendPng,
+    required this.onExportTrendPdf,
+    required this.onExportTrendCsv,
+    required this.onShareTrendPng,
+    required this.onShareTrendPdf,
+    required this.onShareTrendCsv,
+    required this.chartExportMessage,
+    required this.chartExportError,
     required this.distributionDefinition,
     required this.distributionChartController,
     required this.showDistributionDataTable,
@@ -57,6 +66,15 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final ChartController trendChartController;
   final bool showTrendDataTable;
   final VoidCallback onToggleTrendDataTable;
+  final GlobalKey trendChartBoundaryKey;
+  final VoidCallback? onExportTrendPng;
+  final VoidCallback? onExportTrendPdf;
+  final VoidCallback? onExportTrendCsv;
+  final VoidCallback? onShareTrendPng;
+  final VoidCallback? onShareTrendPdf;
+  final VoidCallback? onShareTrendCsv;
+  final String? chartExportMessage;
+  final String? chartExportError;
   final ChartDefinition distributionDefinition;
   final ChartController distributionChartController;
   final bool showDistributionDataTable;
@@ -148,6 +166,15 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           chartController: trendChartController,
           showDataTable: showTrendDataTable,
           onToggleDataTable: onToggleTrendDataTable,
+          chartBoundaryKey: trendChartBoundaryKey,
+          onExportPng: onExportTrendPng,
+          onExportPdf: onExportTrendPdf,
+          onExportCsv: onExportTrendCsv,
+          onSharePng: onShareTrendPng,
+          onSharePdf: onShareTrendPdf,
+          onShareCsv: onShareTrendCsv,
+          exportMessage: chartExportMessage,
+          exportError: chartExportError,
         ),
         if (distributionDefinition.hasData || attention.isNotEmpty) ...[
           const SizedBox(height: 22),
