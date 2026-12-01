@@ -67,6 +67,8 @@ class DashboardShell extends StatelessWidget {
         selectedNavigationId: selectedNavigationId,
         onNavigationSelected: onNavigationSelected,
         collapsed: sidebarCollapsed,
+        expandedWidth: config.expandedSidebarWidth,
+        collapsedWidth: config.collapsedSidebarWidth,
         onCollapsedChanged: onSidebarCollapsedChanged,
         header: sidebarHeader,
         footer: sidebarFooter,
