@@ -66,6 +66,8 @@ class NumberParser {
     return value
         .trim()
         .replaceAll(',', '')
+        .replaceAll('٬', '')
+        .replaceAll('٫', '.')
         .replaceAll('٠', '0')
         .replaceAll('١', '1')
         .replaceAll('٢', '2')

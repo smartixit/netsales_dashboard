@@ -1,4 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales_dashboard/core/enums/billing_interval.dart';
+import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_account_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_plan_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_subscription_purchase_result_model.dart';
@@ -32,6 +39,7 @@ void main() {
       expect(account.networkName, 'شبكة الاختبار');
       expect(account.currency?.code, 'YER');
       expect(account.currency?.decimalPlaces, 2);
+      expect(account.status, BillingStatus.active);
     });
 
     test('maps only published plan version prices and their currency data', () {
@@ -71,7 +79,8 @@ void main() {
 
       expect(plan.id, 5);
       expect(plan.versionId, 51);
-      expect(plan.versionStatus, 'PUBLISHED');
+      expect(plan.versionStatus, BillingPlanVersionStatus.published);
+      expect(plan.prices.single.billingInterval, BillingInterval.month);
       expect(plan.prices.single.unitAmount, '1,250.00');
       expect(plan.prices.single.currency?.code, 'YER');
       expect(plan.features, contains('عدد نقاط البيع'));
@@ -109,7 +118,7 @@ void main() {
             'start_trigger': 'FIRST_ACTIVATION',
             'requires_manual_approval': true,
             'end_behavior': 'CREATE_INVOICE',
-            'entitlement_mode': 'FULL',
+            'entitlement_mode': 'FULL_PLAN',
           },
         },
         'dunning': {'ready': true},
@@ -123,7 +132,10 @@ void main() {
       expect(preview.unitAmountMinor, 125000);
       expect(preview.currencyCode, 'YER');
       expect(preview.trialPolicy?.durationValue, 14);
-      expect(preview.trialPolicy?.startTrigger, 'FIRST_ACTIVATION');
+      expect(preview.trialPolicy?.durationUnit, BillingTrialDurationUnit.day);
+      expect(preview.trialPolicy?.startTrigger, BillingTrialStartTrigger.firstActivation);
+      expect(preview.trialPolicy?.endBehavior, BillingTrialEndBehavior.createInvoice);
+      expect(preview.trialPolicy?.entitlementMode, BillingTrialEntitlementMode.fullPlan);
       expect(preview.trialPolicy?.requiresManualApproval, isTrue);
     });
 
@@ -151,10 +163,10 @@ void main() {
       });
 
       expect(result.subscription.id, 901);
-      expect(result.subscription.status, 'INCOMPLETE');
+      expect(result.subscription.status, BillingStatus.incomplete);
       expect(result.subscription.trialRedemptionId, 7001);
-      expect(result.subscription.trialRedemptionStatus, 'PENDING_APPROVAL');
-      expect(result.subscription.trialStartTrigger, 'FIRST_ACTIVATION');
+      expect(result.subscription.trialRedemptionStatus, BillingStatus.pendingApproval);
+      expect(result.subscription.trialStartTrigger, BillingTrialStartTrigger.firstActivation);
       expect(result.invoice, isNull);
     });
 
@@ -181,9 +193,39 @@ void main() {
         },
       });
 
-      expect(subscription.trialRedemptionStatus, 'ACTIVE');
+      expect(subscription.trialRedemptionStatus, BillingStatus.active);
       expect(subscription.trialStart, '2026-12-01T10:00:00+03:00');
       expect(subscription.trialEnd, '2026-12-15T10:00:00+03:00');
     });
-  });
-}
+
+    test('maps unknown billing wire values to explicit unknown enums', () {
+      final account = PlatformBillingAccountModel.fromJson({
+        'billing_account_id': 1,
+        'status': 'FUTURE_ACCOUNT_STATE',
+      });
+      final plan = PlatformBillingPlanModel.fromJson({
+        'plan_id': 2,
+        'current_version': {'status': 'FUTURE_PLAN_STATE'},
+      });
+      final policy = PlatformTrialEligibilityModel.fromJson({
+        'trial': {
+          'policy': {
+            'version_number': 1,
+            'duration_value': 3,
+            'duration_unit': 'FORTNIGHT',
+            'start_trigger': 'ON_FIRST_LOGIN',
+            'requires_manual_approval': false,
+            'end_behavior': 'CONVERT_TO_FREE',
+            'entitlement_mode': 'FUTURE_MODE',
+          },
+        },
+      }).trialPolicy;
+
+      expect(account.status, BillingStatus.unknown);
+      expect(plan.versionStatus, BillingPlanVersionStatus.unknown);
+      expect(policy?.durationUnit, BillingTrialDurationUnit.unknown);
+      expect(policy?.startTrigger, BillingTrialStartTrigger.unknown);
+      expect(policy?.endBehavior, BillingTrialEndBehavior.unknown);
+      expect(policy?.entitlementMode, BillingTrialEntitlementMode.unknown);
+    });
+

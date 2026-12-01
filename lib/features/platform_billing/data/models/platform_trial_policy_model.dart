@@ -1,3 +1,7 @@
+import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_policy_entity.dart';
 
@@ -17,12 +21,12 @@ class PlatformTrialPolicyModel extends PlatformTrialPolicyEntity {
     return PlatformTrialPolicyModel(
       versionNumber: JsonParser.intValue(json['version_number']),
       durationValue: JsonParser.intValue(json['duration_value']),
-      durationUnit: JsonParser.string(json['duration_unit']),
-      startTrigger: JsonParser.string(json['start_trigger']),
+      durationUnit: BillingTrialDurationUnit.fromWire(JsonParser.nullableString(json['duration_unit'])),
+      startTrigger: BillingTrialStartTrigger.fromWire(JsonParser.nullableString(json['start_trigger'])),
       requiresManualApproval:
           JsonParser.boolean(json['requires_manual_approval']),
-      endBehavior: JsonParser.string(json['end_behavior']),
-      entitlementMode: JsonParser.string(json['entitlement_mode']),
+      endBehavior: BillingTrialEndBehavior.fromWire(JsonParser.nullableString(json['end_behavior'])),
+      entitlementMode: BillingTrialEntitlementMode.fromWire(JsonParser.nullableString(json['entitlement_mode'])),
     );
   }
 }

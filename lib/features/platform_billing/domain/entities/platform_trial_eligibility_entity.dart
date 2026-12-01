@@ -1,3 +1,6 @@
+import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_reason.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_policy_entity.dart';
 
 class PlatformTrialEligibilityEntity {
@@ -37,11 +40,11 @@ class PlatformTrialEligibilityEntity {
   final String currencySymbol;
   final int decimalPlaces;
   final bool trialEligible;
-  final String? trialReasonCode;
+  final BillingTrialEligibilityReason? trialReasonCode;
   final PlatformTrialPolicyEntity? trialPolicy;
   final bool dunningReady;
   final bool purchaseReady;
-  final List<String> purchaseBlockers;
+  final List<BillingPurchaseBlocker> purchaseBlockers;
   final int? existingSubscriptionId;
-  final String? existingSubscriptionStatus;
+  final BillingStatus? existingSubscriptionStatus;
 }

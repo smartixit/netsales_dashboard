@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 
@@ -69,7 +70,7 @@ class PlatformNetworkPurchaseResultSection extends StatelessWidget {
                 ),
               ),
             if (controller.purchaseResult.value!.subscription.trialRedemptionStatus ==
-                'RESERVED')
+                BillingStatus.reserved)
               const FAlert(
                 title: Text('التجربة محجوزة'),
                 subtitle: Text(

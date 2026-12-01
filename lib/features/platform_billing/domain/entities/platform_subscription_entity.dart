@@ -1,3 +1,7 @@
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_event_entity.dart';
 
 class PlatformSubscriptionEntity {
@@ -21,7 +25,7 @@ class PlatformSubscriptionEntity {
   });
 
   final int id;
-  final String status;
+  final BillingStatus status;
   final String statusLabel;
   final String planName;
   final String currencyCode;
@@ -29,11 +33,11 @@ class PlatformSubscriptionEntity {
   final String? trialEnd;
   final String? currentPeriodEnd;
   final int? trialRedemptionId;
-  final String? trialRedemptionStatus;
+  final BillingStatus? trialRedemptionStatus;
   final int? trialDurationValue;
-  final String? trialDurationUnit;
-  final String? trialStartTrigger;
+  final BillingTrialDurationUnit? trialDurationUnit;
+  final BillingTrialStartTrigger? trialStartTrigger;
   final bool trialRequiresManualApproval;
-  final String? trialEndBehavior;
+  final BillingTrialEndBehavior? trialEndBehavior;
   final List<PlatformSubscriptionEventEntity> events;
 }

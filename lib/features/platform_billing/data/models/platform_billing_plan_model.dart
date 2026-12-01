@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_price_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
@@ -31,7 +32,9 @@ class PlatformBillingPlanModel extends PlatformBillingPlanEntity {
       versionNumber: JsonParser.nullableInt(
         version['version_number'],
       ),
-      versionStatus: JsonParser.nullableString(version['status']),
+      versionStatus: BillingPlanVersionStatus.fromWire(
+        JsonParser.nullableString(version['status']),
+      ),
       prices: JsonParser.list(version['prices'])
           .map(PlatformBillingPriceModel.fromJson)
           .toList(growable: false),

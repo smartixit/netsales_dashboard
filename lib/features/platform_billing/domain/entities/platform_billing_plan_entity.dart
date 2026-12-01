@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_price_entity.dart';
 
 class PlatformBillingPlanEntity {
@@ -21,7 +22,7 @@ class PlatformBillingPlanEntity {
   final bool isActive;
   final int? versionId;
   final int? versionNumber;
-  final String? versionStatus;
+  final BillingPlanVersionStatus versionStatus;
   final List<PlatformBillingPriceEntity> prices;
   final List<String> features;
 }

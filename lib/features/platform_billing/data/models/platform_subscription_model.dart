@@ -1,3 +1,7 @@
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_event_entity.dart';
@@ -31,7 +35,7 @@ class PlatformSubscriptionModel extends PlatformSubscriptionEntity {
 
     return PlatformSubscriptionModel(
       id: JsonParser.intValue(json['billing_subscription_id']),
-      status: JsonParser.string(json['status']),
+      status: BillingStatus.fromWire(JsonParser.nullableString(json['status'])),
       statusLabel: JsonParser.string(json['status_label']),
       planName: JsonParser.string(plan['name']),
       currencyCode: JsonParser.string(currency['code']),
@@ -42,19 +46,31 @@ class PlatformSubscriptionModel extends PlatformSubscriptionEntity {
       trialRedemptionId: JsonParser.nullableInt(
         redemption['trial_redemption_id'],
       ),
-      trialRedemptionStatus:
-          JsonParser.nullableString(redemption['status']),
+      trialRedemptionStatus: JsonParser.nullableString(redemption['status']) == null
+          ? null
+          : BillingStatus.fromWire(
+              JsonParser.nullableString(redemption['status']),
+            ),
       trialDurationValue: JsonParser.nullableInt(
         policy['duration_value'],
       ),
-      trialDurationUnit:
-          JsonParser.nullableString(policy['duration_unit']),
-      trialStartTrigger:
-          JsonParser.nullableString(policy['start_trigger']),
+      trialDurationUnit: JsonParser.nullableString(policy['duration_unit']) == null
+          ? null
+          : BillingTrialDurationUnit.fromWire(
+              JsonParser.nullableString(policy['duration_unit']),
+            ),
+      trialStartTrigger: JsonParser.nullableString(policy['start_trigger']) == null
+          ? null
+          : BillingTrialStartTrigger.fromWire(
+              JsonParser.nullableString(policy['start_trigger']),
+            ),
       trialRequiresManualApproval:
           JsonParser.boolean(policy['requires_manual_approval']),
-      trialEndBehavior:
-          JsonParser.nullableString(policy['end_behavior']),
+      trialEndBehavior: JsonParser.nullableString(policy['end_behavior']) == null
+          ? null
+          : BillingTrialEndBehavior.fromWire(
+              JsonParser.nullableString(policy['end_behavior']),
+            ),
       events: JsonParser.list(json['events'])
           .map((item) {
             final event = JsonParser.map(item);

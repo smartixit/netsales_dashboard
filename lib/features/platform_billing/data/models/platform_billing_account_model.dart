@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_currency_model.dart';
 import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
@@ -25,7 +26,7 @@ class PlatformBillingAccountModel extends PlatformBillingAccountEntity {
       networkName: JsonParser.nullableString(network['network_name']),
       legalName: JsonParser.nullableString(json['legal_name']),
       billingEmail: JsonParser.nullableString(json['billing_email']),
-      status: JsonParser.string(json['status']),
+      status: BillingStatus.fromWire(JsonParser.nullableString(json['status'])),
       currency: currency.isEmpty
           ? null
           : PlatformBillingCurrencyModel.fromJson(currency),

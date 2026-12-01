@@ -1,3 +1,6 @@
+import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_reason.dart';
 import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_trial_policy_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
@@ -52,21 +55,25 @@ class PlatformTrialEligibilityModel extends PlatformTrialEligibilityEntity {
       currencySymbol: JsonParser.string(currency['symbol']),
       decimalPlaces: JsonParser.intValue(currency['decimal_places']),
       trialEligible: JsonParser.boolean(trial['eligible']),
-      trialReasonCode:
-          JsonParser.nullableString(trial['reason_code']),
+      trialReasonCode: JsonParser.nullableString(trial['reason_code']) == null
+          ? null
+          : BillingTrialEligibilityReason.fromWire(
+              JsonParser.nullableString(trial['reason_code']),
+            ),
       trialPolicy: policy.isEmpty
           ? null
           : PlatformTrialPolicyModel.fromJson(policy),
       dunningReady: JsonParser.boolean(dunning['ready']),
       purchaseReady: JsonParser.boolean(json['purchase_ready']),
       purchaseBlockers: JsonParser.list(json['purchase_blockers'])
-          .map((item) => item.toString())
+          .map((item) => BillingPurchaseBlocker.fromWire(item?.toString()))
           .toList(growable: false),
       existingSubscriptionId: JsonParser.nullableInt(
         existing['billing_subscription_id'],
       ),
-      existingSubscriptionStatus:
-          JsonParser.nullableString(existing['status']),
+      existingSubscriptionStatus: JsonParser.nullableString(existing['status']) == null
+          ? null
+          : BillingStatus.fromWire(JsonParser.nullableString(existing['status'])),
     );
   }
 }

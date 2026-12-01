@@ -1,5 +1,10 @@
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
+import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
@@ -104,7 +109,7 @@ class PlatformNetworkCommercialController extends GetxController {
       .where(
         (plan) =>
             plan.isActive &&
-            plan.versionStatus == 'PUBLISHED' &&
+            plan.versionStatus == BillingPlanVersionStatus.published &&
             plan.prices.any(
               (price) =>
                   price.isActive &&
@@ -140,23 +145,16 @@ class PlatformNetworkCommercialController extends GetxController {
   List<PlatformSubscriptionEntity> get pendingTrialApprovals => subscriptions
       .where(
         (subscription) =>
-            subscription.trialRedemptionStatus == 'PENDING_APPROVAL' &&
+            subscription.trialRedemptionStatus == BillingStatus.pendingApproval &&
             subscription.trialRedemptionId != null,
       )
       .toList(growable: false);
 
-  List<String> get purchaseBlockerLabels => (trialPreview.value?.purchaseBlockers ??
-          const <String>[])
-      .map(
-        (blocker) => switch (blocker) {
-          'DUNNING_POLICY_UNAVAILABLE' =>
-            'سياسة معالجة التعثر غير منشورة أو غير مفعلة.',
-          'NETWORK_SUBSCRIPTION_ALREADY_EXISTS' =>
-            'للشبكة اشتراك قائم يمنع إنشاء اشتراك موازٍ.',
-          _ => 'تعذر الشراء بسبب قيد تجاري: $blocker',
-        },
-      )
-      .toList(growable: false);
+  List<String> get purchaseBlockerLabels =>
+      (trialPreview.value?.purchaseBlockers ?? const <BillingPurchaseBlocker>[])
+          .map((blocker) =>
+              EnumPresentationRegistry.resolveBillingPurchaseBlocker(blocker).label,)
+          .toList(growable: false);
 
   String get selectedAccountLabel =>
       selectedAccount.value == null
@@ -184,54 +182,48 @@ class PlatformNetworkCommercialController extends GetxController {
       trialPreview.value?.trialEligible == true &&
       trialPreview.value?.trialPolicy != null;
 
-  String get trialEligibilityLabel => switch (trialPreview.value?.trialReasonCode) {
-    null when hasTrialPolicy =>
-      'هذه الشبكة مؤهلة للتجربة وفق السياسة المنشورة.',
-    null => 'لم يُرجع محرك Billing سياسة تجربة قابلة للتطبيق.',
-    'TRIAL_ALREADY_REDEEMED' =>
-      'سبق استخدام أهلية التجربة لهذا الحساب وفق سجل Billing.',
-    'TRIAL_DISABLED' => 'لا توجد سياسة تجربة فعالة لهذا السعر.',
-    _ => 'لا تنطبق أهلية التجربة على هذا الحساب والسعر.',
-  };
+  String get trialEligibilityLabel {
+    final reason = trialPreview.value?.trialReasonCode;
+    if (reason == null) {
+      return hasTrialPolicy
+          ? 'هذه الشبكة مؤهلة للتجربة وفق السياسة المنشورة.'
+          : 'لم يُرجع محرك Billing سياسة تجربة قابلة للتطبيق.';
+    }
+    return EnumPresentationRegistry.resolveBillingTrialEligibilityReason(
+      reason,
+    ).label;
+  }
 
   String get trialDurationLabel {
     final policy = trialPreview.value?.trialPolicy;
     if (policy == null) return 'لا توجد تجربة تنطبق على هذا السعر.';
-    final unit = switch (policy.durationUnit) {
-      'DAY' || 'DAYS' => 'يوم',
-      'WEEK' || 'WEEKS' => 'أسبوع',
-      'MONTH' || 'MONTHS' => 'شهر',
-      'YEAR' || 'YEARS' => 'سنة',
-      _ => policy.durationUnit,
-    };
-    return '${policy.durationValue} $unit';
+    final presentation = EnumPresentationRegistry.resolveBillingTrialDurationUnit(
+      policy.durationUnit,
+    );
+    return '${policy.durationValue} ${presentation.label}';
   }
 
-  String get trialStartTriggerLabel =>
-      switch (trialPreview.value?.trialPolicy?.startTrigger) {
-        'PURCHASE' => 'يبدأ احتساب التجربة عند إنشاء الاشتراك.',
-        'FIRST_ACTIVATION' =>
-          'تُحجز التجربة الآن ويبدأ احتسابها عند أول تفعيل فعلي.',
-        _ => 'يحدد محرك Billing توقيت بدء التجربة وفق السياسة المنشورة.',
-      };
+  String get trialStartTriggerLabel {
+    final trigger = trialPreview.value?.trialPolicy?.startTrigger;
+    if (trigger == null) return 'لا توجد سياسة تجربة قابلة للتطبيق.';
+    return EnumPresentationRegistry.resolveBillingTrialStartTrigger(
+      trigger,
+    ).label;
+  }
 
-  String get trialEndBehaviorLabel =>
-      switch (trialPreview.value?.trialPolicy?.endBehavior) {
-        'CREATE_INVOICE' =>
-          'عند نهاية التجربة يصدر النظام فاتورة وفق سياسة الاشتراك.',
-        'EXPIRE' => 'عند نهاية التجربة ينتهي الاشتراك دون إصدار فاتورة.',
-        _ => 'يحدد محرك Billing الإجراء عند نهاية التجربة.',
-      };
+  String get trialEndBehaviorLabel {
+    final behavior = trialPreview.value?.trialPolicy?.endBehavior;
+    if (behavior == null) return 'لا توجد سياسة تجربة قابلة للتطبيق.';
+    return EnumPresentationRegistry.resolveBillingTrialEndBehavior(
+      behavior,
+    ).label;
+  }
 
-  String trialRedemptionStatusLabel(PlatformSubscriptionEntity subscription) =>
-      switch (subscription.trialRedemptionStatus) {
-        'RESERVED' => 'محجوزة بانتظار بدء التجربة',
-        'PENDING_APPROVAL' => 'بانتظار موافقة المنصة',
-        'ACTIVE' => 'تجربة قيد الاستخدام',
-        'COMPLETED' => 'مكتملة',
-        'REVOKED' => 'ملغاة',
-        _ => 'لا توجد تجربة مرتبطة',
-      };
+  String trialRedemptionStatusLabel(PlatformSubscriptionEntity subscription) {
+    final status = subscription.trialRedemptionStatus;
+    if (status == null) return 'لا توجد تجربة مرتبطة';
+    return EnumPresentationRegistry.resolveBillingStatus(status).label;
+  }
 
   String trialApprovalPlanName(int subscriptionId) =>
       _firstOrNull(
@@ -245,7 +237,7 @@ class PlatformNetworkCommercialController extends GetxController {
       subscriptions,
       (item) => item.id == subscriptionId,
     );
-    return subscription?.trialStartTrigger == 'FIRST_ACTIVATION'
+    return subscription?.trialStartTrigger == BillingTrialStartTrigger.firstActivation
         ? 'ستُعتمد التجربة الآن، لكن مدة التجربة لن تبدأ إلا عند أول تفعيل فعلي.'
         : 'ستُعتمد التجربة وفق سياسة الشراء، وقد يبدأ احتسابها مباشرة بعد الموافقة.';
   }
@@ -494,7 +486,7 @@ class PlatformNetworkCommercialController extends GetxController {
     );
     final redemptionId = subscription?.trialRedemptionId;
     if (redemptionId == null ||
-        subscription?.trialRedemptionStatus != 'PENDING_APPROVAL' ||
+        subscription?.trialRedemptionStatus != BillingStatus.pendingApproval ||
         !canApproveTrial ||
         isApprovingTrial.value) {
       return;

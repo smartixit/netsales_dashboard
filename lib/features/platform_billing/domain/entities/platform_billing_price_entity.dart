@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/enums/billing_interval.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
 
 class PlatformBillingPriceEntity {
@@ -16,7 +17,7 @@ class PlatformBillingPriceEntity {
   final PlatformBillingCurrencyEntity? currency;
   final String unitAmount;
   final String setupFee;
-  final String billingInterval;
+  final BillingInterval billingInterval;
   final String billingIntervalLabel;
   final int intervalCount;
   final bool isActive;

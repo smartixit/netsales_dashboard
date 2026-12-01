@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/enums/billing_status.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
 
 class PlatformBillingAccountEntity {
@@ -18,6 +19,6 @@ class PlatformBillingAccountEntity {
   final String? networkName;
   final String? legalName;
   final String? billingEmail;
-  final String status;
+  final BillingStatus status;
   final PlatformBillingCurrencyEntity? currency;
 }
