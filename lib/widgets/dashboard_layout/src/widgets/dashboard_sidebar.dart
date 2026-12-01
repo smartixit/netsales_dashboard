@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../models/dashboard_navigation_item.dart';
+import 'dashboard_sidebar_navigation_item.dart';
 
 class DashboardSidebar extends StatelessWidget {
   const DashboardSidebar({
@@ -34,11 +35,27 @@ class DashboardSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <Widget>[
-      ...navigation.items.map(_buildItem),
+      ...navigation.items.map(
+        (item) => DashboardSidebarNavigationItem(
+          item: item,
+          selectedNavigationId: selectedNavigationId,
+          onNavigationSelected: onNavigationSelected,
+          collapsed: collapsed,
+        ),
+      ),
       for (final group in navigation.groups)
         FSidebarGroup(
           label: Text(collapsed ? '' : group.label),
-          children: group.items.map(_buildItem).toList(growable: false),
+          children: group.items
+              .map(
+                (item) => DashboardSidebarNavigationItem(
+                  item: item,
+                  selectedNavigationId: selectedNavigationId,
+                  onNavigationSelected: onNavigationSelected,
+                  collapsed: collapsed,
+                ),
+              )
+              .toList(growable: false),
         ),
     ];
 
@@ -48,28 +65,9 @@ class DashboardSidebar extends StatelessWidget {
           width: collapsed ? collapsedWidth : expandedWidth,
         ),
       ),
-      header: collapsed ? null : header,
-      footer: collapsed ? null : footer,
+      header: header,
+      footer: footer,
       children: items,
     );
-  }
-
-  FSidebarItem _buildItem(DashboardNavigationItem item) {
-    final selected = _containsSelected(item);
-    return FSidebarItem(
-      selected: selected,
-      initiallyExpanded: selected,
-      icon: Icon(item.selectedIcon ?? item.icon),
-      label: collapsed ? const SizedBox.shrink() : Text(item.label),
-      onPress: item.enabled && !item.hasChildren
-          ? () => onNavigationSelected(item.id)
-          : null,
-      children: item.children.map(_buildItem).toList(growable: false),
-    );
-  }
-
-  bool _containsSelected(DashboardNavigationItem item) {
-    if (item.id == selectedNavigationId) return true;
-    return item.children.any(_containsSelected);
   }
 }
