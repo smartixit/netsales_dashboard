@@ -1,9 +1,13 @@
 import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_overview_content.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_shell.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_skeleton.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_approval_dialog.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_reject_dialog.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 
 class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
@@ -11,8 +15,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
-    final data = controller.overview.value;
-    if (data == null && controller.isLoading.value) {
+    if (controller.overview.value == null && controller.isLoading.value) {
       return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
@@ -22,7 +25,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         child: const PlatformDashboardSkeleton(),
       );
     }
-    if (data == null && controller.errorMessage.value != null) {
+    if (controller.overview.value == null &&
+        controller.errorMessage.value != null) {
       return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
@@ -38,6 +42,90 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         ),
       );
     }
+    if (controller.isNetworkReviewOpen.value) {
+      return PlatformDashboardShell(
+        sidebarCollapsed: controller.sidebarCollapsed.value,
+        onSidebarCollapsedChanged: controller.setSidebarCollapsed,
+        onLogout: controller.logout,
+        onOverviewSelected: controller.closeNetworkReview,
+        isLoggingOut: controller.isLoggingOut.value,
+        child: PlatformNetworkReviewWorkbench(
+          networks: controller.networkReviewController.pendingNetworks.toList(
+            growable: false,
+          ),
+          selectedNetwork:
+              controller.networkReviewController.selectedNetwork.value,
+          isQueueLoading:
+              controller.networkReviewController.isQueueLoading.value,
+          isDetailLoading:
+              controller.networkReviewController.isDetailLoading.value,
+          isProcessing:
+              controller.networkReviewController.isProcessing.value,
+          canApprove: controller.networkReviewController.canApprove,
+          canReject: controller.networkReviewController.canReject,
+          queueError: controller.networkReviewController.errorMessage.value,
+          operationError:
+              controller.networkReviewController.operationError.value,
+          operationMessage:
+              controller.networkReviewController.operationMessage.value,
+          nextCursor: controller.networkReviewController.nextCursor.value,
+          previousCursor:
+              controller.networkReviewController.previousCursor.value,
+          onClose: controller.closeNetworkReview,
+          onRefresh: controller.networkReviewController.refreshQueue,
+          onNextPage: controller.networkReviewController.goToNextPage,
+          onPreviousPage: controller.networkReviewController.goToPreviousPage,
+          onSelectNetwork: controller.networkReviewController.selectNetwork,
+          onApprove: () => showFDialog<void>(
+            context: context,
+            builder: (dialogContext, _, animation) => FDialog(
+              animation: animation,
+              builder: (dialogContext, _) => PlatformNetworkApprovalDialog(
+                onCancel: () => Navigator.of(dialogContext).pop(),
+                onConfirm: () async {
+                  await controller.networkReviewController
+                      .approveSelectedNetwork();
+                  if (controller.networkReviewController.operationError.value ==
+                      null) {
+                    controller.refreshOverview();
+                    Navigator.of(dialogContext).pop();
+                  }
+                },
+              ),
+            ),
+          ),
+          onReject: () => showFDialog<void>(
+            context: context,
+            builder: (dialogContext, _, animation) => FDialog(
+              animation: animation,
+              builder: (dialogContext, _) => Obx(
+                () => PlatformNetworkRejectDialog(
+                  reasonController: controller
+                      .networkReviewController
+                      .rejectionReasonController,
+                  canSubmit:
+                      controller.networkReviewController.canSubmitRejection,
+                  onReasonChanged: (value) => controller
+                      .networkReviewController
+                      .updateRejectionReason(value.text),
+                  onCancel: () => Navigator.of(dialogContext).pop(),
+                  onConfirm: () async {
+                    await controller.networkReviewController
+                        .rejectSelectedNetwork();
+                    if (controller.networkReviewController.operationError
+                            .value ==
+                        null) {
+                      controller.refreshOverview();
+                      Navigator.of(dialogContext).pop();
+                    }
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return PlatformDashboardShell(
       sidebarCollapsed: controller.sidebarCollapsed.value,
       onSidebarCollapsedChanged: controller.setSidebarCollapsed,
@@ -45,7 +133,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
       onOverviewSelected: controller.refreshOverview,
       isLoggingOut: controller.isLoggingOut.value,
       child: PlatformDashboardOverviewContent(
-        overview: data,
+        overview: controller.overview.value,
         entityMetrics: controller.entityMetricCards,
         financialMetrics: controller.financialMetricCards,
         periodOptions: controller.periodOptions,
@@ -56,6 +144,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         onPeriodChanged: controller.selectPeriod,
         onRefresh: controller.refreshOverview,
         activitySource: controller.activitySource,
+        canReviewNetworks: controller.canReviewNetworks,
+        pendingNetworkCount: controller.pendingNetworkCount,
+        onOpenNetworkReview: controller.openNetworkReview,
       ),
     );
   });
