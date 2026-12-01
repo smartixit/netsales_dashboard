@@ -1,0 +1,38 @@
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_overview_content.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_shell.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_skeleton.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
+
+class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
+  const PlatformDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+    final data = controller.overview.value;
+    if (data == null && controller.isLoading.value) {
+      return const PlatformDashboardShell(child: PlatformDashboardSkeleton());
+    }
+    if (data == null && controller.errorMessage.value != null) {
+      return PlatformDashboardShell(child: Center(
+        child: CustomStateView.error(
+          title: 'تعذر تحميل لوحة المنصة',
+          subtitle: controller.errorMessage.value,
+          onAction: controller.refresh,
+        ),
+      ));
+    }
+    return PlatformDashboardShell(
+      child: PlatformDashboardOverviewContent(
+        overview: data,
+        selectedPeriod: controller.selectedPeriod.value,
+        isRefreshing: controller.isRefreshing.value,
+        errorMessage: controller.errorMessage.value,
+        onPeriodChanged: controller.selectPeriod,
+        onRefresh: controller.refresh,
+      ),
+    );
+  });
+}
