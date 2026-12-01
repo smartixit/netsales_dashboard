@@ -27,6 +27,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
     return PlatformDashboardShell(
       child: PlatformDashboardOverviewContent(
         overview: data,
+        metrics: controller.metricCards,
+        attention: controller.attentionCards,
         selectedPeriod: controller.selectedPeriod.value,
         isRefreshing: controller.isRefreshing.value,
         errorMessage: controller.errorMessage.value,
