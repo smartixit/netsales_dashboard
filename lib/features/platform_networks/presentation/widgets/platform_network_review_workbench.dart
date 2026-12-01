@@ -81,7 +81,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
             ),
           ),
           ForuiButton(
-            variant: FButtonVariant.ghost,
+            variant: ForuiButtonVariant.ghost,
             onPress: onClose,
             child: const Text('العودة إلى مركز العمل'),
           ),
