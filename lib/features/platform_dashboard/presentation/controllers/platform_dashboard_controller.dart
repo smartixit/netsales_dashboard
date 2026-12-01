@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
@@ -43,6 +44,9 @@ class PlatformDashboardController extends GetxController {
   final ChartController trendChartController = ChartController();
   final ChartController distributionChartController = ChartController();
   final RxBool showDistributionDataTable = false.obs;
+  final GlobalKey trendChartBoundaryKey = GlobalKey();
+  final RxnString chartExportMessage = RxnString();
+  final RxnString chartExportError = RxnString();
   final RxnString errorMessage = RxnString();
 
   int _requestGeneration = 0;
@@ -348,6 +352,76 @@ class PlatformDashboardController extends GetxController {
 
   void toggleDistributionDataTable() {
     showDistributionDataTable.toggle();
+  }
+
+
+  Future<void> exportTrendPng() async {
+    final result = await NetSalesChartsExportAdapter.savePng(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    );
+    chartExportError.value = result.isSuccess ? null : result.errorMessage;
+    chartExportMessage.value = result.isSuccess
+        ? 'تم حفظ المخطط بصيغة PNG.'
+        : null;
+  }
+
+  Future<void> exportTrendPdf() async {
+    final result = await NetSalesChartsExportAdapter.savePdf(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    );
+    chartExportError.value = result.isSuccess ? null : result.errorMessage;
+    chartExportMessage.value = result.isSuccess
+        ? 'تم حفظ المخطط بصيغة PDF.'
+        : null;
+  }
+
+  Future<void> exportTrendCsv() async {
+    final result = await NetSalesChartsExportAdapter.saveCsv(
+      series: trendChartDefinition.series,
+      title: 'platform-subscription-and-activity-trends',
+    );
+    chartExportError.value = result.isSuccess ? null : result.errorMessage;
+    chartExportMessage.value = result.isSuccess
+        ? 'تم تصدير بيانات المخطط بصيغة CSV.'
+        : null;
+  }
+
+  Future<void> shareTrendPng() async {
+    chartExportMessage.value = await NetSalesChartsExportAdapter.sharePng(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    )
+        ? 'تمت مشاركة صورة المخطط.'
+        : null;
+    chartExportError.value = chartExportMessage.value == null
+        ? 'تعذرت مشاركة صورة المخطط.'
+        : null;
+  }
+
+  Future<void> shareTrendPdf() async {
+    chartExportMessage.value = await NetSalesChartsExportAdapter.sharePdf(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    )
+        ? 'تمت مشاركة ملف PDF.'
+        : null;
+    chartExportError.value = chartExportMessage.value == null
+        ? 'تعذرت مشاركة ملف PDF.'
+        : null;
+  }
+
+  Future<void> shareTrendCsv() async {
+    chartExportMessage.value = await NetSalesChartsExportAdapter.shareCsv(
+      series: trendChartDefinition.series,
+      title: 'platform-subscription-and-activity-trends',
+    )
+        ? 'تمت مشاركة بيانات المخطط.'
+        : null;
+    chartExportError.value = chartExportMessage.value == null
+        ? 'تعذرت مشاركة بيانات المخطط.'
+        : null;
   }
 
   void toggleTrendDataTable() {
