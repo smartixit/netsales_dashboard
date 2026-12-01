@@ -16,6 +16,10 @@ class PlatformNetworkProfileTab extends StatelessWidget {
     child: FItemGroup(
       children: [
         FItem(
+          title: const Text('المعرف الرسمي للشبكة'),
+          subtitle: Text(network.networkUuid.isEmpty ? 'غير متاح' : network.networkUuid),
+        ),
+        FItem(
           title: const Text('اسم الشبكة'),
           subtitle: Text(network.name),
         ),
