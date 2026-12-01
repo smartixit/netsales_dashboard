@@ -46,6 +46,12 @@ class PlatformNetworkReviewController extends GetxController {
   bool get canView => _capabilities.can('networks.view');
   bool get canApprove => _capabilities.can('networks.approve');
   bool get canReject => _capabilities.can('networks.reject');
+  bool get canSubmitRejection =>
+      canReject &&
+      selectedNetwork.value?.status == 'PENDING' &&
+      rejectionReasonController.text.trim().length >= 3 &&
+      rejectionReasonController.text.trim().length <= 255 &&
+      !isProcessing.value;
 
   @override
   void onInit() {
@@ -86,7 +92,7 @@ class PlatformNetworkReviewController extends GetxController {
   }
 
   Future<void> selectNetwork(int networkId) async {
-    if (!canView || isDetailLoading.value) return;
+    if (!canView) return;
 
     final generation = ++_detailGeneration;
     isDetailLoading.value = true;
