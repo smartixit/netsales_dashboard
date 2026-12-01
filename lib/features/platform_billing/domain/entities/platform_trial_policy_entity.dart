@@ -1,10 +1,6 @@
 import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
-import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
-
 import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
-import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
-import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 
 class PlatformTrialPolicyEntity {
@@ -17,7 +13,6 @@ class PlatformTrialPolicyEntity {
     required this.endBehavior,
     required this.entitlementMode,
   });
-
   final int versionNumber;
   final int durationValue;
   final BillingTrialDurationUnit durationUnit;
