@@ -50,7 +50,7 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
           children: [
             Expanded(
               child: ForuiButton(
-                variant: FButtonVariant.outline,
+                variant: ForuiButtonVariant.outline,
                 onPress: onCancel,
                 child: const Text('إلغاء'),
               ),
@@ -58,7 +58,7 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: ForuiButton(
-                variant: FButtonVariant.destructive,
+                variant: ForuiButtonVariant.destructive,
                 onPress: canSubmit ? onConfirm : null,
                 child: const Text('تأكيد الرفض'),
               ),
