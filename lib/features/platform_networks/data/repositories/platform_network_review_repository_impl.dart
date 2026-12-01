@@ -11,8 +11,9 @@ class PlatformNetworkReviewRepositoryImpl
   @override
   Future<PlatformNetworkReviewPageEntity> getPendingNetworks({
     String? cursor,
+    String? search,
   }) {
-    return _remoteDataSource.getPendingNetworks(cursor: cursor);
+    return _remoteDataSource.getPendingNetworks(cursor: cursor, search: search);
   }
 
   @override
