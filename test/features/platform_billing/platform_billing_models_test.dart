@@ -286,4 +286,6 @@ void main() {
         BillingTrialRedemptionStatus.unknown,
       );
     });
+  });
+}
 
