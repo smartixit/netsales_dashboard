@@ -27,7 +27,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
           child: CustomStateView.error(
             title: 'تعذر تحميل لوحة المنصة',
             subtitle: controller.errorMessage.value,
-            onAction: controller.refresh,
+            onAction: controller.refreshOverview,
           ),
         ),
       );
@@ -44,7 +44,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         isRefreshing: controller.isRefreshing.value,
         errorMessage: controller.errorMessage.value,
         onPeriodChanged: controller.selectPeriod,
-        onRefresh: controller.refresh,
+        onRefresh: controller.refreshOverview,
         activitySource: controller.activitySource,
       ),
     );
