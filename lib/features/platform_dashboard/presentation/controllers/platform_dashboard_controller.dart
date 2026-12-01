@@ -183,11 +183,6 @@ class PlatformDashboardController extends GetxController {
     return result;
   }
 
-  List<DashboardMetricData> get metricCards => [
-    ...entityMetricCards,
-    ...financialMetricCards,
-  ];
-
   List<PlatformDashboardAttentionViewData> get attentionCards {
     final attention = overview.value?.attention;
     if (attention == null) return const [];
