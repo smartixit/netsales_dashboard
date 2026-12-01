@@ -15,7 +15,7 @@ class PlatformNetworkTrialPreviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(
-    () => FCard(
+    () => ForuiCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -26,7 +26,7 @@ class PlatformNetworkTrialPreviewSection extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
-            FAlert(
+            ForuiAlert(
               title: Text(
                 controller.trialPreview.value!.purchaseReady
                     ? 'الاشتراك جاهز للإنشاء'
@@ -41,45 +41,45 @@ class PlatformNetworkTrialPreviewSection extends StatelessWidget {
                   ? FAlertVariant.primary
                   : FAlertVariant.destructive,
             ),
-            FItemGroup(
+            ForuiItemGroup(
               children: [
-                FItem(
+                ForuiItem(
                   title: const Text('قيمة السعر'),
                   subtitle: Text(
                     '${controller.selectedPrice.value?.unitAmount ?? '—'} ${controller.trialPreview.value!.currencyCode}',
                   ),
                 ),
-                FItem(
+                ForuiItem(
                   title: const Text('رسوم التأسيس'),
                   subtitle: Text(
                     '${controller.selectedPrice.value?.setupFee ?? '—'} ${controller.trialPreview.value!.currencyCode}',
                   ),
                 ),
-                FItem(
+                ForuiItem(
                   title: const Text('أهلية التجربة'),
                   subtitle: Text(controller.trialEligibilityLabel),
                 ),
                 if (controller.hasTrialPolicy)
-                  FItem(
+                  ForuiItem(
                     title: const Text('مدة التجربة'),
                     subtitle: Text(controller.trialDurationLabel),
                   ),
                 if (controller.hasTrialPolicy)
-                  FItem(
+                  ForuiItem(
                     title: const Text('موعد بدء التجربة'),
                     subtitle: Text(controller.trialStartTriggerLabel),
                   ),
                 if (controller.hasTrialPolicy)
-                  FItem(
+                  ForuiItem(
                     title: const Text('الموافقة اليدوية'),
                     subtitle: Text(controller.trialManualApprovalLabel),
                   ),
               ],
             ),
             if (controller.hasTrialPolicy)
-              FAccordion(
+              ForuiAccordion(
                 children: [
-                  FAccordionItem(
+                  ForuiAccordionItem(
                     title: const Text('تفاصيل سياسة نهاية التجربة'),
                     child: Text(controller.trialEndBehaviorLabel),
                   ),
@@ -89,7 +89,7 @@ class PlatformNetworkTrialPreviewSection extends StatelessWidget {
               ...controller.purchaseBlockerLabels.map(
                 (blocker) => Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: FAlert(
+                  child: ForuiAlert(
                     variant: FAlertVariant.destructive,
                     title: Text(blocker),
                   ),
@@ -98,18 +98,18 @@ class PlatformNetworkTrialPreviewSection extends StatelessWidget {
             if (controller.trialPreview.value!.purchaseReady &&
                 controller.canCreateSubscription) ...[
               const SizedBox(height: 14),
-              FButton(
+              ForuiButton(
                 onPress: controller.isPurchasing.value
                     ? null
                     : onCreateSubscriptionRequested,
                 child: controller.isPurchasing.value
-                    ? const FCircularProgress()
+                    ? const ForuiCircularProgress()
                     : const Text('مراجعة وتأكيد إنشاء الاشتراك'),
               ),
             ],
             if (controller.trialPreview.value!.purchaseReady &&
                 !controller.canCreateSubscription)
-              const FAlert(
+              const ForuiAlert(
                 title: Text('صلاحية إنشاء الاشتراك غير متاحة'),
                 subtitle: Text(
                   'يمكنك مراجعة بيانات الخطة والسعر، لكن حسابك لا يملك صلاحية تنفيذ الشراء.',

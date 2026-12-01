@@ -13,7 +13,7 @@ class PlatformNetworkPlanPriceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(
-    () => FCard(
+    () => ForuiCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -25,15 +25,15 @@ class PlatformNetworkPlanPriceSection extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             if (controller.availablePlans.isEmpty)
-              const FAlert(
+              const ForuiAlert(
                 title: Text('لا توجد خطة منشورة متاحة'),
                 subtitle: Text(
                   'لا توجد خطة بإصدار منشور وسعر نشط يطابق عملة حساب الفوترة.',
                 ),
               ),
             if (controller.availablePlans.isNotEmpty)
-              FSelect<int>(
-                control: FSelectControl<int>.lifted(
+              ForuiSelect<int>(
+                control: ForuiSelectControl<int>.lifted(
                   value: controller.selectedPlanId.value,
                   onChange: controller.selectPlan,
                 ),
@@ -44,8 +44,8 @@ class PlatformNetworkPlanPriceSection extends StatelessWidget {
               ),
             if (controller.selectedPlan.value != null) ...[
               const SizedBox(height: 10),
-              FSelect<int>(
-                control: FSelectControl<int>.lifted(
+              ForuiSelect<int>(
+                control: ForuiSelectControl<int>.lifted(
                   value: controller.selectedPriceId.value,
                   onChange: controller.selectPrice,
                 ),
@@ -57,7 +57,7 @@ class PlatformNetworkPlanPriceSection extends StatelessWidget {
             ],
             if (controller.isPreviewing.value) ...[
               const SizedBox(height: 14),
-              const Center(child: FCircularProgress()),
+              const Center(child: ForuiCircularProgress()),
               const Text(
                 'يتم التحقق من أهلية التجربة وجاهزية الشراء من الخادم.',
                 textAlign: TextAlign.center,

@@ -33,7 +33,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
   final VoidCallback onPreviousPage;
 
   @override
-  Widget build(BuildContext context) => FCard(
+  Widget build(BuildContext context) => ForuiCard(
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -47,7 +47,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-              FButton(
+              ForuiButton(
                 variant: FButtonVariant.ghost,
                 onPress: isLoading ? null : onRefresh,
                 child: const Text('تحديث'),
@@ -62,8 +62,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          FTextFormField(
-            control: FTextFieldControl.lifted(
+          ForuiTextFormField(
+            control: ForuiTextFieldControl.lifted(
               value: TextEditingValue(text: searchQuery),
               onChange: onSearchChanged,
             ),
@@ -72,17 +72,17 @@ class PlatformNetworkQueuePane extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (errorMessage != null)
-            FAlert(
+            ForuiAlert(
               variant: FAlertVariant.destructive,
               title: const Text('تعذر تحميل قائمة الطلبات'),
               subtitle: Text(errorMessage!),
             ),
           if (isLoading && networks.isEmpty)
-            const Expanded(child: Center(child: FCircularProgress())),
+            const Expanded(child: Center(child: ForuiCircularProgress())),
           if (!isLoading && networks.isEmpty && errorMessage == null)
             const Expanded(
               child: Center(
-                child: FAlert(
+                child: ForuiAlert(
                   title: Text('لا توجد طلبات معلقة'),
                   subtitle: Text('ستظهر طلبات الشبكات الجديدة هنا عند وصولها.'),
                 ),
@@ -91,10 +91,10 @@ class PlatformNetworkQueuePane extends StatelessWidget {
           if (networks.isNotEmpty)
             Expanded(
               child: SingleChildScrollView(
-                child: FItemGroup(
+                child: ForuiItemGroup(
                   children: networks
                       .map(
-                        (network) => FItem(
+                        (network) => ForuiItem(
                           title: Text(network.name),
                           subtitle: Text(
                             network.holderName ?? 'بيانات المالك غير متاحة',
@@ -111,7 +111,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              FButton(
+              ForuiButton(
                 variant: FButtonVariant.outline,
                 size: FButtonSize.sm,
                 onPress: previousCursor == null || isLoading
@@ -120,7 +120,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 child: const Text('السابق'),
               ),
               const Spacer(),
-              FButton(
+              ForuiButton(
                 variant: FButtonVariant.outline,
                 size: FButtonSize.sm,
                 onPress: nextCursor == null || isLoading ? null : onNextPage,

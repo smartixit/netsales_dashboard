@@ -23,7 +23,7 @@ class PlatformNetworkApprovalDialog extends StatelessWidget {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
-        const FAlert(
+        const ForuiAlert(
           title: Text('ما الذي سينفذه النظام؟'),
           subtitle: Text(
             'سيتم تفعيل الشبكة ومالكها وأجهزته، وإنشاء محفظة الشبكة وإعدادات الرسائل الأساسية. لن يتم إنشاء اشتراك أو بدء تجربة تلقائيًا.',
@@ -33,7 +33,7 @@ class PlatformNetworkApprovalDialog extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 variant: FButtonVariant.outline,
                 onPress: onCancel,
                 child: const Text('العودة للمراجعة'),
@@ -41,7 +41,7 @@ class PlatformNetworkApprovalDialog extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 onPress: onConfirm,
                 child: const Text('تأكيد الاعتماد'),
               ),

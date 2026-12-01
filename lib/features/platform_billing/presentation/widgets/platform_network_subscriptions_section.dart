@@ -15,7 +15,7 @@ class PlatformNetworkSubscriptionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(
-    () => FCard(
+    () => ForuiCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -26,10 +26,10 @@ class PlatformNetworkSubscriptionsSection extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
-            FItemGroup(
+            ForuiItemGroup(
               children: controller.subscriptions
                   .map(
-                    (subscription) => FItem(
+                    (subscription) => ForuiItem(
                       title: Text(subscription.planName),
                       subtitle: Text(
                         '${subscription.statusLabel} · ${subscription.currencyCode}',
@@ -68,7 +68,7 @@ class PlatformNetworkSubscriptionsSection extends StatelessWidget {
                         ),
                       ),
                       if (controller.canApproveTrial)
-                        FButton(
+                        ForuiButton(
                           size: FButtonSize.sm,
                           onPress: controller.isApprovingTrial.value
                               ? null

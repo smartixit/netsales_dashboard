@@ -50,7 +50,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
             serverLabel: network!.statusLabel,
           );
 
-    return FCard(
+    return ForuiCard(
     child: Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -65,7 +65,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                 ),
               ),
               if (network != null)
-                FBadge(
+                ForuiBadge(
                   variant: switch (statusPresentation!.tone) {
                     SemanticTone.success || SemanticTone.primary =>
                       FBadgeVariant.primary,
@@ -78,11 +78,11 @@ class PlatformNetworkDetailPane extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           if (isLoading)
-            const Expanded(child: Center(child: FCircularProgress()))
+            const Expanded(child: Center(child: ForuiCircularProgress()))
           else if (network == null)
             const Expanded(
               child: Center(
-                child: FAlert(
+                child: ForuiAlert(
                   title: Text('اختر طلبًا لمراجعته'),
                   subtitle: Text(
                     'ستظهر هنا بيانات الشبكة وقرار المراجعة والإجراءات المرتبطة بها.',
@@ -93,7 +93,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
           else ...[
             Row(
               children: [
-                FAvatar.raw(
+                ForuiAvatar.raw(
                   child: Text(
                     network!.name.isEmpty
                         ? 'N'
@@ -127,7 +127,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
             ),
             if (errorMessage != null) ...[
               const SizedBox(height: 12),
-              FAlert(
+              ForuiAlert(
                 variant: FAlertVariant.destructive,
                 title: const Text('تعذر تنفيذ الإجراء'),
                 subtitle: Text(errorMessage!),
@@ -135,26 +135,26 @@ class PlatformNetworkDetailPane extends StatelessWidget {
             ],
             if (operationMessage != null) ...[
               const SizedBox(height: 12),
-              FAlert(
+              ForuiAlert(
                 title: const Text('تم تحديث حالة الطلب'),
                 subtitle: Text(operationMessage!),
               ),
             ],
             const SizedBox(height: 12),
             Expanded(
-              child: FTabs(
+              child: ForuiTabs(
                 scrollable: true,
                 children: [
-                  FTabEntry(
+                  ForuiTabEntry(
                     label: const Text('بيانات الطلب'),
                     child: PlatformNetworkProfileTab(network: network!),
                   ),
-                  FTabEntry(
+                  ForuiTabEntry(
                     label: const Text('قرار المراجعة'),
                     child: PlatformNetworkDecisionTab(network: network!),
                   ),
                   if (canViewBilling && network!.status == NetworkStatus.active)
-                    FTabEntry(
+                    ForuiTabEntry(
                       label: const Text('الوضع التجاري'),
                       child: PlatformNetworkCommercialTab(
                         controller: commercialController,
@@ -172,7 +172,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                 children: [
                   if (canReject)
                     Expanded(
-                      child: FButton(
+                      child: ForuiButton(
                         variant: FButtonVariant.destructive,
                         onPress: isProcessing ? null : onReject,
                         child: const Text('رفض الطلب'),
@@ -181,7 +181,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                   if (canReject && canApprove) const SizedBox(width: 10),
                   if (canApprove)
                     Expanded(
-                      child: FButton(
+                      child: ForuiButton(
                         onPress: isProcessing ? null : onApprove,
                         child: const Text('اعتماد الشبكة'),
                       ),
@@ -191,7 +191,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
             ],
             if (network!.status == NetworkStatus.active) ...[
               const SizedBox(height: 12),
-              FAlert(
+              ForuiAlert(
                 title: const Text('الشبكة معتمدة ونشطة'),
                 subtitle: const Text(
                   'تم تفعيل الشبكة ومالكها وأجهزته وإعدادات الشبكة الأساسية. لم يبدأ اشتراك أو تجربة تلقائيًا.',

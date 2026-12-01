@@ -80,7 +80,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
               ],
             ),
           ),
-          FButton(
+          ForuiButton(
             variant: FButtonVariant.ghost,
             onPress: onClose,
             child: const Text('العودة إلى مركز العمل'),
@@ -90,11 +90,11 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
       const SizedBox(height: 14),
       SizedBox(
         height: 680,
-        child: FResizable(
+        child: ForuiResizable(
           axis: Axis.horizontal,
           crossAxisExtent: 680,
           children: [
-            FResizableRegion.flex(
+            ForuiResizableRegion.flex(
               flex: 7,
               minFlex: 5,
               builder: (_, _, _) => PlatformNetworkDetailPane(
@@ -113,7 +113,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
                 onReject: onReject,
               ),
             ),
-            FResizableRegion.flex(
+            ForuiResizableRegion.flex(
               flex: 4,
               minFlex: 3,
               builder: (_, _, _) => PlatformNetworkQueuePane(

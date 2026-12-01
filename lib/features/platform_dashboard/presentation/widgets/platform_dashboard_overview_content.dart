@@ -83,7 +83,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (overview == null) {
-      return const FAlert(
+      return const ForuiAlert(
         title: Text('لا توجد بيانات متاحة'),
         subtitle: Text('لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.'),
       );
@@ -99,7 +99,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           runSpacing: 8,
           children: [
             if (canReviewNetworks)
-              FButton(
+              ForuiButton(
                 variant: FButtonVariant.primary,
                 onPress: onOpenNetworkReview,
                 child: Row(
@@ -108,7 +108,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
                     const Text('مراجعة طلبات الشبكات'),
                     if (pendingNetworkCount > 0) ...[
                       const SizedBox(width: 8),
-                      FBadge(
+                      ForuiBadge(
                         variant: FBadgeVariant.secondary,
                         child: Text(pendingNetworkCount.toString()),
                       ),
@@ -117,7 +117,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
                 ),
               ),
             ...periodOptions.map(
-              (option) => FButton(
+              (option) => ForuiButton(
                 variant: selectedPeriod == option.period
                     ? FButtonVariant.primary
                     : FButtonVariant.outline,
@@ -129,7 +129,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
-          FAlert(
+          ForuiAlert(
             variant: FAlertVariant.destructive,
             title: const Text('تعذر تحديث البيانات'),
             subtitle: Text(errorMessage!),
@@ -155,7 +155,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         ],
         if (entityMetrics.isEmpty && financialMetrics.isEmpty) ...[
           const SizedBox(height: 22),
-          const FAlert(
+          const ForuiAlert(
             title: Text('لا توجد مؤشرات متاحة'),
             subtitle: Text('لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.'),
           ),

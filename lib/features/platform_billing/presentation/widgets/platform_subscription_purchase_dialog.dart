@@ -33,28 +33,28 @@ class PlatformSubscriptionPurchaseDialog extends StatelessWidget {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
-        FItemGroup(
+        ForuiItemGroup(
           children: [
-            FItem(
+            ForuiItem(
               title: const Text('الشبكة'),
               subtitle: Text(networkName),
             ),
-            FItem(
+            ForuiItem(
               title: const Text('حساب الفوترة'),
               subtitle: Text(accountLabel),
             ),
-            FItem(
+            ForuiItem(
               title: const Text('الخطة'),
               subtitle: Text(planLabel),
             ),
-            FItem(
+            ForuiItem(
               title: const Text('السعر'),
               subtitle: Text(priceLabel),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        FAlert(
+        ForuiAlert(
           title: const Text('النتيجة التي ستطبق'),
           subtitle: Text(policySummary),
         ),
@@ -62,7 +62,7 @@ class PlatformSubscriptionPurchaseDialog extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 variant: FButtonVariant.outline,
                 onPress: onCancel,
                 child: const Text('العودة'),
@@ -70,7 +70,7 @@ class PlatformSubscriptionPurchaseDialog extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 onPress: onConfirm,
                 child: const Text('تأكيد الشراء'),
               ),

@@ -34,7 +34,7 @@ class PlatformDashboardMetricGroup extends StatelessWidget {
               .map(
                 (metric) => SizedBox(
                   width: 248,
-                  child: FCard(
+                  child: ForuiCard(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -51,7 +51,7 @@ class PlatformDashboardMetricGroup extends StatelessWidget {
                                 ),
                               ),
                               if (metric.unit != null)
-                                FBadge(child: Text(metric.unit!)),
+                                ForuiBadge(child: Text(metric.unit!)),
                             ],
                           ),
                           const SizedBox(height: 10),

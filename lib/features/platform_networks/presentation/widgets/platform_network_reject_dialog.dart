@@ -33,8 +33,8 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
           'سيتم حفظ سبب الرفض وإشعار صاحب الشبكة. لا يمكن اعتماد الطلب بعد رفضه من هذه العملية.',
         ),
         const SizedBox(height: 16),
-        FTextFormField(
-          control: FTextFieldControl.managed(
+        ForuiTextFormField(
+          control: ForuiTextFieldControl.managed(
             controller: reasonController,
             onChange: onReasonChanged,
           ),
@@ -48,7 +48,7 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 variant: FButtonVariant.outline,
                 onPress: onCancel,
                 child: const Text('إلغاء'),
@@ -56,7 +56,7 @@ class PlatformNetworkRejectDialog extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 variant: FButtonVariant.destructive,
                 onPress: canSubmit ? onConfirm : null,
                 child: const Text('تأكيد الرفض'),

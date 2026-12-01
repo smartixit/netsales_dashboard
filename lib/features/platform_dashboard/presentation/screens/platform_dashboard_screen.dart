@@ -35,7 +35,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         onOverviewSelected: controller.refreshOverview,
         isLoggingOut: controller.isLoggingOut.value,
         child: Center(
-          child: FAlert(
+          child: ForuiAlert(
             variant: FAlertVariant.destructive,
             title: const Text('تعذر تحميل لوحة المنصة'),
             subtitle: Text(controller.errorMessage.value!),
@@ -72,7 +72,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
               controller.networkReviewController.commercialController,
           onCreateSubscriptionRequested: () => showFDialog<void>(
             context: context,
-            builder: (dialogContext, _, animation) => FDialog(
+            builder: (dialogContext, _, animation) => ForuiDialog(
               animation: animation,
               builder: (dialogContext, _) => PlatformSubscriptionPurchaseDialog(
                 networkName: controller.networkReviewController.selectedNetwork.value?.name ?? '—',
@@ -95,7 +95,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
           ),
           onApproveTrialRequested: (subscriptionId) => showFDialog<void>(
             context: context,
-            builder: (dialogContext, _, animation) => FDialog(
+            builder: (dialogContext, _, animation) => ForuiDialog(
               animation: animation,
               builder: (dialogContext, _) => PlatformTrialApprovalDialog(
                 planName: controller.networkReviewController.commercialController.trialApprovalPlanName(subscriptionId),
@@ -126,7 +126,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
           onSelectNetwork: controller.networkReviewController.selectNetwork,
           onApprove: () => showFDialog<void>(
             context: context,
-            builder: (dialogContext, _, animation) => FDialog(
+            builder: (dialogContext, _, animation) => ForuiDialog(
               animation: animation,
               builder: (dialogContext, _) => PlatformNetworkApprovalDialog(
                 onCancel: () => Navigator.of(dialogContext).pop(),
@@ -144,7 +144,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
           ),
           onReject: () => showFDialog<void>(
             context: context,
-            builder: (dialogContext, _, animation) => FDialog(
+            builder: (dialogContext, _, animation) => ForuiDialog(
               animation: animation,
               builder: (dialogContext, _) => Obx(
                 () => PlatformNetworkRejectDialog(

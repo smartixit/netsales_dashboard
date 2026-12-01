@@ -58,13 +58,13 @@ class PlatformDashboardTrendChart extends StatelessWidget {
     onSharePdf: onSharePdf,
     onShareCsv: onShareCsv,
     footer: exportError != null
-        ? FAlert(
+        ? ForuiAlert(
             variant: FAlertVariant.destructive,
             title: const Text('تعذر التصدير أو المشاركة'),
             subtitle: Text(exportError!),
           )
         : exportMessage != null
-            ? FAlert(
+            ? ForuiAlert(
                 title: const Text('تم تنفيذ العملية'),
                 subtitle: Text(exportMessage!),
               )

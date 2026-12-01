@@ -28,21 +28,21 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (controller.isLoading.value)
-            const Center(child: FCircularProgress()),
+            const Center(child: ForuiCircularProgress()),
           if (controller.errorMessage.value != null)
-            FAlert(
+            ForuiAlert(
               variant: FAlertVariant.destructive,
               title: const Text('تعذر تحميل بيانات Billing'),
               subtitle: Text(controller.errorMessage.value!),
             ),
           if (controller.operationError.value != null)
-            FAlert(
+            ForuiAlert(
               variant: FAlertVariant.destructive,
               title: const Text('تعذر تنفيذ العملية'),
               subtitle: Text(controller.operationError.value!),
             ),
           if (controller.operationMessage.value != null)
-            FAlert(
+            ForuiAlert(
               title: const Text('تم تحديث الإعداد التجاري'),
               subtitle: Text(controller.operationMessage.value!),
             ),

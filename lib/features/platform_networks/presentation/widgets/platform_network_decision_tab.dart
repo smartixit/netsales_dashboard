@@ -17,28 +17,28 @@ class PlatformNetworkDecisionTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (network.status == 'PENDING')
-          const FAlert(
+          const ForuiAlert(
             title: Text('ما الذي ستفعله الموافقة؟'),
             subtitle: Text(
               'ستحوّل الشبكة إلى نشطة، وتفعّل حساب مالكها وأجهزته، وتجهّز محفظة الشبكة وإعدادات الرسائل الأساسية. لن تنشئ الموافقة اشتراكًا أو تبدأ تجربة تلقائيًا.',
             ),
           ),
-        FItemGroup(
+        ForuiItemGroup(
           children: [
-        FItem(
+        ForuiItem(
           title: const Text('حالة الطلب'),
           subtitle: Text(network.statusLabel),
         ),
-        FItem(
+        ForuiItem(
           title: const Text('تاريخ الاعتماد'),
           subtitle: Text(network.approvedAt ?? 'لم يتم الاعتماد'),
         ),
-        FItem(
+        ForuiItem(
           title: const Text('تاريخ الرفض'),
           subtitle: Text(network.rejectedAt ?? 'لم يتم الرفض'),
         ),
         if (network.rejectionReason != null)
-          FItem(
+          ForuiItem(
             title: const Text('سبب الرفض المسجل'),
             subtitle: Text(network.rejectionReason!),
           ),

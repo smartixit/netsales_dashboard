@@ -29,7 +29,7 @@ class PlatformTrialApprovalDialog extends StatelessWidget {
         const SizedBox(height: 12),
         Text('الخطة: $planName'),
         const SizedBox(height: 10),
-        FAlert(
+        ForuiAlert(
           title: const Text('أثر الموافقة'),
           subtitle: Text(impactSummary),
         ),
@@ -37,7 +37,7 @@ class PlatformTrialApprovalDialog extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 variant: FButtonVariant.outline,
                 onPress: onCancel,
                 child: const Text('إلغاء'),
@@ -45,7 +45,7 @@ class PlatformTrialApprovalDialog extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: FButton(
+              child: ForuiButton(
                 onPress: onConfirm,
                 child: const Text('اعتماد التجربة'),
               ),

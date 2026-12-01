@@ -15,7 +15,7 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
   Widget build(BuildContext context) => Obx(() {
     if (controller.accounts.isEmpty && !controller.isLoading.value) {
       return controller.canCreateAccount
-          ? FCard(
+          ? ForuiCard(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -30,8 +30,8 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
                       'اختر عملة الحساب. ستُطابق الأسعار المتاحة مع هذه العملة، ولا يحسب التطبيق أي مبالغ مالية.',
                     ),
                     const SizedBox(height: 12),
-                    FSelect<int>(
-                      control: FSelectControl<int>.lifted(
+                    ForuiSelect<int>(
+                      control: ForuiSelectControl<int>.lifted(
                         value: controller.selectedCurrencyId.value,
                         onChange: controller.selectCurrency,
                       ),
@@ -41,20 +41,20 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
                       hint: 'اختر العملة',
                     ),
                     const SizedBox(height: 12),
-                    FButton(
+                    ForuiButton(
                       onPress: controller.selectedCurrencyId.value == null ||
                               controller.isCreatingAccount.value
                           ? null
                           : controller.createAccount,
                       child: controller.isCreatingAccount.value
-                          ? const FCircularProgress()
+                          ? const ForuiCircularProgress()
                           : const Text('إنشاء حساب الفوترة'),
                     ),
                   ],
                 ),
               ),
             )
-          : const FAlert(
+          : const ForuiAlert(
               title: Text('لا يوجد حساب فوترة'),
               subtitle: Text(
                 'لا يوجد حساب فوترة مرتبط بهذه الشبكة، ولا تملك صلاحية إنشائه.',
@@ -64,7 +64,7 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
 
     if (controller.accounts.isEmpty) return const SizedBox.shrink();
 
-    return FCard(
+    return ForuiCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -75,8 +75,8 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
-            FSelect<int>(
-              control: FSelectControl<int>.lifted(
+            ForuiSelect<int>(
+              control: ForuiSelectControl<int>.lifted(
                 value: controller.selectedAccountId.value,
                 onChange: controller.selectAccount,
               ),
@@ -88,15 +88,15 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
             ),
             if (controller.canCreateAccount) ...[
               const SizedBox(height: 14),
-              FAccordion(
+              ForuiAccordion(
                 children: [
-                  FAccordionItem(
+                  ForuiAccordionItem(
                     title: const Text('إنشاء حساب بعملة أخرى'),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        FSelect<int>(
-                          control: FSelectControl<int>.lifted(
+                        ForuiSelect<int>(
+                          control: ForuiSelectControl<int>.lifted(
                             value: controller.selectedCurrencyId.value,
                             onChange: controller.selectCurrency,
                           ),
@@ -106,7 +106,7 @@ class PlatformNetworkBillingAccountSection extends StatelessWidget {
                           hint: 'اختر العملة',
                         ),
                         const SizedBox(height: 10),
-                        FButton(
+                        ForuiButton(
                           variant: FButtonVariant.outline,
                           onPress: controller.selectedCurrencyId.value == null ||
                                   controller.isCreatingAccount.value

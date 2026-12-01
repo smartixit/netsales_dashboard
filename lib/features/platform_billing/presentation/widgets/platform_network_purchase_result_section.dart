@@ -14,7 +14,7 @@ class PlatformNetworkPurchaseResultSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(
-    () => FCard(
+    () => ForuiCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -25,34 +25,34 @@ class PlatformNetworkPurchaseResultSection extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
-            FBadge(
+            ForuiBadge(
               child: Text(
                 controller.purchaseResult.value!.subscription.statusLabel,
               ),
             ),
-            FItemGroup(
+            ForuiItemGroup(
               children: [
-                FItem(
+                ForuiItem(
                   title: const Text('الاشتراك'),
                   subtitle: Text(
                     '#${controller.purchaseResult.value!.subscription.id}',
                   ),
                 ),
-                FItem(
+                ForuiItem(
                   title: const Text('الخطة'),
                   subtitle: Text(
                     controller.purchaseResult.value!.subscription.planName,
                   ),
                 ),
                 if (controller.purchaseResult.value!.subscription.trialStart != null)
-                  FItem(
+                  ForuiItem(
                     title: const Text('بداية التجربة'),
                     subtitle: Text(
                       controller.purchaseResult.value!.subscription.trialStart!,
                     ),
                   ),
                 if (controller.purchaseResult.value!.subscription.trialEnd != null)
-                  FItem(
+                  ForuiItem(
                     title: const Text('نهاية التجربة'),
                     subtitle: Text(
                       controller.purchaseResult.value!.subscription.trialEnd!,
@@ -61,7 +61,7 @@ class PlatformNetworkPurchaseResultSection extends StatelessWidget {
               ],
             ),
             if (controller.purchaseResult.value!.invoice != null)
-              FAlert(
+              ForuiAlert(
                 title: Text(
                   'صدرت الفاتورة ${controller.purchaseResult.value!.invoice!.number}',
                 ),
@@ -71,7 +71,7 @@ class PlatformNetworkPurchaseResultSection extends StatelessWidget {
               ),
             if (controller.purchaseResult.value!.subscription.trialRedemptionStatus ==
                 BillingStatus.reserved)
-              const FAlert(
+              const ForuiAlert(
                 title: Text('التجربة محجوزة'),
                 subtitle: Text(
                   'تم اعتماد حجز التجربة، لكن احتساب مدتها ينتظر أول تفعيل فعلي للخدمة.',
