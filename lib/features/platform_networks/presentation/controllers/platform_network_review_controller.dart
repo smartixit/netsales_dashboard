@@ -195,7 +195,8 @@ class PlatformNetworkReviewController extends GetxController {
       operationMessage.value = 'تم رفض الطلب وتوثيق سبب الرفض وإشعار صاحبه.';
       rejectionReasonController.clear();
       rejectionReason.value = '';
-      await refreshQueue();
+      _currentCursor = null;
+      await loadPendingNetworks();
     } catch (error) {
       if (isClosed) return;
       operationError.value = AppException.sanitizeMessage(
