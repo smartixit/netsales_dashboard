@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart' hide ThemeExtension;
 import 'package:flutter/services.dart';
-import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show ThemeExtension;
 import 'package:netsales_dashboard/core/themes/app_breakpoints.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';

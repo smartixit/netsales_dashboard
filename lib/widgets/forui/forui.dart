@@ -159,6 +159,7 @@ typedef ForuiSelectControl<T> = f.FSelectControl<T>;
 typedef ForuiResizable = f.FResizable;
 typedef ForuiResizableRegion = f.FResizableRegion;
 typedef ForuiDialog = f.FDialog;
+typedef ForuiScaffold = f.FScaffold;
 typedef ForuiCircularProgress = f.FCircularProgress;
 typedef ForuiAccordion = f.FAccordion;
 typedef ForuiAccordionItem = f.FAccordionItem;

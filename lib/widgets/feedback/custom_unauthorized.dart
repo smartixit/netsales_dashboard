@@ -5,8 +5,7 @@ import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
-import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
-import 'package:netsales_dashboard/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 
 /// ============================================================================
 /// شاشة الرفض والتنبيه الأمني (Custom Unauthorized Screen)
@@ -26,9 +25,8 @@ class CustomUnauthorized extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return CustomAppScaffold(
-      useSurfaceMesh: true,
-      body: Center(
+    return ForuiScaffold(
+      child: Center(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: Column(
@@ -65,18 +63,23 @@ class CustomUnauthorized extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               AppSpacing.vXl,
-              CustomButton.primary(
-                text: isSessionBlocked ? 'تسجيل الخروج' : 'العودة للرئيسية',
-                icon: isSessionBlocked
-                    ? Icons.logout_rounded
-                    : Icons.home_rounded,
-                onPressed: () async {
+              ForuiButton(
+                variant: FButtonVariant.primary,
+                onPress: () async {
                   if (isSessionBlocked) {
                     await onSessionBlockedLogout?.call();
                     return;
                   }
                   await Get.offAllNamed<void>(AppRoutes.dashboard);
                 },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(isSessionBlocked ? Icons.logout_rounded : Icons.home_rounded),
+                    AppSpacing.hXs,
+                    Text(isSessionBlocked ? 'تسجيل الخروج' : 'العودة للرئيسية'),
+                  ],
+                ),
               ),
             ],
           ),
