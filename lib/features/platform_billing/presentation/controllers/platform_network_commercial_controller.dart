@@ -510,7 +510,7 @@ class PlatformNetworkCommercialController extends GetxController {
     );
     final redemptionId = subscription?.trialRedemptionId;
     if (redemptionId == null ||
-        subscription?.trialRedemptionStatus != BillingStatus.pendingApproval ||
+        subscription?.trialRedemptionStatus != BillingTrialRedemptionStatus.pendingApproval ||
         !canApproveTrial ||
         isApprovingTrial.value) {
       return;
