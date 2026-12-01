@@ -8,9 +8,16 @@ import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
-  const PlatformDashboardShell({super.key, required this.child});
+  const PlatformDashboardShell({
+    super.key,
+    required this.child,
+    this.sidebarCollapsed = false,
+    this.onSidebarCollapsedChanged,
+  });
 
   final Widget child;
+  final bool sidebarCollapsed;
+  final ValueChanged<bool>? onSidebarCollapsedChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +99,8 @@ class PlatformDashboardShell extends StatelessWidget {
         ],
       ),
       selectedNavigationId: 'overview',
+      sidebarCollapsed: sidebarCollapsed,
+      onSidebarCollapsedChanged: onSidebarCollapsedChanged,
       onNavigationSelected: (id) {
         if (id == 'overview') {
           Get.offNamed<void>(AppRoutes.platformDashboard);
