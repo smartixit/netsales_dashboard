@@ -37,68 +37,12 @@ class PlatformDashboardShell extends StatelessWidget {
         mobileBreakpoint: 900,
         showBreadcrumbs: true,
       ),
-      navigation: DashboardNavigationSection(
-        items: const [
+      navigation: const DashboardNavigationSection(
+        items: [
           DashboardNavigationItem(
             id: 'overview',
             label: 'لوحة التحكم',
             icon: FLucideIcons.layoutDashboard,
-          ),
-        ],
-        groups: [
-          DashboardNavigationGroup(
-            id: 'management',
-            label: 'إدارة المنصة',
-            items: [
-              DashboardNavigationItem(
-                id: 'users',
-                label: 'المستخدمون',
-                icon: FLucideIcons.users,
-                enabled: false,
-              ),
-              DashboardNavigationItem(
-                id: 'networks',
-                label: 'الشبكات',
-                icon: FLucideIcons.network,
-                enabled: false,
-              ),
-              DashboardNavigationItem(
-                id: 'pos',
-                label: 'نقاط البيع',
-                icon: FLucideIcons.store,
-                enabled: false,
-              ),
-              DashboardNavigationItem(
-                id: 'billing',
-                label: 'الاشتراكات والفوترة',
-                icon: FLucideIcons.creditCard,
-                enabled: false,
-              ),
-            ],
-          ),
-          DashboardNavigationGroup(
-            id: 'operations',
-            label: 'التشغيل والحوكمة',
-            items: [
-              DashboardNavigationItem(
-                id: 'support',
-                label: 'الدعم الفني',
-                icon: FLucideIcons.headset,
-                enabled: false,
-              ),
-              DashboardNavigationItem(
-                id: 'audit',
-                label: 'الأمان وسجل التدقيق',
-                icon: FLucideIcons.shieldCheck,
-                enabled: false,
-              ),
-              DashboardNavigationItem(
-                id: 'settings',
-                label: 'إعدادات المنصة',
-                icon: FLucideIcons.settings,
-                enabled: false,
-              ),
-            ],
           ),
         ],
       ),
@@ -198,11 +142,6 @@ class PlatformDashboardShell extends StatelessWidget {
             logout,
           ]);
         },
-      ),
-      notifications: FButton.icon(
-        variant: FButtonVariant.ghost,
-        onPress: null,
-        child: const Icon(FLucideIcons.bell),
       ),
       topbarActions: [
         FButton.icon(
