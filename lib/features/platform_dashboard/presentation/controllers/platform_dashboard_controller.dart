@@ -238,7 +238,7 @@ class PlatformDashboardController extends GetxController {
       if (charts.operationalActivity.isNotEmpty)
         ChartSeries(
           id: 'platform-activity',
-          name: _permissions.can(AppPermissions.systemLogsView)
+          name: _permissions.canPlatform(AppPermissions.systemLogsView)
               ? 'نشاط سجلات النظام'
               : 'نشاط الدعم',
           opacity: 0.18,
@@ -410,7 +410,7 @@ class PlatformDashboardController extends GetxController {
     showTrendDataTable.toggle();
   }
 
-  bool get canReviewNetworks => _permissions.can(AppPermissions.networksView);
+  bool get canReviewNetworks => _permissions.canPlatform(AppPermissions.networksView);
 
   int get pendingNetworkCount =>
       overview.value?.attention['pending_networks']?.count ?? 0;
