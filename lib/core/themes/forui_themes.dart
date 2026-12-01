@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide ThemeExtension;
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show ThemeExtension;
-import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/themes/app_breakpoints.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -88,15 +87,15 @@ abstract final class AppForuiThemes {
       touch: false,
     ).copyWith(
       borderRadius: FBorderRadius(
-        xs2: BorderRadius.circular(AppRadius.xs),
-        xs: BorderRadius.circular(AppRadius.xs),
-        sm: BorderRadius.circular(AppRadius.sm),
-        md: BorderRadius.circular(AppRadius.md),
-        lg: BorderRadius.circular(AppRadius.lg),
-        xl: BorderRadius.circular(AppRadius.xl),
-        xl2: BorderRadius.circular(AppRadius.xxl),
-        xl3: BorderRadius.circular(AppRadius.xxxl),
-        pill: BorderRadius.circular(AppRadius.full),
+        xs2: BorderRadius.circular(4),
+        xs: BorderRadius.circular(4),
+        sm: BorderRadius.circular(8),
+        md: BorderRadius.circular(12),
+        lg: BorderRadius.circular(16),
+        xl: BorderRadius.circular(20),
+        xl2: BorderRadius.circular(24),
+        xl3: BorderRadius.circular(28),
+        pill: BorderRadius.circular(999),
       ),
       pagePadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
     );
