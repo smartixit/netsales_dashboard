@@ -67,6 +67,48 @@ typedef ForuiSelectTileGroup<T> = f.FSelectTileGroup<T>;
 typedef ForuiTile = f.FTile;
 typedef ForuiTileGroup = f.FTileGroup;
 
+// Advanced selection components and their state/style contracts
+typedef ForuiSelect<T> = f.FSelect<T>;
+typedef ForuiMultiSelect<T> = f.FMultiSelect<T>;
+typedef ForuiSelectControl<T> = f.FSelectControl<T>;
+typedef ForuiSelectController<T> = f.FSelectController<T>;
+typedef ForuiMultiValueControl<T> = f.FMultiValueControl<T>;
+typedef ForuiSelectSection<T> = f.FSelectSection<T>;
+typedef ForuiSelectItem<T> = f.FSelectItem<T>;
+typedef ForuiSelectGroup<T> = f.FSelectGroup<T>;
+typedef ForuiSelectGroupItemData<T> = f.FSelectGroupItemData<T>;
+typedef ForuiSelectGroupItemMixin<T> = f.FSelectGroupItemMixin<T>;
+typedef ForuiSelectMenuTile<T> = f.FSelectMenuTile<T>;
+typedef ForuiSelectTile<T> = f.FSelectTile<T>;
+typedef ForuiSelectTileGroup<T> = f.FSelectTileGroup<T>;
+typedef ForuiMultiSelectTag = f.FMultiSelectTag;
+typedef ForuiSelectStyle = f.FSelectStyle;
+typedef ForuiMultiSelectStyle = f.FMultiSelectStyle;
+typedef ForuiMultiSelectFieldStyle = f.FMultiSelectFieldStyle;
+typedef ForuiSelectSectionStyle = f.FSelectSectionStyle;
+typedef ForuiSelectMenuTileStyle = f.FSelectMenuTileStyle;
+
+// Sheets and tile compositions
+typedef ForuiModalSheetRoute<T> = f.FModalSheetRoute<T>;
+typedef ForuiModalSheetStyle = f.FModalSheetStyle;
+typedef ForuiModalSheetMotion = f.FModalSheetMotion;
+typedef ForuiSheets = f.FSheets;
+typedef ForuiSheetsState = f.FSheetsState;
+typedef ForuiPersistentSheetController = f.FPersistentSheetController;
+typedef ForuiPersistentSheetStyle = f.FPersistentSheetStyle;
+typedef ForuiPersistentSheetMotion = f.FPersistentSheetMotion;
+typedef ForuiTile = f.FTile;
+typedef ForuiTileGroup = f.FTileGroup;
+typedef ForuiTileStyle = f.FTileStyle;
+typedef ForuiTileGroupStyle = f.FTileGroupStyle;
+
+// Shared interaction controllers and style primitives
+typedef ForuiPopoverControl = f.FPopoverControl;
+typedef ForuiOtpField = f.FOtpField;
+typedef ForuiOtpFieldControl = f.FOtpFieldControl;
+typedef ForuiOtpFieldStyle = f.FOtpFieldStyle;
+typedef ForuiSelectContentStyle = f.FSelectContentStyle;
+
 // Navigation
 typedef ForuiBottomNavigationBar = f.FBottomNavigationBar;
 typedef ForuiBottomNavigationBarItem = f.FBottomNavigationBarItem;
