@@ -54,19 +54,19 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
         networks: metricsJson['networks'] is Map<dynamic, dynamic>
             ? _entityMetrics(_asMap(metricsJson['networks']))
             : null,
-        pos: metricsJson['pos'] is Map
+        pos: metricsJson['pos'] is Map<dynamic, dynamic>
             ? _entityMetrics(_asMap(metricsJson['pos']))
             : null,
-        subscriptions: metricsJson['subscriptions'] is Map
+        subscriptions: metricsJson['subscriptions'] is Map<dynamic, dynamic>
             ? _subscriptionMetrics(_asMap(metricsJson['subscriptions']))
             : null,
-        support: metricsJson['support'] is Map
+        support: metricsJson['support'] is Map<dynamic, dynamic>
             ? _supportMetrics(_asMap(metricsJson['support']))
             : null,
-        sales: metricsJson['sales'] is Map
+        sales: metricsJson['sales'] is Map<dynamic, dynamic>
             ? _salesMetrics(_asMap(metricsJson['sales']))
             : null,
-        expenses: metricsJson['expenses'] is Map
+        expenses: metricsJson['expenses'] is Map<dynamic, dynamic>
             ? _expenseMetrics(_asMap(metricsJson['expenses']))
             : null,
       ),
@@ -146,7 +146,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
   }) {
     if (value is! List) return const [];
     return value
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((item) {
           return PlatformTrendPointEntity(
             label: _asString(item[labelKey]),
@@ -161,7 +161,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
   ) {
     if (value is! List) return const [];
     return value
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((item) {
           return PlatformProviderDistributionEntity(
             entity: _asString(item['entity']),
@@ -176,7 +176,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
   static List<PlatformRecentActivityEntity> _recentActivity(dynamic value) {
     if (value is! List) return const [];
     return value
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((item) {
           return PlatformRecentActivityEntity(
             id: _asInt(item['id']),
