@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_section_container.dart';
@@ -15,9 +16,23 @@ class PlatformDashboardAttentionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (groups.isEmpty) return const SizedBox.shrink();
 
+    final activeGroups = groups
+        .where((group) => group.count > 0 || group.items.isNotEmpty)
+        .toList(growable: false);
+    final theme = context.theme;
+
     return PlatformDashboardSectionContainer(
       title: 'يتطلب المتابعة',
-      children: groups.map((group) {
+      children: activeGroups.isEmpty
+          ? [
+              Text(
+                'لا توجد عناصر تتطلب المتابعة حاليًا.',
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+            ]
+          : activeGroups.map((group) {
         final items = group.items.take(3).toList(growable: false);
         return Padding(
           padding: const EdgeInsets.only(bottom: 14),
