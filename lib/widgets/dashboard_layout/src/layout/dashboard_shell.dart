@@ -63,7 +63,8 @@ class DashboardShell extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final effectiveCollapsed = sidebarCollapsed ??
-            constraints.maxWidth < config.mobileBreakpoint;
+            (config.initiallyCollapsed ||
+                constraints.maxWidth < config.mobileBreakpoint);
         return FScaffold(
           childPad: false,
           sidebar: DashboardSidebar(
