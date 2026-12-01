@@ -13,6 +13,7 @@ class PlatformDashboardController extends GetxController {
   final GetPlatformDashboardOverviewUseCase _getOverview;
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
   final Rx<PlatformDashboardPeriod> selectedPeriod = PlatformDashboardPeriod.days30.obs;
+  final RxBool sidebarCollapsed = false.obs;
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
   final RxnString errorMessage = RxnString();
@@ -31,6 +32,8 @@ class PlatformDashboardController extends GetxController {
 
   @override
   void onInit() { super.onInit(); loadOverview(); }
+
+  void setSidebarCollapsed(bool collapsed) => sidebarCollapsed.value = collapsed;
 
   Future<void> selectPeriod(PlatformDashboardPeriod period) async {
     if (selectedPeriod.value == period) return;
