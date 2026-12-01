@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:forui_assets/forui_assets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
 
