@@ -68,9 +68,9 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                 ForuiBadge(
                   variant: switch (statusPresentation!.tone) {
                     SemanticTone.success || SemanticTone.primary =>
-                      FBadgeVariant.primary,
-                    SemanticTone.danger => FBadgeVariant.destructive,
-                    _ => FBadgeVariant.secondary,
+                      ForuiBadgeVariant.primary,
+                    SemanticTone.danger => ForuiBadgeVariant.destructive,
+                    _ => ForuiBadgeVariant.secondary,
                   },
                   child: Text(statusPresentation!.label),
                 ),
@@ -128,7 +128,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
             if (errorMessage != null) ...[
               const SizedBox(height: 12),
               ForuiAlert(
-                variant: FAlertVariant.destructive,
+                variant: ForuiAlertVariant.destructive,
                 title: const Text('تعذر تنفيذ الإجراء'),
                 subtitle: Text(errorMessage!),
               ),
@@ -173,7 +173,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                   if (canReject)
                     Expanded(
                       child: ForuiButton(
-                        variant: FButtonVariant.destructive,
+                        variant: ForuiButtonVariant.destructive,
                         onPress: isProcessing ? null : onReject,
                         child: const Text('رفض الطلب'),
                       ),
