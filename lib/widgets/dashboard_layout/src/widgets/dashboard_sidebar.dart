@@ -52,7 +52,7 @@ class DashboardSidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildItem(DashboardNavigationItem item) {
+  FSidebarItem _buildItem(DashboardNavigationItem item) {
     final selected = _containsSelected(item);
     return FSidebarItem(
       selected: selected,
