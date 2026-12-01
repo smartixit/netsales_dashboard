@@ -35,11 +35,11 @@ class PlatformDashboardController extends GetxController {
     await loadOverview();
   }
 
-  Future<void> refresh() => loadOverview(isRefresh: true);
+  Future<void> refresh() => loadOverview();
 
-  Future<void> loadOverview({bool isRefresh = false}) async {
+  Future<void> loadOverview() async {
     final generation = ++_generation;
-    if (isRefresh && overview.value != null) {
+    if (overview.value != null) {
       isRefreshing.value = true;
     } else {
       isLoading.value = true;
