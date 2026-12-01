@@ -1,0 +1,125 @@
+name: Platform Dashboard Quality Gate
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "test/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "windows/**"
+      - ".github/workflows/platform-dashboard-quality.yml"
+  push:
+    branches:
+      - main
+      - "feat/platform-dashboard-forui-redesign"
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Verify the current branch head without formatting or committing
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  analyze-and-test:
+    name: Resolve, format, analyze and test Flutter application
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          fetch-depth: 0
+
+      - name: Set up Flutter 3.47.9
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Report toolchain
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Verify committed lockfile
+        if: github.event_name == 'workflow_dispatch'
+        run: flutter pub get --enforce-lockfile
+
+      - name: Format changed Dart sources
+        shell: bash
+        run: |
+          git diff --name-only origin/main...HEAD -- '*.dart' > changed-dart-files.txt
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ -s changed-dart-files.txt ]; then
+              xargs dart format --output=none --set-exit-if-changed < changed-dart-files.txt
+            fi
+          else
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              dart format "$file"
+            done < changed-dart-files.txt
+          fi
+
+      - name: Commit formatting and lockfile, then dispatch verification
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          git add $(cat changed-dart-files.txt) pubspec.lock
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build(platform-dashboard): format sources and lock dependencies"
+            git push origin "HEAD:refs/heads/${HEAD_REF}"
+            gh workflow run platform-dashboard-quality.yml --ref "${HEAD_REF}" -f verify_only=true
+          fi
+
+      - name: Analyze application
+        run: flutter analyze --no-pub
+
+      - name: Run complete Flutter test suite
+        run: flutter test --no-pub --reporter expanded
+
+      - name: Upload resolved lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-dashboard-resolved-pubspec-lock
+          path: pubspec.lock
+          if-no-files-found: error
+          retention-days: 3
+
+  windows-build:
+    name: Compile Windows desktop application
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.47.9
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Compile Windows release
+        run: flutter build windows --release
