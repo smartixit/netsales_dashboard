@@ -33,6 +33,10 @@ class WorkspaceGuard extends GetMiddleware {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
 
+    if (user.isPlatformUser) {
+      return const RouteSettings(name: AppRoutes.platformDashboard);
+    }
+
     final AppWorkspace resolved;
     try {
       resolved = WorkspaceService.to.resolveWorkspaceForUser(user);
