@@ -24,7 +24,7 @@ class DashboardSidebarNavigationItem extends StatelessWidget {
     return FSidebarItem(
       selected: selected,
       initiallyExpanded: selected,
-      icon: Icon(item.selectedIcon ?? item.icon),
+      icon: Icon(selected ? item.selectedIcon ?? item.icon : item.icon),
       label: collapsed ? const SizedBox.shrink() : Text(item.label),
       onPress: item.enabled && item.children.isEmpty
           ? () => onNavigationSelected(item.id)
