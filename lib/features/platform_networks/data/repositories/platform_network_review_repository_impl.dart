@@ -1,0 +1,38 @@
+import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_review_remote_data_source.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_review_repository.dart';
+
+class PlatformNetworkReviewRepositoryImpl
+    implements PlatformNetworkReviewRepository {
+  const PlatformNetworkReviewRepositoryImpl(this._remoteDataSource);
+
+  final PlatformNetworkReviewRemoteDataSource _remoteDataSource;
+
+  @override
+  Future<PlatformNetworkReviewPageEntity> getPendingNetworks({
+    String? cursor,
+  }) {
+    return _remoteDataSource.getPendingNetworks(cursor: cursor);
+  }
+
+  @override
+  Future<PlatformNetworkReviewEntity> getNetwork(int networkId) {
+    return _remoteDataSource.getNetwork(networkId);
+  }
+
+  @override
+  Future<PlatformNetworkReviewEntity> approveNetwork(int networkId) {
+    return _remoteDataSource.approveNetwork(networkId);
+  }
+
+  @override
+  Future<PlatformNetworkReviewEntity> rejectNetwork({
+    required int networkId,
+    required String reason,
+  }) {
+    return _remoteDataSource.rejectNetwork(
+      networkId: networkId,
+      reason: reason,
+    );
+  }
+}
