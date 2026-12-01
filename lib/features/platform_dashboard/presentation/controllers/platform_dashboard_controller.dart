@@ -1,4 +1,8 @@
 import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/features/auth/domain/usecases/logout_use_case.dart';
+import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/usecases/get_platform_dashboard_overview_use_case.dart';
@@ -11,9 +15,10 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column
 /// Coordinates the platform overview and rejects stale responses when the
 /// selected reporting period changes before an earlier request completes.
 class PlatformDashboardController extends GetxController {
-  PlatformDashboardController(this._getOverview);
+  PlatformDashboardController(this._getOverview, this._logoutUseCase);
 
   final GetPlatformDashboardOverviewUseCase _getOverview;
+  final LogoutUseCase _logoutUseCase;
 
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
   final Rx<PlatformDashboardPeriod> selectedPeriod =
@@ -21,6 +26,7 @@ class PlatformDashboardController extends GetxController {
   final RxnBool sidebarCollapsed = RxnBool();
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
+  final RxBool isLoggingOut = false.obs;
   final RxnString errorMessage = RxnString();
 
   int _requestGeneration = 0;
@@ -221,6 +227,41 @@ class PlatformDashboardController extends GetxController {
   }
 
   Future<void> refreshOverview() => loadOverview();
+
+  Future<void> logout() async {
+    if (isLoggingOut.value || isClosed) return;
+
+    try {
+      isLoggingOut.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ إنهاء جلسة المنصة...',
+      );
+
+      await _logoutUseCase.execute();
+
+      if (isClosed) return;
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تسجيل الخروج بنجاح.',
+      );
+      await Get.offAllNamed<void>(AppRoutes.login);
+    } catch (error) {
+      await CustomAnimationOverlay.hide();
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر تسجيل الخروج',
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر إنهاء جلسة المنصة.',
+        ),
+        type: SnackType.error,
+      );
+    } finally {
+      if (!isClosed) isLoggingOut.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
+  }
 
   Future<void> loadOverview() async {
     final generation = ++_requestGeneration;
