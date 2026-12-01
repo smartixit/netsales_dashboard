@@ -175,6 +175,46 @@ void main() {
       expect(result.invoice, isNull);
     });
 
+    test('maps detail resource events through the shared subscription parser', () {
+      final result = PlatformSubscriptionPurchaseResultModel.fromDetailsJson({
+        'subscription': {
+          'billing_subscription_id': 903,
+          'status': 'INCOMPLETE',
+          'status_label': 'غير مكتمل',
+          'plan': {'name': 'Starter'},
+          'currency': {'code': 'YER'},
+          'trial_redemption': {
+            'trial_redemption_id': 7003,
+            'status': 'RESERVED',
+            'policy_version': {
+              'duration_value': 14,
+              'duration_unit': 'DAY',
+              'start_trigger': 'FIRST_ACTIVATION',
+              'requires_manual_approval': false,
+              'end_behavior': 'CREATE_INVOICE',
+            },
+          },
+        },
+        'events': [
+          {
+            'event_type': 'TRIAL_RESERVED',
+            'from_status': null,
+            'to_status': 'INCOMPLETE',
+            'occurred_at': '2026-12-02T10:00:00+03:00',
+          },
+        ],
+      });
+
+      expect(result.subscription.status, BillingStatus.incomplete);
+      expect(
+        result.subscription.trialRedemptionStatus,
+        BillingTrialRedemptionStatus.reserved,
+      );
+      expect(result.subscription.events, hasLength(1));
+      expect(result.subscription.events.single.eventType, 'TRIAL_RESERVED');
+      expect(result.subscription.events.single.toStatus, 'INCOMPLETE');
+    });
+
     test('maps existing subscriptions and trial lifecycle from read resources', () {
       final subscription = PlatformSubscriptionModel.fromJson({
         'billing_subscription_id': 902,
