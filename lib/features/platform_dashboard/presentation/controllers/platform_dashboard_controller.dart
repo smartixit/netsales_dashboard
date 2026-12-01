@@ -83,7 +83,7 @@ class PlatformDashboardController extends GetxController {
     ),
   ];
 
-  List<DashboardMetricData> get metricCards {
+  List<DashboardMetricData> get entityMetricCards {
     final metrics = overview.value?.metrics;
     if (metrics == null) return const [];
 
@@ -92,7 +92,7 @@ class PlatformDashboardController extends GetxController {
       result.add(
         DashboardMetricData(
           id: 'networks',
-          title: 'إجمالي الشبكات',
+          title: 'الشبكات',
           value: metrics.networks!.total.toString(),
           variant: DashboardMetricVariant.standard,
           tone: DashboardMetricTone.primary,
@@ -105,7 +105,7 @@ class PlatformDashboardController extends GetxController {
       result.add(
         DashboardMetricData(
           id: 'pos',
-          title: 'إجمالي نقاط البيع',
+          title: 'نقاط البيع',
           value: metrics.pos!.total.toString(),
           variant: DashboardMetricVariant.standard,
           tone: DashboardMetricTone.info,
@@ -139,12 +139,21 @@ class PlatformDashboardController extends GetxController {
         ),
       );
     }
+    return result;
+  }
+
+  List<DashboardMetricData> get financialMetricCards {
+    final metrics = overview.value?.metrics;
+    if (metrics == null) return const [];
+
+    final result = <DashboardMetricData>[];
     if (metrics.sales != null) {
       result.add(
         DashboardMetricData(
           id: 'sales',
-          title: 'عدد فواتير البيع',
-          value: metrics.sales!.invoiceCount.toString(),
+          title: 'قيمة المبيعات',
+          value: metrics.sales!.totalAmount,
+          unit: 'ر.ي',
           variant: DashboardMetricVariant.standard,
           tone: DashboardMetricTone.primary,
           description:
@@ -156,8 +165,9 @@ class PlatformDashboardController extends GetxController {
       result.add(
         DashboardMetricData(
           id: 'expenses',
-          title: 'عدد المصروفات',
-          value: metrics.expenses!.count.toString(),
+          title: 'إجمالي المصروفات',
+          value: metrics.expenses!.totalAmount,
+          unit: 'ر.ي',
           variant: DashboardMetricVariant.standard,
           tone: DashboardMetricTone.danger,
           description: 'عدد المصروفات: ${metrics.expenses!.count}',
@@ -166,6 +176,11 @@ class PlatformDashboardController extends GetxController {
     }
     return result;
   }
+
+  List<DashboardMetricData> get metricCards => [
+    ...entityMetricCards,
+    ...financialMetricCards,
+  ];
 
   List<PlatformDashboardAttentionViewData> get attentionCards {
     final attention = overview.value?.attention;
