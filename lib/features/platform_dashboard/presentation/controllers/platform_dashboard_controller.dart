@@ -8,6 +8,8 @@ import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.d
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
 
+/// Coordinates the platform overview and rejects stale responses when the
+/// selected reporting period changes before an earlier request completes.
 class PlatformDashboardController extends GetxController {
   PlatformDashboardController(this._getOverview);
 
