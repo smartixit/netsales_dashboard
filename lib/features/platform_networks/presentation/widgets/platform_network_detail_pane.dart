@@ -72,14 +72,22 @@ class PlatformNetworkDetailPane extends StatelessWidget {
           else ...[
             Row(
               children: [
-                FAvatar(
-                  image: network!.logoUrl == null
-                      ? null
-                      : NetworkImage(network!.logoUrl!),
-                  fallback: Text(
-                    network!.name.isEmpty ? 'N' : network!.name.substring(0, 1),
-                  ),
-                ),
+                network!.logoUrl == null
+                    ? FAvatar.raw(
+                        child: Text(
+                          network!.name.isEmpty
+                              ? 'N'
+                              : network!.name.substring(0, 1),
+                        ),
+                      )
+                    : FAvatar(
+                        image: NetworkImage(network!.logoUrl!),
+                        fallback: Text(
+                          network!.name.isEmpty
+                              ? 'N'
+                              : network!.name.substring(0, 1),
+                        ),
+                      ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
