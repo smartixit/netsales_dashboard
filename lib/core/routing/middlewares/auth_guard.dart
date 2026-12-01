@@ -34,7 +34,8 @@ class AuthGuard extends GetMiddleware {
     }
     if (SessionService.to.isAccessBlocked ||
         (SessionService.to.currentUser?.isPlatformUser == true &&
-            route != AppRoutes.platformDashboard)) {
+            route != AppRoutes.platformDashboard &&
+            route != AppRoutes.dashboard)) {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
     if (!SessionService.to.isSessionVerified) {
@@ -69,7 +70,8 @@ class GuestGuard extends GetMiddleware {
         (SessionService.to.isAccessBlocked ||
             (SessionService.to.isAuthenticated &&
                 SessionService.to.currentUser?.isPlatformUser == true &&
-                route != AppRoutes.platformDashboard))) {
+                route != AppRoutes.platformDashboard &&
+                route != AppRoutes.dashboard))) {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
 
