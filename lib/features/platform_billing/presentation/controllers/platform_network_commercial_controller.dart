@@ -158,6 +158,28 @@ class PlatformNetworkCommercialController extends GetxController {
       )
       .toList(growable: false);
 
+  String get selectedAccountLabel =>
+      selectedAccount.value == null
+          ? '—'
+          : '${selectedAccount.value!.accountNumber} · ${selectedAccount.value!.currency?.code ?? ''}';
+
+  String get selectedPlanLabel =>
+      selectedPlan.value == null
+          ? '—'
+          : '${selectedPlan.value!.name} · الإصدار ${selectedPlan.value!.versionNumber ?? '—'}';
+
+  String get selectedPriceLabel =>
+      selectedPrice.value == null
+          ? '—'
+          : '${selectedPrice.value!.unitAmount} ${selectedPrice.value!.currency?.code ?? ''} · ${selectedPrice.value!.billingIntervalLabel}';
+
+  String get trialManualApprovalLabel =>
+      trialPreview.value?.trialPolicy?.requiresManualApproval == true
+          ? 'تتطلب موافقة مسؤول المنصة بعد إنشاء الاشتراك.'
+          : trialPreview.value?.trialPolicy == null
+              ? 'لا توجد سياسة تجربة صالحة.'
+              : 'لا تتطلب موافقة يدوية وفق السياسة المنشورة.';
+
   String get trialEligibilityLabel => switch (trialPreview.value?.trialReasonCode) {
     null when trialPreview.value?.trialEligible == true =>
       'هذه الشبكة مؤهلة للتجربة وفق السياسة المنشورة.',
