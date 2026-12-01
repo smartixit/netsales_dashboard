@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/datasources/platform_billing_remote_data_source.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/datasources/platform_billing_remote_data_source_impl.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/repositories/platform_billing_repository_impl.dart';
@@ -44,7 +43,6 @@ class PlatformBillingBinding extends Bindings {
         Get.find(),
         Get.find(),
         Get.find(),
-        const PlatformCapabilityService(),
       ),
     );
   }

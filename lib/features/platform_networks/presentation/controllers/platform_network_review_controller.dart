@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
-import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
+import 'package:netsales_dashboard/core/constants/app_permissions.dart';
+import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
@@ -17,7 +18,6 @@ class PlatformNetworkReviewController extends GetxController {
     this._getNetwork,
     this._approveNetwork,
     this._rejectNetwork,
-    this._capabilities,
     this.commercialController,
   );
 
@@ -25,7 +25,7 @@ class PlatformNetworkReviewController extends GetxController {
   final GetPlatformNetworkReviewUseCase _getNetwork;
   final ApprovePlatformNetworkUseCase _approveNetwork;
   final RejectPlatformNetworkUseCase _rejectNetwork;
-  final PlatformCapabilityService _capabilities;
+  final PermissionService _permissions = PermissionService.to;
   final PlatformNetworkCommercialController commercialController;
 
   final RxList<PlatformNetworkReviewEntity> pendingNetworks =
@@ -52,10 +52,10 @@ class PlatformNetworkReviewController extends GetxController {
   int _detailGeneration = 0;
   String? _currentCursor;
 
-  bool get canView => _capabilities.can('networks.view');
-  bool get canApprove => _capabilities.can('networks.approve');
-  bool get canReject => _capabilities.can('networks.reject');
-  bool get canViewBilling => _capabilities.can('billing.view');
+  bool get canView => _permissions.can(AppPermissions.networksView);
+  bool get canApprove => _permissions.can(AppPermissions.networksApprove);
+  bool get canReject => _permissions.can(AppPermissions.networksReject);
+  bool get canViewBilling => _permissions.can(AppPermissions.billingView);
   bool get canSubmitRejection =>
       canReject &&
       selectedNetwork.value?.status == 'PENDING' &&

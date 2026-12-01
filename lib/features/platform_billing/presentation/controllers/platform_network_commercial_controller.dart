@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
-import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
+import 'package:netsales_dashboard/core/constants/app_permissions.dart';
+import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
@@ -29,7 +30,6 @@ class PlatformNetworkCommercialController extends GetxController {
     this._createSubscription,
     this._approveTrial,
     this._getSubscriptionDetails,
-    this._capabilities,
   );
 
   final GetNetworkBillingAccountsUseCase _getAccounts;
@@ -41,7 +41,7 @@ class PlatformNetworkCommercialController extends GetxController {
   final CreatePlatformSubscriptionUseCase _createSubscription;
   final ApprovePlatformTrialRedemptionUseCase _approveTrial;
   final GetPlatformSubscriptionDetailsUseCase _getSubscriptionDetails;
-  final PlatformCapabilityService _capabilities;
+  final PermissionService _permissions = PermissionService.to;
 
   final RxList<PlatformBillingAccountEntity> accounts =
       <PlatformBillingAccountEntity>[].obs;
@@ -81,12 +81,12 @@ class PlatformNetworkCommercialController extends GetxController {
   int? _networkId;
   int _loadGeneration = 0;
 
-  bool get canViewBilling => _capabilities.can('billing.view');
-  bool get canCreateAccount => _capabilities.can('billing.create_account');
+  bool get canViewBilling => _permissions.can(AppPermissions.billingView);
+  bool get canCreateAccount => _permissions.can(AppPermissions.billingCreateAccount);
   bool get canCreateSubscription =>
-      _capabilities.can('billing.create_subscription');
+      _permissions.can(AppPermissions.billingCreateSubscription);
   bool get canApproveTrial =>
-      _capabilities.can('billing.approve_trial_redemption');
+      _permissions.can(AppPermissions.billingApproveTrialRedemption);
 
   Map<String, int> get accountOptions => {
     for (final account in accounts)

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/constants/storage_keys.dart';
 import 'package:netsales_dashboard/core/models/user_model.dart';
 import 'package:netsales_dashboard/core/models/user_session_model.dart';
+import 'package:netsales_dashboard/core/enums/role_scope.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/services/api_service.dart';
 import 'package:netsales_dashboard/core/services/app_cache_service.dart';
@@ -69,6 +70,9 @@ class SessionService extends GetxService {
         PermissionService.to.updateAccess(
           roleKey: cachedUser.primaryWorkspaceRoleKey ?? '',
           permissions: cachedPermissions,
+          isPlatformContext: cachedUser.isPlatformUser &&
+              cachedUser.isActive &&
+              cachedUser.roleScope == RoleScope.platform,
         );
       }
       log(
@@ -129,6 +133,9 @@ class SessionService extends GetxService {
       PermissionService.to.updateAccess(
         roleKey: roleKey ?? user.primaryWorkspaceRoleKey ?? '',
         permissions: permissions,
+        isPlatformContext: user.isPlatformUser &&
+            user.isActive &&
+            user.roleScope == RoleScope.platform,
       );
     }
     if (Get.isRegistered<WorkspaceService>()) {
@@ -184,6 +191,9 @@ class SessionService extends GetxService {
       PermissionService.to.updateAccess(
         roleKey: roleKey ?? user.primaryWorkspaceRoleKey ?? '',
         permissions: permissions,
+        isPlatformContext: user.isPlatformUser &&
+            user.isActive &&
+            user.roleScope == RoleScope.platform,
       );
     }
     if (Get.isRegistered<WorkspaceService>()) {
