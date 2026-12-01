@@ -57,7 +57,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           const SizedBox(width: 8),
           FButton.icon(
             variant: FButtonVariant.ghost,
-            onPress: () {},
+            onPress: null,
             child: const Icon(FLucideIcons.bell),
           ),
         ]),
@@ -103,8 +103,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           const SizedBox(height: 22),
           _buildAttention(data),
           const SizedBox(height: 22),
-          _buildActivity(data),
-          const SizedBox(height: 14),
           _buildActivityTable(data),
         ]),
       )),
@@ -238,26 +236,9 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     _ => key,
   };
 
-  Widget _buildActivity(PlatformDashboardOverviewEntity data) {
-    if (data.recentActivity.isEmpty) return const SizedBox.shrink();
-    return _section('آخر النشاطات', data.recentActivity.map((item) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 3),
-          Text(item.actorName ?? item.module, style: const TextStyle(fontSize: 11)),
-        ])),
-        const SizedBox(width: 16),
-        Text(item.occurredAt ?? '—', style: const TextStyle(fontSize: 11)),
-      ]),
-    )).toList(growable: false));
-  }
-
-
   Widget _buildActivityTable(PlatformDashboardOverviewEntity data) {
     if (data.recentActivity.isEmpty) return const SizedBox.shrink();
-    return _section('سجل النشاطات التفصيلي', [
+    return _section('آخر النشاطات', [
       SizedBox(
         height: 360,
         child: AppDataGrid<PlatformRecentActivityEntity>(
