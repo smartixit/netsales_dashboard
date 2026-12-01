@@ -153,6 +153,12 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         trendChartController: controller.trendChartController,
         showTrendDataTable: controller.showTrendDataTable.value,
         onToggleTrendDataTable: controller.toggleTrendDataTable,
+        distributionDefinition: controller.providerDistributionDefinition,
+        distributionChartController: controller.distributionChartController,
+        showDistributionDataTable:
+            controller.showDistributionDataTable.value,
+        onToggleDistributionDataTable:
+            controller.toggleDistributionDataTable,
       ),
     );
   });
