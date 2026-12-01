@@ -38,75 +38,66 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = overview;
-    if (data == null) return const Center(child: CustomStateView.empty(
-      title: 'لا توجد بيانات متاحة',
-      subtitle: 'لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.',
-    ));
-    final theme = context.theme;
+    if (data == null) {
+      return const CustomStateView.empty(
+        title: 'لا توجد بيانات متاحة',
+        subtitle: 'لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.',
+      );
+    }
+
     final metrics = _metrics(data);
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(28, 18, 28, 12),
-        child: Row(children: [
-          const Expanded(child: Text('NetSales  /  لوحة المنصة')),
-          FButton.icon(
-            variant: FButtonVariant.ghost,
-            onPress: onRefresh,
-            child: const Icon(FLucideIcons.refreshCw),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: PlatformDashboardPeriod.values.map((period) => FButton(
+              variant: selectedPeriod == period
+                  ? FButtonVariant.primary
+                  : FButtonVariant.outline,
+              onPress: () => onPeriodChanged(period),
+              child: Text(period.label),
+            )).toList(growable: false),
           ),
-          const SizedBox(width: 8),
-          FButton.icon(
-            variant: FButtonVariant.ghost,
-            onPress: null,
-            child: const Icon(FLucideIcons.bell),
-          ),
-        ]),
-      ),
-      Expanded(child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.fromSTEB(28, 24, 28, 30),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 14,
-            children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('لوحة تحكم المنصة', style: theme.typography.display.xl.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text('ملخص الأداء والعمليات الفعلية في NetSales',
-                  style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground)),
-              ]),
-              Wrap(spacing: 7, children: PlatformDashboardPeriod.values.map((period) => FButton(
-                variant: selectedPeriod == period ? FButtonVariant.primary : FButtonVariant.outline,
-                onPress: () => onPeriodChanged(period),
-                child: Text(period.label),
-              )).toList(growable: false)),
-            ],
-          ),
-          const SizedBox(height: 22),
-          if (errorMessage != null) CustomStateView.error(
+        ),
+        if (errorMessage != null) ...[
+          const SizedBox(height: 14),
+          CustomStateView.error(
             title: 'تعذر تحديث البيانات',
             subtitle: errorMessage,
             presentation: CustomStatePresentation.banner,
             onAction: onRefresh,
           ),
-          if (isRefreshing) const LinearProgressIndicator(),
-          _buildTrendCards(data),
-          const SizedBox(height: 22),
-          if (metrics.isEmpty) const CustomStateView.empty(
+        ],
+        if (isRefreshing) ...[
+          const SizedBox(height: 12),
+          const LinearProgressIndicator(),
+        ],
+        const SizedBox(height: 22),
+        _buildTrendCards(data),
+        const SizedBox(height: 22),
+        if (metrics.isEmpty)
+          const CustomStateView.empty(
             title: 'لا توجد مؤشرات متاحة',
             subtitle: 'لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.',
-          ) else DashboardMetricGrid(
-            metrics: metrics, maximumColumns: 4, minimumCardWidth: 220,
-            spacing: 16, runSpacing: 16,
+          )
+        else
+          DashboardMetricGrid(
+            metrics: metrics,
+            maximumColumns: 4,
+            minimumCardWidth: 220,
+            spacing: 16,
+            runSpacing: 16,
           ),
-          const SizedBox(height: 22),
-          _buildAttention(data),
-          const SizedBox(height: 22),
-          _buildActivityTable(data),
-        ]),
-      )),
-    ]);
+        const SizedBox(height: 22),
+        _buildAttention(data),
+        const SizedBox(height: 22),
+        _buildActivityTable(data),
+      ],
+    );
   }
 
   List<DashboardMetricData> _metrics(PlatformDashboardOverviewEntity data) {
