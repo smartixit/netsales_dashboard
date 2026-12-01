@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -200,6 +201,7 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
               FormBuilderLocalizations.delegate,
               FLocalizations.delegate,
+              ...mui.GlobalMaterialLocalizations.delegates,
             ],
             textDirection: TextDirection.rtl,
             builder: (ctx, appChild) {
@@ -215,18 +217,27 @@ class MyApp extends StatelessWidget {
                       maxScaleFactor: 1.15,
                     ),
                   ),
-                  child: FTheme(
-                    data: Theme.brightnessOf(ctx) == Brightness.dark
-                        ? FThemes.dark
-                        : FThemes.light,
-                    textDirection: TextDirection.rtl,
-                    child: FToaster(
-                      child: FTooltipGroup(
-                        child: CustomThemeSwitcher(
-                          child: appChild ?? const SizedBox.shrink(),
+                  child: Builder(
+                    builder: (foruiContext) {
+                      final foruiTheme =
+                          Theme.brightnessOf(ctx) == Brightness.dark
+                              ? FThemes.dark
+                              : FThemes.light;
+                      return mui.Theme(
+                        data: foruiTheme.toApproximateMaterialTheme(),
+                        child: FTheme(
+                          data: foruiTheme,
+                          textDirection: TextDirection.rtl,
+                          child: FToaster(
+                            child: FTooltipGroup(
+                              child: CustomThemeSwitcher(
+                                child: appChild ?? const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
               );
