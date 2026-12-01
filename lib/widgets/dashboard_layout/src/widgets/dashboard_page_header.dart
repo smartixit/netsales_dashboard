@@ -45,7 +45,7 @@ class DashboardPageHeader extends StatelessWidget {
             children: [
               Text(
                 data.title,
-                style: theme.typography.xl.copyWith(
+                style: theme.typography.display.xl.copyWith(
                   color: theme.colors.foreground,
                   fontWeight: FontWeight.w700,
                 ),
@@ -54,7 +54,7 @@ class DashboardPageHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   data.description!,
-                  style: theme.typography.sm.copyWith(
+                  style: theme.typography.body.sm.copyWith(
                     color: theme.colors.mutedForeground,
                   ),
                 ),
