@@ -4,6 +4,7 @@ import 'package:netsales_dashboard/features/platform_billing/domain/entities/pla
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/repositories/platform_billing_repository.dart';
 
 class PlatformBillingRepositoryImpl implements PlatformBillingRepository {
@@ -24,6 +25,11 @@ class PlatformBillingRepositoryImpl implements PlatformBillingRepository {
   @override
   Future<List<PlatformBillingPlanEntity>> getPublishedPlans() {
     return _remoteDataSource.getPublishedPlans();
+  }
+
+  @override
+  Future<List<PlatformSubscriptionEntity>> getNetworkSubscriptions(int networkId) {
+    return _remoteDataSource.getNetworkSubscriptions(networkId);
   }
 
   @override
