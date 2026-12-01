@@ -74,7 +74,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         ],
         if (isRefreshing) ...[
           const SizedBox(height: 12),
-          const LinearProgressIndicator(),
+          const FProgress(),
         ],
         const SizedBox(height: 22),
         _buildTrendCards(data),
