@@ -76,8 +76,8 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                   image: network!.logoUrl == null
                       ? null
                       : NetworkImage(network!.logoUrl!),
-                  child: Text(
-                    network!.name.isEmpty ? 'N' : network!.name.characters.first,
+                  fallback: Text(
+                    network!.name.isEmpty ? 'N' : network!.name.substring(0, 1),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -118,7 +118,6 @@ class PlatformNetworkDetailPane extends StatelessWidget {
               FAlert(
                 title: const Text('تم تحديث حالة الطلب'),
                 subtitle: Text(operationMessage!),
-                icon: const Icon(FIcons.checkCircle2),
               ),
             ],
             const SizedBox(height: 12),
@@ -171,7 +170,6 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                 subtitle: const Text(
                   'تم تفعيل الشبكة ومالكها وأجهزته وإعدادات الشبكة الأساسية. لم يبدأ اشتراك أو تجربة تلقائيًا.',
                 ),
-                icon: const Icon(FIcons.checkCircle2),
               ),
             ],
           ],
