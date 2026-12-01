@@ -41,7 +41,16 @@ class PlatformDashboardShell extends StatelessWidget {
         footer: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            const CircleAvatar(radius: 17, child: Icon(FLucideIcons.userRound, size: 17)),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFF353535),
+              ),
+              alignment: Alignment.center,
+              child: const Icon(FLucideIcons.userRound, size: 17),
+            ),
             const SizedBox(width: 10),
             Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +70,7 @@ class PlatformDashboardShell extends StatelessWidget {
                 await SessionService.to.terminateSession();
                 await Get.offAllNamed<void>('/login');
               },
-              child: const Icon(FIcons.logOut),
+              child: const Icon(FLucideIcons.logOut),
             ),
           ]),
         ),
@@ -69,16 +78,16 @@ class PlatformDashboardShell extends StatelessWidget {
           padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _SidebarEntry(icon: FIcons.layoutDashboard, label: 'لوحة التحكم', selected: true),
-              _SidebarEntry(icon: FIcons.users, label: 'المستخدمون'),
-              _SidebarEntry(icon: FIcons.network, label: 'الشبكات'),
-              _SidebarEntry(icon: FIcons.store, label: 'نقاط البيع'),
-              _SidebarEntry(icon: FIcons.creditCard, label: 'الاشتراكات والفوترة'),
-              _SidebarEntry(icon: FIcons.headset, label: 'الدعم الفني'),
-              _SidebarEntry(icon: FIcons.shieldCheck, label: 'الأمان والتدقيق'),
-              Spacer(),
-              _SidebarEntry(icon: FIcons.settings, label: 'إعدادات المنصة'),
+              _SidebarEntry(icon: FLucideIcons.layoutDashboard, label: 'لوحة التحكم', selected: true),
+              _SidebarEntry(icon: FLucideIcons.users, label: 'المستخدمون'),
+              _SidebarEntry(icon: FLucideIcons.network, label: 'الشبكات'),
+              _SidebarEntry(icon: FLucideIcons.store, label: 'نقاط البيع'),
+              _SidebarEntry(icon: FLucideIcons.creditCard, label: 'الاشتراكات والفوترة'),
+              _SidebarEntry(icon: FLucideIcons.headset, label: 'الدعم الفني'),
+              _SidebarEntry(icon: FLucideIcons.shieldCheck, label: 'الأمان والتدقيق'),
+              _SidebarEntry(icon: FLucideIcons.settings, label: 'إعدادات المنصة'),
             ],
           ),
         ),
