@@ -155,7 +155,16 @@ void main() async {
     unawaited(SmsRetrieverService.instance.initSignature());
   }
 
-  // Keep the desktop dashboard free to use the full resizable window area.
+  // Keep desktop windows freely resizable while preserving the mobile
+  // application's established portrait-first interaction.
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+    ]);
+  }
 
   // Edge-to-Edge (Android 15+ standard) — Guaranteed modern system bars
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
