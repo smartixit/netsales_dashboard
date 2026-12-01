@@ -9,7 +9,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_distribution_section.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_metric_group.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_trend_chart.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 
 class PlatformDashboardOverviewContent extends StatelessWidget {
@@ -49,8 +49,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   });
 
   final PlatformDashboardOverviewEntity? overview;
-  final List<DashboardMetricData> entityMetrics;
-  final List<DashboardMetricData> financialMetrics;
+  final List<PlatformDashboardMetricViewData> entityMetrics;
+  final List<PlatformDashboardMetricViewData> financialMetrics;
   final List<PlatformDashboardAttentionViewData> attention;
   final List<PlatformDashboardPeriodOption> periodOptions;
   final PlatformDashboardPeriod selectedPeriod;
