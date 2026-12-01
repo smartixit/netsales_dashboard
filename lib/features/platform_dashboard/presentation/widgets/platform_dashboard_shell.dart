@@ -2,133 +2,200 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_assets/forui_assets.dart';
 import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/core/services/theme_service.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({super.key, required this.child});
+
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final user = SessionService.to.currentUser;
-    return FScaffold(
-      sidebar: FSidebar.raw(
-        header: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(18, 22, 18, 18),
-          child: Row(children: [
-            Container(
-              width: 38, height: 38,
-              decoration: BoxDecoration(
-                color: const Color(0xFF2563EB),
-                borderRadius: BorderRadius.circular(12),
+    final theme = context.theme;
+
+    return DashboardShell(
+      config: const DashboardLayoutConfig(
+        expandedSidebarWidth: 264,
+        collapsedSidebarWidth: 76,
+        topbarHeight: 66,
+        contentPadding: 28,
+        mobileBreakpoint: 900,
+        showBreadcrumbs: true,
+      ),
+      navigation: DashboardNavigationSection(
+        items: const [
+          DashboardNavigationItem(
+            id: 'overview',
+            label: 'لوحة التحكم',
+            icon: FLucideIcons.layoutDashboard,
+          ),
+        ],
+        groups: const [
+          DashboardNavigationGroup(
+            id: 'management',
+            label: 'إدارة المنصة',
+            items: [
+              DashboardNavigationItem(
+                id: 'users',
+                label: 'المستخدمون',
+                icon: FLucideIcons.users,
+                enabled: false,
               ),
-              alignment: Alignment.center,
-              child: const Text('N', style: TextStyle(
-                color: Color(0xFFFFFFFF), fontWeight: FontWeight.w800, fontSize: 20,
-              )),
-            ),
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
-                SizedBox(height: 3),
-                Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
-              ],
-            ),
-          ]),
-        ),
-        footer: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFF353535),
+              DashboardNavigationItem(
+                id: 'networks',
+                label: 'الشبكات',
+                icon: FLucideIcons.network,
+                enabled: false,
               ),
-              alignment: Alignment.center,
-              child: const Icon(FLucideIcons.userRound, size: 17),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(user?.userFullName ?? 'مستخدم المنصة',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                ),
-                Text(user?.role?.roleName ?? 'حساب إداري',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11),
-                ),
-              ],
-            )),
-            FButton.icon(
-              variant: FButtonVariant.ghost,
-              onPress: () async {
-                await SessionService.to.terminateSession();
-                await Get.offAllNamed<void>('/login');
-              },
-              child: const Icon(FLucideIcons.logOut),
-            ),
-          ]),
-        ),
-        child: const Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _SidebarEntry(icon: FLucideIcons.layoutDashboard, label: 'لوحة التحكم', selected: true),
-              _SidebarEntry(icon: FLucideIcons.users, label: 'المستخدمون'),
-              _SidebarEntry(icon: FLucideIcons.network, label: 'الشبكات'),
-              _SidebarEntry(icon: FLucideIcons.store, label: 'نقاط البيع'),
-              _SidebarEntry(icon: FLucideIcons.creditCard, label: 'الاشتراكات والفوترة'),
-              _SidebarEntry(icon: FLucideIcons.headset, label: 'الدعم الفني'),
-              _SidebarEntry(icon: FLucideIcons.shieldCheck, label: 'الأمان والتدقيق'),
-              _SidebarEntry(icon: FLucideIcons.settings, label: 'إعدادات المنصة'),
+              DashboardNavigationItem(
+                id: 'pos',
+                label: 'نقاط البيع',
+                icon: FLucideIcons.store,
+                enabled: false,
+              ),
+              DashboardNavigationItem(
+                id: 'billing',
+                label: 'الاشتراكات والفوترة',
+                icon: FLucideIcons.creditCard,
+                enabled: false,
+              ),
             ],
           ),
+          DashboardNavigationGroup(
+            id: 'operations',
+            label: 'التشغيل والحوكمة',
+            items: [
+              DashboardNavigationItem(
+                id: 'support',
+                label: 'الدعم الفني',
+                icon: FLucideIcons.headset,
+                enabled: false,
+              ),
+              DashboardNavigationItem(
+                id: 'audit',
+                label: 'الأمان وسجل التدقيق',
+                icon: FLucideIcons.shieldCheck,
+                enabled: false,
+              ),
+              DashboardNavigationItem(
+                id: 'settings',
+                label: 'إعدادات المنصة',
+                icon: FLucideIcons.settings,
+                enabled: false,
+              ),
+            ],
+          ),
+        ],
+      ),
+      selectedNavigationId: 'overview',
+      onNavigationSelected: (id) {
+        if (id == 'overview') {
+          Get.offNamed<void>(AppRoutes.platformDashboard);
+        }
+      },
+      sidebarHeader: Row(children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: theme.colors.primary,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            'N',
+            style: theme.typography.lg.copyWith(
+              color: theme.colors.primaryForeground,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ),
+        const SizedBox(width: 10),
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
+            SizedBox(height: 3),
+            Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
+          ],
+        ),
+      ]),
+      sidebarFooter: Row(children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: theme.colors.muted,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            user?.userFullName.characters.firstOrNull ?? 'م',
+            style: theme.typography.sm.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              user?.userFullName ?? 'مستخدم المنصة',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.typography.sm.copyWith(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              user?.role?.roleName ?? 'حساب إداري',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.typography.xs.copyWith(color: theme.colors.mutedForeground),
+            ),
+          ],
+        )),
+        FButton.icon(
+          variant: FButtonVariant.ghost,
+          onPress: () async {
+            await SessionService.to.terminateSession();
+            await Get.offAllNamed<void>(AppRoutes.login);
+          },
+          child: const Icon(FLucideIcons.logOut),
+        ),
+      ]),
+      notifications: FButton.icon(
+        variant: FButtonVariant.ghost,
+        onPress: null,
+        child: const Icon(FLucideIcons.bell),
+      ),
+      topbarActions: [
+        FButton.icon(
+          variant: FButtonVariant.ghost,
+          onPress: ThemeService.to.toggleTheme,
+          child: Icon(
+            ThemeService.to.isDarkMode
+                ? FLucideIcons.sun
+                : FLucideIcons.moon,
+          ),
+        ),
+      ],
+      profile: DashboardUserProfile(
+        name: user?.userFullName ?? 'مستخدم المنصة',
+        subtitle: user?.role?.roleName ?? 'حساب إداري',
+        initials: user?.userFullName.characters.firstOrNull,
+      ),
+      breadcrumbs: const [
+        DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
+        DashboardBreadcrumb(label: 'لوحة التحكم'),
+      ],
+      pageHeader: const DashboardPageHeaderData(
+        title: 'لوحة تحكم المنصة',
+        description: 'ملخص الأداء والعمليات الفعلية في NetSales',
+        icon: FLucideIcons.layoutDashboard,
       ),
       child: child,
     );
   }
-}
-
-class _SidebarEntry extends StatelessWidget {
-  const _SidebarEntry({
-    required this.icon,
-    required this.label,
-    this.selected = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 5),
-    padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 11),
-    decoration: BoxDecoration(
-      color: selected ? const Color(0xFF262626) : const Color(0x00000000),
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: Row(children: [
-      Icon(icon, size: 18, color: selected ? const Color(0xFFFFFFFF) : const Color(0xFFAAAAAA)),
-      const SizedBox(width: 11),
-      Expanded(child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: selected ? const Color(0xFFFFFFFF) : const Color(0xFFB8B8B8),
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-        ),
-      )),
-    ]),
-  );
 }
