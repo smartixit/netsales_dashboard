@@ -149,6 +149,10 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         canReviewNetworks: controller.canReviewNetworks,
         pendingNetworkCount: controller.pendingNetworkCount,
         onOpenNetworkReview: controller.openNetworkReview,
+        trendChartDefinition: controller.trendChartDefinition,
+        trendChartController: controller.trendChartController,
+        showTrendDataTable: controller.showTrendDataTable.value,
+        onToggleTrendDataTable: controller.toggleTrendDataTable,
       ),
     );
   });
