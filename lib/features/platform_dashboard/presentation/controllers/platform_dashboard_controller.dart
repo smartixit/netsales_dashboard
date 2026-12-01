@@ -24,7 +24,7 @@ class PlatformDashboardController extends GetxController {
   int _requestGeneration = 0;
 
   late final NetSalesDataGridSource<PlatformRecentActivityEntity>
-      activitySource = NetSalesDataGridSource<PlatformRecentActivityEntity>(
+  activitySource = NetSalesDataGridSource<PlatformRecentActivityEntity>(
     items: const [],
     columns: [
       AppDataGridColumn(
@@ -63,23 +63,23 @@ class PlatformDashboardController extends GetxController {
   );
 
   List<PlatformDashboardPeriodOption> get periodOptions => const [
-        PlatformDashboardPeriodOption(
-          period: PlatformDashboardPeriod.days7,
-          label: 'آخر 7 أيام',
-        ),
-        PlatformDashboardPeriodOption(
-          period: PlatformDashboardPeriod.days30,
-          label: 'آخر 30 يوماً',
-        ),
-        PlatformDashboardPeriodOption(
-          period: PlatformDashboardPeriod.days90,
-          label: 'آخر 90 يوماً',
-        ),
-        PlatformDashboardPeriodOption(
-          period: PlatformDashboardPeriod.months12,
-          label: 'آخر 12 شهراً',
-        ),
-      ];
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.days7,
+      label: 'آخر 7 أيام',
+    ),
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.days30,
+      label: 'آخر 30 يوماً',
+    ),
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.days90,
+      label: 'آخر 90 يوماً',
+    ),
+    PlatformDashboardPeriodOption(
+      period: PlatformDashboardPeriod.months12,
+      label: 'آخر 12 شهراً',
+    ),
+  ];
 
   List<DashboardMetricData> get metricCards {
     final metrics = overview.value?.metrics;
@@ -87,69 +87,80 @@ class PlatformDashboardController extends GetxController {
 
     final result = <DashboardMetricData>[];
     if (metrics.networks != null) {
-      result.add(DashboardMetricData(
-        id: 'networks',
-        title: 'إجمالي الشبكات',
-        value: metrics.networks!.total.toString(),
-        variant: DashboardMetricVariant.standard,
-        tone: DashboardMetricTone.primary,
-        description:
-            'النشطة: ${metrics.networks!.active} • قيد المراجعة: ${metrics.networks!.pending}',
-      ));
+      result.add(
+        DashboardMetricData(
+          id: 'networks',
+          title: 'إجمالي الشبكات',
+          value: metrics.networks!.total.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.primary,
+          description:
+              'النشطة: ${metrics.networks!.active} • قيد المراجعة: ${metrics.networks!.pending}',
+        ),
+      );
     }
     if (metrics.pos != null) {
-      result.add(DashboardMetricData(
-        id: 'pos',
-        title: 'إجمالي نقاط البيع',
-        value: metrics.pos!.total.toString(),
-        variant: DashboardMetricVariant.standard,
-        tone: DashboardMetricTone.info,
-        description:
-            'النشطة: ${metrics.pos!.active} • قيد المراجعة: ${metrics.pos!.pending}',
-      ));
+      result.add(
+        DashboardMetricData(
+          id: 'pos',
+          title: 'إجمالي نقاط البيع',
+          value: metrics.pos!.total.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.info,
+          description:
+              'النشطة: ${metrics.pos!.active} • قيد المراجعة: ${metrics.pos!.pending}',
+        ),
+      );
     }
     if (metrics.subscriptions != null) {
-      result.add(DashboardMetricData(
-        id: 'subscriptions',
-        title: 'الاشتراكات',
-        value: metrics.subscriptions!.total.toString(),
-        variant: DashboardMetricVariant.standard,
-        tone: DashboardMetricTone.success,
-        description:
-            'النشطة: ${metrics.subscriptions!.active} • تنتهي خلال 7 أيام: ${metrics.subscriptions!.expiringWithin7Days}',
-      ));
+      result.add(
+        DashboardMetricData(
+          id: 'subscriptions',
+          title: 'الاشتراكات',
+          value: metrics.subscriptions!.total.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.success,
+          description:
+              'النشطة: ${metrics.subscriptions!.active} • تنتهي خلال 7 أيام: ${metrics.subscriptions!.expiringWithin7Days}',
+        ),
+      );
     }
     if (metrics.support != null) {
-      result.add(DashboardMetricData(
-        id: 'support',
-        title: 'تذاكر الدعم',
-        value: metrics.support!.totalTickets.toString(),
-        variant: DashboardMetricVariant.standard,
-        tone: DashboardMetricTone.warning,
-        description:
-            'رسائل غير مقروءة: ${metrics.support!.unreadMessages}',
-      ));
+      result.add(
+        DashboardMetricData(
+          id: 'support',
+          title: 'تذاكر الدعم',
+          value: metrics.support!.totalTickets.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.warning,
+          description: 'رسائل غير مقروءة: ${metrics.support!.unreadMessages}',
+        ),
+      );
     }
     if (metrics.sales != null) {
-      result.add(DashboardMetricData(
-        id: 'sales',
-        title: 'عدد فواتير البيع',
-        value: metrics.sales!.invoiceCount.toString(),
-        variant: DashboardMetricVariant.standard,
-        tone: DashboardMetricTone.primary,
-        description:
-            'الإجمالي: ${metrics.sales!.totalAmount} ر.ي • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
-      ));
+      result.add(
+        DashboardMetricData(
+          id: 'sales',
+          title: 'عدد فواتير البيع',
+          value: metrics.sales!.invoiceCount.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.primary,
+          description:
+              'الإجمالي: ${metrics.sales!.totalAmount} ر.ي • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
+        ),
+      );
     }
     if (metrics.expenses != null) {
-      result.add(DashboardMetricData(
-        id: 'expenses',
-        title: 'عدد المصروفات',
-        value: metrics.expenses!.count.toString(),
-        variant: DashboardMetricVariant.standard,
-        tone: DashboardMetricTone.danger,
-        description: 'الإجمالي: ${metrics.expenses!.totalAmount} ر.ي',
-      ));
+      result.add(
+        DashboardMetricData(
+          id: 'expenses',
+          title: 'عدد المصروفات',
+          value: metrics.expenses!.count.toString(),
+          variant: DashboardMetricVariant.standard,
+          tone: DashboardMetricTone.danger,
+          description: 'الإجمالي: ${metrics.expenses!.totalAmount} ر.ي',
+        ),
+      );
     }
     return result;
   }
@@ -158,22 +169,24 @@ class PlatformDashboardController extends GetxController {
     final attention = overview.value?.attention;
     if (attention == null) return const [];
 
-    return attention.entries.map((entry) {
-      return PlatformDashboardAttentionViewData(
-        label: _attentionLabel(entry.key),
-        count: entry.value.count,
-        items: entry.value.items,
-      );
-    }).toList(growable: false);
+    return attention.entries
+        .map((entry) {
+          return PlatformDashboardAttentionViewData(
+            label: _attentionLabel(entry.key),
+            count: entry.value.count,
+            items: entry.value.items,
+          );
+        })
+        .toList(growable: false);
   }
 
   String _attentionLabel(String key) => switch (key) {
-        'pending_networks' => 'طلبات اعتماد الشبكات',
-        'pending_pos' => 'طلبات اعتماد نقاط البيع',
-        'expiring_subscriptions' => 'اشتراكات قاربت على الانتهاء',
-        'pending_trial_redemptions' => 'طلبات تفعيل التجربة',
-        _ => key,
-      };
+    'pending_networks' => 'طلبات اعتماد الشبكات',
+    'pending_pos' => 'طلبات اعتماد نقاط البيع',
+    'expiring_subscriptions' => 'اشتراكات قاربت على الانتهاء',
+    'pending_trial_redemptions' => 'طلبات تفعيل التجربة',
+    _ => key,
+  };
 
   @override
   void onInit() {
@@ -181,7 +194,8 @@ class PlatformDashboardController extends GetxController {
     loadOverview();
   }
 
-  void setSidebarCollapsed(bool collapsed) => sidebarCollapsed.value = collapsed;
+  void setSidebarCollapsed(bool collapsed) =>
+      sidebarCollapsed.value = collapsed;
 
   Future<void> selectPeriod(PlatformDashboardPeriod period) async {
     if (selectedPeriod.value == period) return;
