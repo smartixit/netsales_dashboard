@@ -47,7 +47,7 @@ class PlatformDashboardTrendChart extends StatelessWidget {
       definition: definition,
       controller: chartController,
     ),
-    chartController: chartController,
+    chartController: showDataTable ? null : chartController,
     chartBoundaryKey: chartBoundaryKey,
     showDataTable: showDataTable,
     onToggleDataTable: onToggleDataTable,
