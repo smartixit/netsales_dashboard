@@ -232,6 +232,13 @@ class PlatformNetworkCommercialController extends GetxController {
         _ => 'لا توجد تجربة مرتبطة',
       };
 
+  String trialApprovalPlanName(int subscriptionId) =>
+      _firstOrNull(
+        subscriptions,
+        (item) => item.id == subscriptionId,
+      )?.planName ??
+      'الاشتراك';
+
   String trialApprovalImpactLabel(int subscriptionId) {
     final subscription = _firstOrNull(
       subscriptions,
