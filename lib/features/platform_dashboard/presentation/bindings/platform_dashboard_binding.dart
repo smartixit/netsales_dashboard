@@ -9,10 +9,12 @@ import 'package:netsales_dashboard/features/platform_dashboard/data/repositories
 import 'package:netsales_dashboard/features/platform_dashboard/domain/repositories/platform_dashboard_repository.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/usecases/get_platform_dashboard_overview_use_case.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/bindings/platform_network_review_binding.dart';
 
 class PlatformDashboardBinding extends Bindings {
   @override
   void dependencies() {
+    PlatformNetworkReviewBinding().dependencies();
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(
         () => AuthRepositoryImpl(Get.find<AuthRemoteDataSource>()),
@@ -37,6 +39,7 @@ class PlatformDashboardBinding extends Bindings {
       () => PlatformDashboardController(
         Get.find<GetPlatformDashboardOverviewUseCase>(),
         Get.find<LogoutUseCase>(),
+        Get.find(),
       ),
     );
   }
