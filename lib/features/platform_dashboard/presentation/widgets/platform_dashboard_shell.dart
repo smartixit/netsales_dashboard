@@ -108,7 +108,7 @@ class PlatformDashboardShell extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             'N',
-            style: theme.typography.lg.copyWith(
+            style: theme.typography.body.lg.copyWith(
               color: theme.colors.primaryForeground,
               fontWeight: FontWeight.w800,
             ),
@@ -135,7 +135,7 @@ class PlatformDashboardShell extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             user?.userFullName.characters.firstOrNull ?? 'م',
-            style: theme.typography.sm.copyWith(fontWeight: FontWeight.w700),
+            style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(width: 9),
@@ -146,13 +146,13 @@ class PlatformDashboardShell extends StatelessWidget {
               user?.userFullName ?? 'مستخدم المنصة',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.typography.sm.copyWith(fontWeight: FontWeight.w600),
+              style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
             ),
             Text(
               user?.role?.roleName ?? 'حساب إداري',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.typography.xs.copyWith(color: theme.colors.mutedForeground),
+              style: theme.typography.body.xs.copyWith(color: theme.colors.mutedForeground),
             ),
           ],
         )),
