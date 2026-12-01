@@ -252,12 +252,12 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
                           title: const Text('أهلية التجربة'),
                           subtitle: Text(controller.trialEligibilityLabel),
                         ),
-                        if (controller.trialPreview.value!.trialEligible)
+                        if (controller.hasTrialPolicy)
                           FItem(
                             title: const Text('مدة التجربة'),
                             subtitle: Text(controller.trialDurationLabel),
                           ),
-                        if (controller.trialPreview.value!.trialEligible)
+                        if (controller.hasTrialPolicy)
                           FItem(
                             title: const Text('موعد بدء التجربة'),
                             subtitle: Text(controller.trialStartTriggerLabel),
@@ -265,16 +265,11 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
                         if (controller.trialPreview.value!.trialEligible)
                           FItem(
                             title: const Text('الموافقة اليدوية'),
-                            subtitle: Text(
-                              controller.trialPreview.value!.trialPolicy!
-                                      .requiresManualApproval
-                                  ? 'تتطلب موافقة مسؤول المنصة بعد إنشاء الاشتراك.'
-                                  : 'لا تتطلب موافقة يدوية وفق السياسة المنشورة.',
-                            ),
+                            subtitle: Text(controller.trialManualApprovalLabel),
                           ),
                       ],
                     ),
-                    if (controller.trialPreview.value!.trialEligible)
+                    if (controller.hasTrialPolicy)
                       FAccordion(
                         children: [
                           FAccordionItem(
