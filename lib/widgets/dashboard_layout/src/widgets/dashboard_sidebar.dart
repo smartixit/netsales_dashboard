@@ -48,8 +48,8 @@ class DashboardSidebar extends StatelessWidget {
           width: collapsed ? collapsedWidth : expandedWidth,
         ),
       ),
-      header: header,
-      footer: footer,
+      header: collapsed ? null : header,
+      footer: collapsed ? null : footer,
       children: items,
     );
   }
