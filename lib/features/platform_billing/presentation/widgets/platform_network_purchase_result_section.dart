@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
-import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 
@@ -70,7 +70,7 @@ class PlatformNetworkPurchaseResultSection extends StatelessWidget {
                 ),
               ),
             if (controller.purchaseResult.value!.subscription.trialRedemptionStatus ==
-                BillingStatus.reserved)
+                BillingTrialRedemptionStatus.reserved)
               const ForuiAlert(
                 title: Text('التجربة محجوزة'),
                 subtitle: Text(
