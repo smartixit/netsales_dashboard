@@ -45,7 +45,7 @@ class DashboardSidebar extends StatelessWidget {
       ),
       for (final group in navigation.groups)
         FSidebarGroup(
-          label: Text(collapsed ? '' : group.label),
+          label: collapsed ? null : Text(group.label),
           children: group.items
               .map(
                 (item) => DashboardSidebarNavigationItem(
