@@ -36,7 +36,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         isLoggingOut: controller.isLoggingOut.value,
         child: Center(
           child: ForuiAlert(
-            variant: FAlertVariant.destructive,
+            variant: ForuiAlertVariant.destructive,
             title: const Text('تعذر تحميل لوحة المنصة'),
             subtitle: Text(controller.errorMessage.value!),
           ),
