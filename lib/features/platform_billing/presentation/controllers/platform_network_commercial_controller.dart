@@ -158,6 +158,64 @@ class PlatformNetworkCommercialController extends GetxController {
       )
       .toList(growable: false);
 
+  String get trialEligibilityLabel => switch (trialPreview.value?.trialReasonCode) {
+    null when trialPreview.value?.trialEligible == true =>
+      'هذه الشبكة مؤهلة للتجربة وفق السياسة المنشورة.',
+    'TRIAL_ALREADY_REDEEMED' =>
+      'سبق استخدام أهلية التجربة لهذا الحساب وفق سجل Billing.',
+    'TRIAL_DISABLED' => 'لا توجد سياسة تجربة فعالة لهذا السعر.',
+    _ => 'لا تنطبق أهلية التجربة على هذا الحساب والسعر.',
+  };
+
+  String get trialDurationLabel {
+    final policy = trialPreview.value?.trialPolicy;
+    if (policy == null) return 'لا توجد تجربة تنطبق على هذا السعر.';
+    final unit = switch (policy.durationUnit) {
+      'DAY' || 'DAYS' => 'يوم',
+      'WEEK' || 'WEEKS' => 'أسبوع',
+      'MONTH' || 'MONTHS' => 'شهر',
+      'YEAR' || 'YEARS' => 'سنة',
+      _ => policy.durationUnit,
+    };
+    return '${policy.durationValue} $unit';
+  }
+
+  String get trialStartTriggerLabel =>
+      switch (trialPreview.value?.trialPolicy?.startTrigger) {
+        'PURCHASE' => 'يبدأ احتساب التجربة عند إنشاء الاشتراك.',
+        'FIRST_ACTIVATION' =>
+          'تُحجز التجربة الآن ويبدأ احتسابها عند أول تفعيل فعلي.',
+        _ => 'يحدد محرك Billing توقيت بدء التجربة وفق السياسة المنشورة.',
+      };
+
+  String get trialEndBehaviorLabel =>
+      switch (trialPreview.value?.trialPolicy?.endBehavior) {
+        'CREATE_INVOICE' =>
+          'عند نهاية التجربة يصدر النظام فاتورة وفق سياسة الاشتراك.',
+        'EXPIRE' => 'عند نهاية التجربة ينتهي الاشتراك دون إصدار فاتورة.',
+        _ => 'يحدد محرك Billing الإجراء عند نهاية التجربة.',
+      };
+
+  String trialRedemptionStatusLabel(PlatformSubscriptionEntity subscription) =>
+      switch (subscription.trialRedemptionStatus) {
+        'RESERVED' => 'محجوزة بانتظار بدء التجربة',
+        'PENDING_APPROVAL' => 'بانتظار موافقة المنصة',
+        'ACTIVE' => 'تجربة قيد الاستخدام',
+        'COMPLETED' => 'مكتملة',
+        'REVOKED' => 'ملغاة',
+        _ => 'لا توجد تجربة مرتبطة',
+      };
+
+  String trialApprovalImpactLabel(int subscriptionId) {
+    final subscription = _firstOrNull(
+      subscriptions,
+      (item) => item.id == subscriptionId,
+    );
+    return subscription?.trialStartTrigger == 'FIRST_ACTIVATION'
+        ? 'ستُعتمد التجربة الآن، لكن مدة التجربة لن تبدأ إلا عند أول تفعيل فعلي.'
+        : 'ستُعتمد التجربة وفق سياسة الشراء، وقد يبدأ احتسابها مباشرة بعد الموافقة.';
+  }
+
   Future<void> load(int networkId, {bool force = false}) async {
     if (!canViewBilling) {
       clear();
