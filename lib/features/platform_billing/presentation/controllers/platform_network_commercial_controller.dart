@@ -228,9 +228,10 @@ class PlatformNetworkCommercialController extends GetxController {
   }
 
   void selectAccount(int? accountId) {
-    selectedAccount.value = accounts
-        .where((account) => account.id == accountId)
-        .firstOrNull;
+    selectedAccount.value = _firstOrNull(
+      accounts,
+      (account) => account.id == accountId,
+    );
     selectedAccountId.value = selectedAccount.value?.id;
     selectedPlan.value = null;
     selectedPlanId.value = null;
@@ -241,9 +242,10 @@ class PlatformNetworkCommercialController extends GetxController {
   }
 
   void selectPlan(int? planId) {
-    selectedPlan.value = availablePlans
-        .where((plan) => plan.id == planId)
-        .firstOrNull;
+    selectedPlan.value = _firstOrNull(
+      availablePlans,
+      (plan) => plan.id == planId,
+    );
     selectedPlanId.value = selectedPlan.value?.id;
     selectedPrice.value = null;
     selectedPriceId.value = null;
@@ -252,9 +254,10 @@ class PlatformNetworkCommercialController extends GetxController {
   }
 
   Future<void> selectPrice(int? priceId) async {
-    selectedPrice.value = availablePrices
-        .where((price) => price.id == priceId)
-        .firstOrNull;
+    selectedPrice.value = _firstOrNull(
+      availablePrices,
+      (price) => price.id == priceId,
+    );
     selectedPriceId.value = selectedPrice.value?.id;
     trialPreview.value = null;
     purchaseResult.value = null;
@@ -370,9 +373,10 @@ class PlatformNetworkCommercialController extends GetxController {
   }
 
   Future<void> approveTrialForSubscription(int subscriptionId) async {
-    final subscription = subscriptions
-        .where((item) => item.id == subscriptionId)
-        .firstOrNull;
+    final subscription = _firstOrNull(
+      subscriptions,
+      (item) => item.id == subscriptionId,
+    );
     final redemptionId = subscription?.trialRedemptionId;
     if (redemptionId == null ||
         subscription?.trialRedemptionStatus != 'PENDING_APPROVAL' ||
@@ -404,6 +408,16 @@ class PlatformNetworkCommercialController extends GetxController {
     } finally {
       if (!isClosed) isApprovingTrial.value = false;
     }
+  }
+
+  T? _firstOrNull<T>(
+    Iterable<T> values,
+    bool Function(T value) predicate,
+  ) {
+    for (final value in values) {
+      if (predicate(value)) return value;
+    }
+    return null;
   }
 
   void clear() {
