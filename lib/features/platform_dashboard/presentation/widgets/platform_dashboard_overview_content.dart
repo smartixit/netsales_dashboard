@@ -10,7 +10,6 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_trend_chart.dart';
 import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 
 class PlatformDashboardOverviewContent extends StatelessWidget {
   const PlatformDashboardOverviewContent({
@@ -48,11 +47,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = overview;
-    if (data == null) {
-      return const CustomStateView.empty(
-        title: 'لا توجد بيانات متاحة',
-        subtitle: 'لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.',
+    if (overview == null) {
+      return const FAlert(
+        title: Text('لا توجد بيانات متاحة'),
+        subtitle: Text('لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.'),
       );
     }
 
@@ -96,11 +94,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
-          CustomStateView.error(
-            title: 'تعذر تحديث البيانات',
-            subtitle: errorMessage,
-            presentation: CustomStatePresentation.banner,
-            onAction: onRefresh,
+          FAlert(
+            variant: FAlertVariant.destructive,
+            title: const Text('تعذر تحديث البيانات'),
+            subtitle: Text(errorMessage!),
           ),
         ],
         if (isRefreshing) ...[
@@ -123,42 +120,51 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         ],
         if (entityMetrics.isEmpty && financialMetrics.isEmpty) ...[
           const SizedBox(height: 22),
-          const CustomStateView.empty(
-            title: 'لا توجد مؤشرات متاحة',
-            subtitle: 'لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.',
+          const FAlert(
+            title: Text('لا توجد مؤشرات متاحة'),
+            subtitle: Text('لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.'),
           ),
         ],
         const SizedBox(height: 22),
-        PlatformDashboardTrendChart(overview: data),
-        if (data.charts.providerDistribution.isNotEmpty || attention.isNotEmpty) ...[
+        PlatformDashboardTrendChart(overview: overview!),
+        if (overview!.charts.providerDistribution.isNotEmpty || attention.isNotEmpty) ...[
           const SizedBox(height: 22),
           LayoutBuilder(
             builder: (context, constraints) {
-              final distribution = PlatformDashboardDistributionSection(
-                distribution: data.charts.providerDistribution,
-              );
-              final followUp = PlatformDashboardAttentionSection(
-                groups: attention,
-              );
-
-              if (data.charts.providerDistribution.isEmpty) return followUp;
-              if (attention.isEmpty) return distribution;
+              if (overview!.charts.providerDistribution.isEmpty) {
+                return PlatformDashboardAttentionSection(groups: attention);
+              }
+              if (attention.isEmpty) {
+                return PlatformDashboardDistributionSection(
+                  distribution: overview!.charts.providerDistribution,
+                );
+              }
               if (constraints.maxWidth < 960) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    followUp,
+                    PlatformDashboardAttentionSection(groups: attention),
                     const SizedBox(height: 16),
-                    distribution,
+                    PlatformDashboardDistributionSection(
+                      distribution: overview!.charts.providerDistribution,
+                    ),
                   ],
                 );
               }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 6, child: followUp),
+                  Expanded(
+                    flex: 6,
+                    child: PlatformDashboardAttentionSection(groups: attention),
+                  ),
                   const SizedBox(width: 16),
-                  Expanded(flex: 5, child: distribution),
+                  Expanded(
+                    flex: 5,
+                    child: PlatformDashboardDistributionSection(
+                      distribution: overview!.charts.providerDistribution,
+                    ),
+                  ),
                 ],
               );
             },
@@ -167,7 +173,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         const SizedBox(height: 22),
         PlatformDashboardActivitySection(
           source: activitySource,
-          isEmpty: data.recentActivity.isEmpty,
+          isEmpty: overview!.recentActivity.isEmpty,
         ),
       ],
     );
