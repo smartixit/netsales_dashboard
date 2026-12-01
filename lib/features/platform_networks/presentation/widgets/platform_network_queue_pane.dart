@@ -48,7 +48,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 ),
               ),
               ForuiButton(
-                variant: FButtonVariant.ghost,
+                variant: ForuiButtonVariant.ghost,
                 onPress: isLoading ? null : onRefresh,
                 child: const Text('تحديث'),
               ),
@@ -73,7 +73,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
           const SizedBox(height: 12),
           if (errorMessage != null)
             ForuiAlert(
-              variant: FAlertVariant.destructive,
+              variant: ForuiAlertVariant.destructive,
               title: const Text('تعذر تحميل قائمة الطلبات'),
               subtitle: Text(errorMessage!),
             ),
@@ -112,7 +112,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
           Row(
             children: [
               ForuiButton(
-                variant: FButtonVariant.outline,
+                variant: ForuiButtonVariant.outline,
                 size: .sm,
                 onPress: previousCursor == null || isLoading
                     ? null
@@ -121,7 +121,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               ),
               const Spacer(),
               ForuiButton(
-                variant: FButtonVariant.outline,
+                variant: ForuiButtonVariant.outline,
                 size: .sm,
                 onPress: nextCursor == null || isLoading ? null : onNextPage,
                 child: const Text('التالي'),
