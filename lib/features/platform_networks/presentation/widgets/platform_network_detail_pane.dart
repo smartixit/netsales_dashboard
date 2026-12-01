@@ -1,0 +1,182 @@
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_commercial_tab.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_decision_tab.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_profile_tab.dart';
+
+class PlatformNetworkDetailPane extends StatelessWidget {
+  const PlatformNetworkDetailPane({
+    required this.network,
+    required this.isLoading,
+    required this.isProcessing,
+    required this.canApprove,
+    required this.canReject,
+    required this.errorMessage,
+    required this.operationMessage,
+    required this.onApprove,
+    required this.onReject,
+    super.key,
+  });
+
+  final PlatformNetworkReviewEntity? network;
+  final bool isLoading;
+  final bool isProcessing;
+  final bool canApprove;
+  final bool canReject;
+  final String? errorMessage;
+  final String? operationMessage;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) => FCard(
+    child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'ملف مراجعة الشبكة',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (network != null)
+                FBadge(
+                  variant: network!.status == 'PENDING'
+                      ? FBadgeVariant.secondary
+                      : network!.status == 'ACTIVE'
+                          ? FBadgeVariant.primary
+                          : FBadgeVariant.destructive,
+                  child: Text(network!.statusLabel),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (isLoading)
+            const Expanded(child: Center(child: FCircularProgress()))
+          else if (network == null)
+            const Expanded(
+              child: Center(
+                child: FAlert(
+                  title: Text('اختر طلبًا لمراجعته'),
+                  subtitle: Text(
+                    'ستظهر هنا بيانات الشبكة وقرار المراجعة والإجراءات المرتبطة بها.',
+                  ),
+                ),
+              ),
+            )
+          else ...[
+            Row(
+              children: [
+                FAvatar(
+                  image: network!.logoUrl == null
+                      ? null
+                      : NetworkImage(network!.logoUrl!),
+                  child: Text(
+                    network!.name.isEmpty ? 'N' : network!.name.characters.first,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        network!.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        network!.holderName ?? 'بيانات المالك غير متاحة',
+                        style: context.theme.typography.body.sm.copyWith(
+                          color: context.theme.colors.mutedForeground,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (errorMessage != null) ...[
+              const SizedBox(height: 12),
+              FAlert(
+                variant: FAlertVariant.destructive,
+                title: const Text('تعذر تنفيذ الإجراء'),
+                subtitle: Text(errorMessage!),
+              ),
+            ],
+            if (operationMessage != null) ...[
+              const SizedBox(height: 12),
+              FAlert(
+                title: const Text('تم تحديث حالة الطلب'),
+                subtitle: Text(operationMessage!),
+                icon: const Icon(FIcons.checkCircle2),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Expanded(
+              child: FTabs(
+                scrollable: true,
+                children: [
+                  FTabEntry(
+                    label: const Text('بيانات الطلب'),
+                    child: PlatformNetworkProfileTab(network: network!),
+                  ),
+                  FTabEntry(
+                    label: const Text('قرار المراجعة'),
+                    child: PlatformNetworkDecisionTab(network: network!),
+                  ),
+                  FTabEntry(
+                    label: const Text('الوضع التجاري'),
+                    child: PlatformNetworkCommercialTab(network: network!),
+                  ),
+                ],
+              ),
+            ),
+            if (network!.status == 'PENDING' && (canApprove || canReject)) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (canReject)
+                    Expanded(
+                      child: FButton(
+                        variant: FButtonVariant.destructive,
+                        onPress: isProcessing ? null : onReject,
+                        child: const Text('رفض الطلب'),
+                      ),
+                    ),
+                  if (canReject && canApprove) const SizedBox(width: 10),
+                  if (canApprove)
+                    Expanded(
+                      child: FButton(
+                        onPress: isProcessing ? null : onApprove,
+                        child: const Text('اعتماد الشبكة'),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            if (network!.status == 'ACTIVE') ...[
+              const SizedBox(height: 12),
+              FAlert(
+                title: const Text('الشبكة معتمدة ونشطة'),
+                subtitle: const Text(
+                  'تم تفعيل الشبكة ومالكها وأجهزته وإعدادات الشبكة الأساسية. لم يبدأ اشتراك أو تجربة تلقائيًا.',
+                ),
+                icon: const Icon(FIcons.checkCircle2),
+              ),
+            ],
+          ],
+        ],
+      ),
+    ),
+  );
+}
