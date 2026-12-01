@@ -100,7 +100,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           children: [
             if (canReviewNetworks)
               ForuiButton(
-                variant: FButtonVariant.primary,
+                variant: ForuiButtonVariant.primary,
                 onPress: onOpenNetworkReview,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -109,7 +109,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
                     if (pendingNetworkCount > 0) ...[
                       const SizedBox(width: 8),
                       ForuiBadge(
-                        variant: FBadgeVariant.secondary,
+                        variant: ForuiBadgeVariant.secondary,
                         child: Text(pendingNetworkCount.toString()),
                       ),
                     ],
@@ -119,8 +119,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             ...periodOptions.map(
               (option) => ForuiButton(
                 variant: selectedPeriod == option.period
-                    ? FButtonVariant.primary
-                    : FButtonVariant.outline,
+                    ? ForuiButtonVariant.primary
+                    : ForuiButtonVariant.outline,
                 onPress: () => onPeriodChanged(option.period),
                 child: Text(option.label),
               ),
@@ -130,14 +130,14 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
           ForuiAlert(
-            variant: FAlertVariant.destructive,
+            variant: ForuiAlertVariant.destructive,
             title: const Text('تعذر تحديث البيانات'),
             subtitle: Text(errorMessage!),
           ),
         ],
         if (isRefreshing) ...[
           const SizedBox(height: 12),
-          const FProgress(),
+          const ForuiProgress(),
         ],
         if (entityMetrics.isNotEmpty) ...[
           const SizedBox(height: 22),
