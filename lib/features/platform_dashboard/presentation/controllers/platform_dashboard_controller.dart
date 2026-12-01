@@ -146,7 +146,7 @@ class PlatformDashboardController extends GetxController {
           variant: DashboardMetricVariant.standard,
           tone: DashboardMetricTone.primary,
           description:
-              'الإجمالي: ${metrics.sales!.totalAmount} ر.ي • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
+              'الفواتير: ${metrics.sales!.invoiceCount} • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
         ),
       );
     }
@@ -158,7 +158,7 @@ class PlatformDashboardController extends GetxController {
           value: metrics.expenses!.count.toString(),
           variant: DashboardMetricVariant.standard,
           tone: DashboardMetricTone.danger,
-          description: 'الإجمالي: ${metrics.expenses!.totalAmount} ر.ي',
+          description: 'عدد المصروفات: ${metrics.expenses!.count}',
         ),
       );
     }
