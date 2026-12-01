@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_pending_networks_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_review_use_case.dart';
@@ -15,6 +16,7 @@ class PlatformNetworkReviewController extends GetxController {
     this._approveNetwork,
     this._rejectNetwork,
     this._capabilities,
+    this.commercialController,
   );
 
   final GetPendingNetworksUseCase _getPendingNetworks;
@@ -22,6 +24,7 @@ class PlatformNetworkReviewController extends GetxController {
   final ApprovePlatformNetworkUseCase _approveNetwork;
   final RejectPlatformNetworkUseCase _rejectNetwork;
   final PlatformCapabilityService _capabilities;
+  final PlatformNetworkCommercialController commercialController;
 
   final RxList<PlatformNetworkReviewEntity> pendingNetworks =
       <PlatformNetworkReviewEntity>[].obs;
@@ -50,6 +53,7 @@ class PlatformNetworkReviewController extends GetxController {
   bool get canView => _capabilities.can('networks.view');
   bool get canApprove => _capabilities.can('networks.approve');
   bool get canReject => _capabilities.can('networks.reject');
+  bool get canViewBilling => _capabilities.can('billing.view');
   bool get canSubmitRejection =>
       canReject &&
       selectedNetwork.value?.status == 'PENDING' &&
@@ -128,6 +132,12 @@ class PlatformNetworkReviewController extends GetxController {
       selectedNetwork.value = network;
       rejectionReasonController.clear();
       rejectionReason.value = '';
+      if (network.status == 'ACTIVE' && canViewBilling) {
+        await commercialController.load(network.id);
+      } else {
+        commercialController.clear();
+      }
+      rejectionReason.value = '';
     } catch (error) {
       if (isClosed || generation != _detailGeneration) return;
       operationError.value = AppException.sanitizeMessage(
@@ -175,6 +185,7 @@ class PlatformNetworkReviewController extends GetxController {
       if (isClosed) return;
 
       selectedNetwork.value = approved;
+      if (canViewBilling) await commercialController.load(approved.id, force: true);
       operationMessage.value =
           'تم اعتماد الشبكة وتفعيل حسابها. لم يبدأ اشتراك أو تجربة تلقائيًا.';
       _currentCursor = null;
