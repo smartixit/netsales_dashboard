@@ -182,8 +182,14 @@ class MyApp extends StatelessWidget {
           return GetMaterialApp(
             title: AppConstants.appNameEn,
             debugShowCheckedModeBanner: false,
-            theme: AppThemes.light,
-            darkTheme: AppThemes.dark,
+            theme: NetSalesDashboardThemeAdapter.withDashboardExtensions(
+              base: AppThemes.light,
+              colors: AppColors.lightColors,
+            ),
+            darkTheme: NetSalesDashboardThemeAdapter.withDashboardExtensions(
+              base: AppThemes.dark,
+              colors: AppColors.darkColors,
+            ),
             themeMode: themeService.themeMode,
             initialBinding: InitialBinding(),
             initialRoute: AppPages.initial,
@@ -225,9 +231,7 @@ class MyApp extends StatelessWidget {
                           ? FThemes.dark
                           : FThemes.light;
                       return mui.Theme(
-                        data: NetSalesDashboardThemeAdapter.toMaterialTheme(
-                          foruiTheme,
-                        ),
+                        data: foruiTheme.toApproximateMaterialTheme(),
                         child: FTheme(
                           data: foruiTheme,
                           textDirection: TextDirection.rtl,
