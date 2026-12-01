@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_review_controller.dart';
@@ -38,6 +39,8 @@ class PlatformDashboardController extends GetxController {
   final RxBool isRefreshing = false.obs;
   final RxBool isLoggingOut = false.obs;
   final RxBool isNetworkReviewOpen = false.obs;
+  final RxBool showTrendDataTable = false.obs;
+  final ChartController trendChartController = ChartController();
   final RxnString errorMessage = RxnString();
 
   int _requestGeneration = 0;
@@ -217,6 +220,80 @@ class PlatformDashboardController extends GetxController {
     _ => key,
   };
 
+
+
+  ChartDefinition get trendChartDefinition {
+    final charts = overview.value?.charts;
+    if (charts == null) {
+      return const ChartDefinition(
+        family: ChartFamily.cartesian,
+        type: ChartType.splineArea,
+        series: [],
+        state: ChartState.empty,
+        stateMessage: 'لا توجد بيانات للفترة المحددة.',
+      );
+    }
+
+    final series = <ChartSeries>[
+      if (charts.subscriptionTrend.isNotEmpty)
+        ChartSeries(
+          id: 'subscription-trend',
+          name: 'اشتراكات جديدة',
+          opacity: 0.24,
+          strokeWidth: 2.5,
+          data: charts.subscriptionTrend
+              .map(
+                (point) => ChartDataPoint(x: point.label, y: point.value),
+              )
+              .toList(growable: false),
+        ),
+      if (charts.operationalActivity.isNotEmpty)
+        ChartSeries(
+          id: 'platform-activity',
+          name: _platformCapabilities.can('system_logs.view')
+              ? 'نشاط سجلات النظام'
+              : 'نشاط الدعم',
+          opacity: 0.18,
+          strokeWidth: 2.3,
+          data: charts.operationalActivity
+              .map(
+                (point) => ChartDataPoint(x: point.label, y: point.value),
+              )
+              .toList(growable: false),
+        ),
+    ];
+
+    return ChartDefinition(
+      family: ChartFamily.cartesian,
+      type: ChartType.splineArea,
+      series: series,
+      options: ChartOptions(
+        xAxis: const ChartAxisConfig(
+          kind: ChartAxisKind.category,
+          labelRotation: -35,
+        ),
+        yAxis: const ChartAxisConfig(
+          kind: ChartAxisKind.numeric,
+          minimum: 0,
+        ),
+        showLegend: series.length > 1,
+        showTooltip: true,
+        showMarkers: false,
+        enableTrackball: true,
+        enableZoom: true,
+        enablePinching: true,
+        enablePanning: true,
+        zoomMode: ChartZoomMode.horizontal,
+        animationDuration: 520,
+      ),
+      state: series.isEmpty ? ChartState.empty : ChartState.data,
+      stateMessage: 'لا توجد بيانات للفترة المحددة.',
+    );
+  }
+
+  void toggleTrendDataTable() {
+    showTrendDataTable.toggle();
+  }
 
   bool get canReviewNetworks => _platformCapabilities.can('networks.view');
 
