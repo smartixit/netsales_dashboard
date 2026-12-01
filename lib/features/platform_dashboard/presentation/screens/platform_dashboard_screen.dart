@@ -8,6 +8,8 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_approval_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_reject_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_subscription_purchase_dialog.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_trial_approval_dialog.dart';
 
 class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   const PlatformDashboardScreen({super.key});
@@ -65,6 +67,50 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
               controller.networkReviewController.isProcessing.value,
           canApprove: controller.networkReviewController.canApprove,
           canReject: controller.networkReviewController.canReject,
+          canViewBilling: controller.networkReviewController.canViewBilling,
+          commercialController:
+              controller.networkReviewController.commercialController,
+          onCreateSubscriptionRequested: () => showFDialog<void>(
+            context: context,
+            builder: (dialogContext, _, animation) => FDialog(
+              animation: animation,
+              builder: (dialogContext, _) => PlatformSubscriptionPurchaseDialog(
+                networkName: controller.networkReviewController.selectedNetwork.value?.name ?? '—',
+                accountLabel: controller.networkReviewController.commercialController.selectedAccountLabel,
+                planLabel: controller.networkReviewController.commercialController.selectedPlanLabel,
+                priceLabel: controller.networkReviewController.commercialController.selectedPriceLabel,
+                policySummary: controller.networkReviewController.commercialController.hasTrialPolicy
+                    ? '${controller.networkReviewController.commercialController.trialDurationLabel}. ${controller.networkReviewController.commercialController.trialStartTriggerLabel} ${controller.networkReviewController.commercialController.trialManualApprovalLabel} ${controller.networkReviewController.commercialController.trialEndBehaviorLabel}'
+                    : 'لا توجد تجربة تنطبق على هذا السعر. سينشئ محرك Billing الاشتراك والفاتورة وفق القواعد المنشورة.',
+                onCancel: () => Navigator.of(dialogContext).pop(),
+                onConfirm: () async {
+                  await controller.networkReviewController.commercialController.createSubscription();
+                  if (controller.networkReviewController.commercialController.operationError.value == null) {
+                    controller.refreshOverview();
+                    Navigator.of(dialogContext).pop();
+                  }
+                },
+              ),
+            ),
+          ),
+          onApproveTrialRequested: (subscriptionId) => showFDialog<void>(
+            context: context,
+            builder: (dialogContext, _, animation) => FDialog(
+              animation: animation,
+              builder: (dialogContext, _) => PlatformTrialApprovalDialog(
+                planName: controller.networkReviewController.commercialController.trialApprovalPlanName(subscriptionId),
+                impactSummary: controller.networkReviewController.commercialController.trialApprovalImpactLabel(subscriptionId),
+                onCancel: () => Navigator.of(dialogContext).pop(),
+                onConfirm: () async {
+                  await controller.networkReviewController.commercialController.approveTrialForSubscription(subscriptionId);
+                  if (controller.networkReviewController.commercialController.operationError.value == null) {
+                    controller.refreshOverview();
+                    Navigator.of(dialogContext).pop();
+                  }
+                },
+              ),
+            ),
+          ),
           queueError: controller.networkReviewController.errorMessage.value,
           operationError:
               controller.networkReviewController.operationError.value,
