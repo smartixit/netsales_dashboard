@@ -1,166 +1,93 @@
-import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart' as f;
 
 export 'package:forui/forui.dart';
 
-/// NetSales' stable Forui entry point.
+/// NetSales component façade for the pinned Forui 0.27.7 API.
 ///
-/// The aliases below preserve the complete upstream API for advanced use;
-/// the concrete wrappers keep common component construction centralized
-/// without reimplementing or truncating Forui behavior.
+/// These aliases intentionally point to the original Forui implementations.
+/// They preserve every constructor, named constructor, controller, style,
+/// motion, variant and accessibility option supplied by the pinned package.
+/// Feature code imports this façade instead of importing Forui directly.
 
-class ForuiButton extends f.FButton {
-  ForuiButton({
-    required super.onPress,
-    super.variant,
-    super.size,
-    super.style,
-    super.onDisabledPress,
-    super.onLongPress,
-    super.onDoubleTap,
-    super.onSecondaryPress,
-    super.onSecondaryLongPress,
-    super.semanticsLabel,
-    super.semanticsTooltip,
-    super.autofocus,
-    super.focusNode,
-    super.onFocusChange,
-    super.onHoverChange,
-    super.onVariantChange,
-    super.selected,
-    super.shortcuts,
-    super.actions,
-    super.mainAxisSize,
-    super.mainAxisAlignment,
-    super.crossAxisAlignment,
-    super.textBaseline,
-    super.prefixBuilder,
-    super.prefix,
-    super.suffixBuilder,
-    super.suffix,
-    super.builder,
-    super.child,
-    super.key,
-  });
-}
-
-class ForuiAlert extends f.FAlert {
-  const ForuiAlert({
-    required super.title,
-    super.variant,
-    super.style,
-    super.liveRegion,
-    super.clipBehavior,
-    super.icon,
-    super.subtitle,
-    super.key,
-  });
-}
-
-class ForuiCard extends f.FCard {
-  const ForuiCard({
-    super.style,
-    super.clipBehavior,
-    super.builder,
-    super.child,
-    super.key,
-  });
-}
-
-class ForuiBadge extends f.FBadge {
-  ForuiBadge({
-    required super.child,
-    super.variant,
-    super.style,
-    super.key,
-  });
-
-  const ForuiBadge.raw({
-    required super.builder,
-    super.variant,
-    super.style,
-    super.key,
-  }) : super.raw();
-}
-
-class ForuiAvatar extends f.FAvatar {
-  ForuiAvatar({
-    required super.image,
-    super.style,
-    super.size,
-    super.semanticsLabel,
-    super.fallback,
-    super.key,
-  });
-
-  ForuiAvatar.raw({
-    super.child,
-    super.style,
-    super.size,
-    super.key,
-  }) : super.raw();
-}
-
-class ForuiItem extends f.FItem {
-  ForuiItem({
-    required super.title,
-    super.variant,
-    super.style,
-    super.enabled,
-    super.selected,
-    super.semanticsLabel,
-    super.semanticsTooltip,
-    super.semanticsButton,
-    super.semanticsChecked,
-    super.semanticsExpanded,
-    super.semanticsInMutuallyExclusiveGroup,
-    super.autofocus,
-    super.focusNode,
-    super.onFocusChange,
-    super.onHoverChange,
-    super.onVariantChange,
-    super.onPress,
-    super.onLongPress,
-    super.onDoubleTap,
-    super.onSecondaryPress,
-    super.onSecondaryLongPress,
-    super.shortcuts,
-    super.actions,
-    super.prefix,
-    super.subtitle,
-    super.details,
-    super.suffix,
-    super.key,
-  });
-}
-
-class ForuiTabs extends f.FTabs {
-  ForuiTabs({
-    required super.children,
-    super.control,
-    super.scrollable,
-    super.physics,
-    super.contentPhysics,
-    super.style,
-    super.onPress,
-    super.mouseCursor,
-    super.expands,
-    super.key,
-  });
-}
-
-typedef ForuiTabEntry = f.FTabEntry;
-typedef ForuiItemGroup = f.FItemGroup;
-typedef ForuiTextFormField = f.FTextFormField;
-typedef ForuiTextField = f.FTextField;
-typedef ForuiTextFieldControl = f.FTextFieldControl;
-typedef ForuiSelect<T> = f.FSelect<T>;
-typedef ForuiSelectControl<T> = f.FSelectControl<T>;
+// Layout
+typedef ForuiDivider = f.FDivider;
 typedef ForuiResizable = f.FResizable;
 typedef ForuiResizableRegion = f.FResizableRegion;
-typedef ForuiDialog = f.FDialog;
 typedef ForuiScaffold = f.FScaffold;
-typedef ForuiCircularProgress = f.FCircularProgress;
+
+// Form controls
+typedef ForuiAutocomplete = f.FAutocomplete;
+typedef ForuiButton = f.FButton;
+typedef ForuiCheckbox = f.FCheckbox;
+typedef ForuiDateField = f.FDateField;
+typedef ForuiDateTimePicker = f.FDateTimePicker;
+typedef ForuiLabel = f.FLabel;
+typedef ForuiMultiSelect<T> = f.FMultiSelect<T>;
+typedef ForuiOtpField = f.FOtpField;
+typedef ForuiPicker = f.FPicker;
+typedef ForuiRadio = f.FRadio;
+typedef ForuiSelect<T> = f.FSelect<T>;
+typedef ForuiSelectGroup<T> = f.FSelectGroup<T>;
+typedef ForuiSlider = f.FSlider;
+typedef ForuiSwitch = f.FSwitch;
+typedef ForuiTextField = f.FTextField;
+typedef ForuiTextFieldControl = f.FTextFieldControl;
+typedef ForuiTextFormField = f.FTextFormField;
+typedef ForuiTimeField = f.FTimeField;
+typedef ForuiTimePicker = f.FTimePicker;
+
+// Data presentation
 typedef ForuiAccordion = f.FAccordion;
-typedef ForuiAccordionItem = f.FAccordionItem;
 typedef ForuiAccordionControl = f.FAccordionControl;
+typedef ForuiAccordionItem = f.FAccordionItem;
+typedef ForuiAvatar = f.FAvatar;
+typedef ForuiBadge = f.FBadge;
+typedef ForuiCalendar = f.FCalendar;
+typedef ForuiCard = f.FCard;
+typedef ForuiItem = f.FItem;
+typedef ForuiItemGroup = f.FItemGroup;
+typedef ForuiLineCalendar = f.FLineCalendar;
+typedef ForuiSelectTile = f.FSelectTile;
+typedef ForuiSelectTileGroup<T> = f.FSelectTileGroup<T>;
+typedef ForuiTile = f.FTile;
+typedef ForuiTileGroup = f.FTileGroup;
+
+// Navigation
+typedef ForuiBottomNavigationBar = f.FBottomNavigationBar;
+typedef ForuiBottomNavigationBarItem = f.FBottomNavigationBarItem;
+typedef ForuiBreadcrumb = f.FBreadcrumb;
+typedef ForuiHeader = f.FHeader;
+typedef ForuiPagination = f.FPagination;
+typedef ForuiSidebar = f.FSidebar;
+typedef ForuiSidebarGroup = f.FSidebarGroup;
+typedef ForuiSidebarItem = f.FSidebarItem;
+typedef ForuiTabEntry = f.FTabEntry;
+typedef ForuiTabs = f.FTabs;
+
+// Feedback
+typedef ForuiAlert = f.FAlert;
+typedef ForuiCircularProgress = f.FCircularProgress;
+typedef ForuiDeterminateProgress = f.FDeterminateProgress;
+typedef ForuiProgress = f.FProgress;
+
+// Overlays and interaction
+typedef ForuiContextMenu = f.FContextMenu;
+typedef ForuiDialog = f.FDialog;
+typedef ForuiModalSheetRoute<T> = f.FModalSheetRoute<T>;
+typedef ForuiPopover = f.FPopover;
+typedef ForuiPopoverMenu = f.FPopoverMenu;
+typedef ForuiSelectMenuTile<T> = f.FSelectMenuTile<T>;
+typedef ForuiSheets = f.FSheets;
+typedef ForuiToast = f.FToast;
+typedef ForuiToaster = f.FToaster;
+typedef ForuiTooltip = f.FTooltip;
+typedef ForuiTooltipGroup = f.FTooltipGroup;
+
+// Forui variants commonly used in feature presentations.
+typedef ForuiAlertVariant = f.FAlertVariant;
+typedef ForuiBadgeVariant = f.FBadgeVariant;
+typedef ForuiButtonVariant = f.FButtonVariant;
+typedef ForuiButtonSize = f.FButtonSize;
+typedef ForuiItemVariant = f.FItemVariant;
+typedef ForuiSelectControl<T> = f.FSelectControl<T>;
+typedef ForuiMultiValueControl<T> = f.FMultiValueControl<T>;
