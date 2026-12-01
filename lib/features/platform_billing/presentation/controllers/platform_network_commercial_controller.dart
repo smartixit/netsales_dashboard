@@ -1,0 +1,431 @@
+import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
+import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_price_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/approve_platform_trial_redemption_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/create_network_billing_account_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/create_platform_subscription_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_billing_accounts_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_subscriptions_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_platform_billing_currencies_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_platform_subscription_details_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_published_billing_plans_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/preview_platform_trial_eligibility_use_case.dart';
+
+class PlatformNetworkCommercialController extends GetxController {
+  PlatformNetworkCommercialController(
+    this._getAccounts,
+    this._getCurrencies,
+    this._getPlans,
+    this._getSubscriptions,
+    this._createAccount,
+    this._previewTrial,
+    this._createSubscription,
+    this._approveTrial,
+    this._getSubscriptionDetails,
+    this._capabilities,
+  );
+
+  final GetNetworkBillingAccountsUseCase _getAccounts;
+  final GetPlatformBillingCurrenciesUseCase _getCurrencies;
+  final GetPublishedBillingPlansUseCase _getPlans;
+  final GetNetworkSubscriptionsUseCase _getSubscriptions;
+  final CreateNetworkBillingAccountUseCase _createAccount;
+  final PreviewPlatformTrialEligibilityUseCase _previewTrial;
+  final CreatePlatformSubscriptionUseCase _createSubscription;
+  final ApprovePlatformTrialRedemptionUseCase _approveTrial;
+  final GetPlatformSubscriptionDetailsUseCase _getSubscriptionDetails;
+  final PlatformCapabilityService _capabilities;
+
+  final RxList<PlatformBillingAccountEntity> accounts =
+      <PlatformBillingAccountEntity>[].obs;
+  final RxList<PlatformBillingCurrencyEntity> currencies =
+      <PlatformBillingCurrencyEntity>[].obs;
+  final RxList<PlatformBillingPlanEntity> plans =
+      <PlatformBillingPlanEntity>[].obs;
+  final RxList<PlatformSubscriptionEntity> subscriptions =
+      <PlatformSubscriptionEntity>[].obs;
+
+  final Rxn<PlatformBillingAccountEntity> selectedAccount =
+      Rxn<PlatformBillingAccountEntity>();
+  final Rxn<PlatformBillingPlanEntity> selectedPlan =
+      Rxn<PlatformBillingPlanEntity>();
+  final Rxn<PlatformBillingPriceEntity> selectedPrice =
+      Rxn<PlatformBillingPriceEntity>();
+  final Rxn<PlatformTrialEligibilityEntity> trialPreview =
+      Rxn<PlatformTrialEligibilityEntity>();
+  final Rxn<PlatformSubscriptionPurchaseResultEntity> purchaseResult =
+      Rxn<PlatformSubscriptionPurchaseResultEntity>();
+
+  final RxnInt selectedAccountId = RxnInt();
+  final RxnInt selectedCurrencyId = RxnInt();
+  final RxnInt selectedPlanId = RxnInt();
+  final RxnInt selectedPriceId = RxnInt();
+  final RxnString errorMessage = RxnString();
+  final RxnString operationError = RxnString();
+  final RxnString operationMessage = RxnString();
+
+  final RxBool isLoading = false.obs;
+  final RxBool isCreatingAccount = false.obs;
+  final RxBool isPreviewing = false.obs;
+  final RxBool isPurchasing = false.obs;
+  final RxBool isApprovingTrial = false.obs;
+  final RxBool hasLoaded = false.obs;
+
+  int? _networkId;
+  int _loadGeneration = 0;
+
+  bool get canViewBilling => _capabilities.can('billing.view');
+  bool get canCreateAccount => _capabilities.can('billing.create_account');
+  bool get canCreateSubscription =>
+      _capabilities.can('billing.create_subscription');
+  bool get canApproveTrial =>
+      _capabilities.can('billing.approve_trial_redemption');
+
+  Map<String, int> get accountOptions => {
+    for (final account in accounts)
+      '${account.accountNumber} · ${account.currency?.code ?? 'عملة غير محددة'}':
+          account.id,
+  };
+
+  Map<String, int> get currencyOptions => {
+    for (final currency in currencies.where((item) => item.isActive))
+      '${currency.nativeName ?? currency.name} · ${currency.code}':
+          currency.id,
+  };
+
+  List<PlatformBillingPlanEntity> get availablePlans => plans
+      .where(
+        (plan) =>
+            plan.isActive &&
+            plan.versionStatus == 'PUBLISHED' &&
+            plan.prices.any(
+              (price) =>
+                  price.isActive &&
+                  (selectedAccount.value?.currency == null ||
+                      price.currency?.id ==
+                          selectedAccount.value?.currency?.id),
+            ),
+      )
+      .toList(growable: false);
+
+  Map<String, int> get planOptions => {
+    for (final plan in availablePlans)
+      '${plan.name} · الإصدار ${plan.versionNumber ?? '—'}': plan.id,
+  };
+
+  List<PlatformBillingPriceEntity> get availablePrices =>
+      selectedPlan.value?.prices
+          .where(
+            (price) =>
+                price.isActive &&
+                (selectedAccount.value?.currency == null ||
+                    price.currency?.id == selectedAccount.value?.currency?.id),
+          )
+          .toList(growable: false) ??
+      const [];
+
+  Map<String, int> get priceOptions => {
+    for (final price in availablePrices)
+      '${price.unitAmount} ${price.currency?.code ?? ''} · ${price.billingIntervalLabel}':
+          price.id,
+  };
+
+  List<PlatformSubscriptionEntity> get pendingTrialApprovals => subscriptions
+      .where(
+        (subscription) =>
+            subscription.trialRedemptionStatus == 'PENDING_APPROVAL' &&
+            subscription.trialRedemptionId != null,
+      )
+      .toList(growable: false);
+
+  List<String> get purchaseBlockerLabels => (trialPreview.value?.purchaseBlockers ??
+          const <String>[])
+      .map(
+        (blocker) => switch (blocker) {
+          'DUNNING_POLICY_UNAVAILABLE' =>
+            'سياسة معالجة التعثر غير منشورة أو غير مفعلة.',
+          'NETWORK_SUBSCRIPTION_ALREADY_EXISTS' =>
+            'للشبكة اشتراك قائم يمنع إنشاء اشتراك موازٍ.',
+          _ => 'تعذر الشراء بسبب قيد تجاري: $blocker',
+        },
+      )
+      .toList(growable: false);
+
+  Future<void> load(int networkId, {bool force = false}) async {
+    if (!canViewBilling) {
+      clear();
+      return;
+    }
+    if (!force && hasLoaded.value && _networkId == networkId) return;
+
+    final generation = ++_loadGeneration;
+    _networkId = networkId;
+    isLoading.value = true;
+    errorMessage.value = null;
+    operationError.value = null;
+    operationMessage.value = null;
+    selectedAccount.value = null;
+    selectedAccountId.value = null;
+    selectedCurrencyId.value = null;
+    selectedPlan.value = null;
+    selectedPlanId.value = null;
+    selectedPrice.value = null;
+    selectedPriceId.value = null;
+    trialPreview.value = null;
+    purchaseResult.value = null;
+
+    try {
+      final results = await Future.wait<dynamic>([
+        _getAccounts.execute(networkId),
+        _getCurrencies.execute(),
+        _getPlans.execute(),
+        _getSubscriptions.execute(networkId),
+      ]);
+      if (isClosed || generation != _loadGeneration) return;
+
+      accounts.assignAll(results[0] as List<PlatformBillingAccountEntity>);
+      currencies.assignAll(
+        (results[1] as List<PlatformBillingCurrencyEntity>)
+            .where((currency) => currency.isActive),
+      );
+      plans.assignAll(results[2] as List<PlatformBillingPlanEntity>);
+      subscriptions.assignAll(
+        results[3] as List<PlatformSubscriptionEntity>,
+      );
+      hasLoaded.value = true;
+
+      if (accounts.length == 1) {
+        selectAccount(accounts.first.id);
+      }
+    } catch (error) {
+      if (isClosed || generation != _loadGeneration) return;
+      errorMessage.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر تحميل الإعداد التجاري للشبكة.',
+      );
+    } finally {
+      if (!isClosed && generation == _loadGeneration) {
+        isLoading.value = false;
+      }
+    }
+  }
+
+  Future<void> refresh() async {
+    final networkId = _networkId;
+    if (networkId == null) return;
+    await load(networkId, force: true);
+  }
+
+  void selectCurrency(int? currencyId) {
+    selectedCurrencyId.value = currencyId;
+  }
+
+  void selectAccount(int? accountId) {
+    selectedAccount.value = accounts
+        .where((account) => account.id == accountId)
+        .firstOrNull;
+    selectedAccountId.value = selectedAccount.value?.id;
+    selectedPlan.value = null;
+    selectedPlanId.value = null;
+    selectedPrice.value = null;
+    selectedPriceId.value = null;
+    trialPreview.value = null;
+    purchaseResult.value = null;
+  }
+
+  void selectPlan(int? planId) {
+    selectedPlan.value = availablePlans
+        .where((plan) => plan.id == planId)
+        .firstOrNull;
+    selectedPlanId.value = selectedPlan.value?.id;
+    selectedPrice.value = null;
+    selectedPriceId.value = null;
+    trialPreview.value = null;
+    purchaseResult.value = null;
+  }
+
+  Future<void> selectPrice(int? priceId) async {
+    selectedPrice.value = availablePrices
+        .where((price) => price.id == priceId)
+        .firstOrNull;
+    selectedPriceId.value = selectedPrice.value?.id;
+    trialPreview.value = null;
+    purchaseResult.value = null;
+
+    if (selectedPrice.value == null || selectedAccount.value == null) return;
+    await previewSelectedPrice();
+  }
+
+  Future<void> createAccount() async {
+    final networkId = _networkId;
+    final currencyId = selectedCurrencyId.value;
+    if (networkId == null ||
+        currencyId == null ||
+        !canCreateAccount ||
+        isCreatingAccount.value) {
+      return;
+    }
+
+    try {
+      isCreatingAccount.value = true;
+      operationError.value = null;
+      operationMessage.value = null;
+
+      final account = await _createAccount.execute(
+        networkId: networkId,
+        currencyId: currencyId,
+      );
+      if (isClosed) return;
+
+      if (!accounts.any((item) => item.id == account.id)) {
+        accounts.add(account);
+      }
+      selectedAccount.value = account;
+      selectedAccountId.value = account.id;
+      selectedCurrencyId.value = account.currency?.id ?? currencyId;
+      operationMessage.value = 'تم إنشاء حساب الفوترة أو استرجاع الحساب الموجود.';
+    } catch (error) {
+      if (isClosed) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر إنشاء حساب الفوترة.',
+      );
+    } finally {
+      if (!isClosed) isCreatingAccount.value = false;
+    }
+  }
+
+  Future<void> previewSelectedPrice() async {
+    final account = selectedAccount.value;
+    final price = selectedPrice.value;
+    if (account == null || price == null || !canViewBilling) return;
+
+    try {
+      isPreviewing.value = true;
+      operationError.value = null;
+      operationMessage.value = null;
+
+      trialPreview.value = await _previewTrial.execute(
+        billingAccountId: account.id,
+        priceId: price.id,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر معاينة أهلية التجربة وجاهزية الشراء.',
+      );
+    } finally {
+      if (!isClosed) isPreviewing.value = false;
+    }
+  }
+
+  Future<void> createSubscription() async {
+    final account = selectedAccount.value;
+    final price = selectedPrice.value;
+    final preview = trialPreview.value;
+    if (account == null ||
+        price == null ||
+        preview == null ||
+        !preview.purchaseReady ||
+        !canCreateSubscription ||
+        isPurchasing.value) {
+      return;
+    }
+
+    try {
+      isPurchasing.value = true;
+      operationError.value = null;
+      operationMessage.value = null;
+
+      final result = await _createSubscription.execute(
+        billingAccountId: account.id,
+        priceId: price.id,
+      );
+      if (isClosed) return;
+
+      purchaseResult.value = result;
+      subscriptions.removeWhere((item) => item.id == result.subscription.id);
+      subscriptions.insert(0, result.subscription);
+      operationMessage.value = result.invoice != null
+          ? 'تم إنشاء الاشتراك وإصدار الفاتورة وفق استجابة محرك Billing.'
+          : 'تم إنشاء الاشتراك وفق سياسة التجربة المعتمدة.';
+      trialPreview.value = null;
+    } catch (error) {
+      if (isClosed) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر إنشاء الاشتراك.',
+      );
+    } finally {
+      if (!isClosed) isPurchasing.value = false;
+    }
+  }
+
+  Future<void> approveTrialForSubscription(int subscriptionId) async {
+    final subscription = subscriptions
+        .where((item) => item.id == subscriptionId)
+        .firstOrNull;
+    final redemptionId = subscription?.trialRedemptionId;
+    if (redemptionId == null ||
+        subscription?.trialRedemptionStatus != 'PENDING_APPROVAL' ||
+        !canApproveTrial ||
+        isApprovingTrial.value) {
+      return;
+    }
+
+    try {
+      isApprovingTrial.value = true;
+      operationError.value = null;
+      operationMessage.value = null;
+
+      await _approveTrial.execute(redemptionId);
+      final details = await _getSubscriptionDetails.execute(subscriptionId);
+      if (isClosed) return;
+
+      purchaseResult.value = details;
+      subscriptions.removeWhere((item) => item.id == subscriptionId);
+      subscriptions.insert(0, details.subscription);
+      operationMessage.value =
+          'تم اعتماد طلب التجربة. حالة الاشتراك وتوقيت بدء التجربة يعكسان نتيجة الخادم.';
+    } catch (error) {
+      if (isClosed) return;
+      operationError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر اعتماد طلب التجربة.',
+      );
+    } finally {
+      if (!isClosed) isApprovingTrial.value = false;
+    }
+  }
+
+  void clear() {
+    _loadGeneration++;
+    _networkId = null;
+    accounts.clear();
+    currencies.clear();
+    plans.clear();
+    subscriptions.clear();
+    selectedAccount.value = null;
+    selectedAccountId.value = null;
+    selectedCurrencyId.value = null;
+    selectedPlan.value = null;
+    selectedPlanId.value = null;
+    selectedPrice.value = null;
+    selectedPriceId.value = null;
+    trialPreview.value = null;
+    purchaseResult.value = null;
+    errorMessage.value = null;
+    operationError.value = null;
+    operationMessage.value = null;
+    isLoading.value = false;
+    hasLoaded.value = false;
+  }
+}
