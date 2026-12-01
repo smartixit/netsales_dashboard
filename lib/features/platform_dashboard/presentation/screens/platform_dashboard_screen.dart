@@ -13,10 +13,17 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   Widget build(BuildContext context) => Obx(() {
     final data = controller.overview.value;
     if (data == null && controller.isLoading.value) {
-      return const PlatformDashboardShell(child: PlatformDashboardSkeleton());
+      return PlatformDashboardShell(
+        sidebarCollapsed: controller.sidebarCollapsed.value,
+        onSidebarCollapsedChanged: controller.setSidebarCollapsed,
+        child: const PlatformDashboardSkeleton(),
+      );
     }
     if (data == null && controller.errorMessage.value != null) {
-      return PlatformDashboardShell(child: Center(
+      return PlatformDashboardShell(
+        sidebarCollapsed: controller.sidebarCollapsed.value,
+        onSidebarCollapsedChanged: controller.setSidebarCollapsed,
+        child: Center(
         child: CustomStateView.error(
           title: 'تعذر تحميل لوحة المنصة',
           subtitle: controller.errorMessage.value,
@@ -25,6 +32,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
       ));
     }
     return PlatformDashboardShell(
+      sidebarCollapsed: controller.sidebarCollapsed.value,
+      onSidebarCollapsedChanged: controller.setSidebarCollapsed,
       child: PlatformDashboardOverviewContent(
         overview: data,
         metrics: controller.metricCards,
