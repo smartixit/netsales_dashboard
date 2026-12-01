@@ -27,7 +27,10 @@ class PlatformSubscriptionModel extends PlatformSubscriptionEntity {
     required super.events,
   });
 
-  factory PlatformSubscriptionModel.fromJson(dynamic value) {
+  factory PlatformSubscriptionModel.fromJson(
+    dynamic value, {
+    dynamic eventsValue,
+  }) {
     final json = JsonParser.map(value);
     final plan = JsonParser.map(json['plan']);
     final currency = JsonParser.map(json['currency']);
@@ -72,7 +75,7 @@ class PlatformSubscriptionModel extends PlatformSubscriptionEntity {
           : BillingTrialEndBehavior.fromWire(
               JsonParser.nullableString(policy['end_behavior']),
             ),
-      events: JsonParser.list(json['events'])
+      events: JsonParser.list(eventsValue ?? json['events'])
           .map((item) {
             final event = JsonParser.map(item);
             return PlatformSubscriptionEventEntity(
