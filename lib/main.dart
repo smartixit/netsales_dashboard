@@ -35,6 +35,7 @@ import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/adapters/netsales_dashboard_theme_adapter.dart';
 import 'package:netsales_dashboard/widgets/interactions/custome_theme_switcher.dart';
 import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
 
@@ -224,7 +225,9 @@ class MyApp extends StatelessWidget {
                           ? FThemes.dark
                           : FThemes.light;
                       return mui.Theme(
-                        data: foruiTheme.toApproximateMaterialTheme(),
+                        data: NetSalesDashboardThemeAdapter.toMaterialTheme(
+                          foruiTheme,
+                        ),
                         child: FTheme(
                           data: foruiTheme,
                           textDirection: TextDirection.rtl,
