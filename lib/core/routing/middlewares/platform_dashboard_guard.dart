@@ -31,7 +31,7 @@ class PlatformDashboardGuard extends GetMiddleware {
         user?.roleScope != RoleScope.platform) {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
-    if (!PermissionService.to.can(AppPermissions.dashboardView)) {
+    if (!PermissionService.to.canPlatform(AppPermissions.dashboardView)) {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
     return null;
