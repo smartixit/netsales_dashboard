@@ -9,6 +9,8 @@ class DashboardSidebar extends StatelessWidget {
     required this.selectedNavigationId,
     required this.onNavigationSelected,
     this.collapsed = false,
+    this.expandedWidth = 264,
+    this.collapsedWidth = 76,
     this.onCollapsedChanged,
     this.header,
     this.footer,
@@ -21,6 +23,8 @@ class DashboardSidebar extends StatelessWidget {
   final String? selectedNavigationId;
   final ValueChanged<String> onNavigationSelected;
   final bool collapsed;
+  final double expandedWidth;
+  final double collapsedWidth;
   final ValueChanged<bool>? onCollapsedChanged;
   final Widget? header;
   final Widget? footer;
@@ -40,7 +44,7 @@ class DashboardSidebar extends StatelessWidget {
 
     return FSidebar(
       style: FSidebarStyleDelta.delta(
-        constraints: BoxConstraints.tightFor(width: collapsed ? 76 : 264),
+        constraints: BoxConstraints.tightFor(width: collapsed ? collapsedWidth : expandedWidth),
       ),
       header: header,
       footer: footer,
