@@ -185,8 +185,9 @@ class PlatformNetworkCommercialController extends GetxController {
       trialPreview.value?.trialPolicy != null;
 
   String get trialEligibilityLabel => switch (trialPreview.value?.trialReasonCode) {
-    null when trialPreview.value?.trialEligible == true =>
+    null when hasTrialPolicy =>
       'هذه الشبكة مؤهلة للتجربة وفق السياسة المنشورة.',
+    null => 'لم يُرجع محرك Billing سياسة تجربة قابلة للتطبيق.',
     'TRIAL_ALREADY_REDEEMED' =>
       'سبق استخدام أهلية التجربة لهذا الحساب وفق سجل Billing.',
     'TRIAL_DISABLED' => 'لا توجد سياسة تجربة فعالة لهذا السعر.',
