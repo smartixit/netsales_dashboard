@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:forui_assets/forui_assets.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
+import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/widgets/charts/adapters/netsales_charts_theme_adapter.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
