@@ -16,6 +16,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
       return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
+        onLogout: controller.logout,
+        onOverviewSelected: controller.refreshOverview,
+        isLoggingOut: controller.isLoggingOut.value,
         child: const PlatformDashboardSkeleton(),
       );
     }
@@ -23,6 +26,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
       return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
+        onLogout: controller.logout,
+        onOverviewSelected: controller.refreshOverview,
+        isLoggingOut: controller.isLoggingOut.value,
         child: Center(
           child: CustomStateView.error(
             title: 'تعذر تحميل لوحة المنصة',
@@ -35,6 +41,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
     return PlatformDashboardShell(
       sidebarCollapsed: controller.sidebarCollapsed.value,
       onSidebarCollapsedChanged: controller.setSidebarCollapsed,
+      onLogout: controller.logout,
+      onOverviewSelected: controller.refreshOverview,
+      isLoggingOut: controller.isLoggingOut.value,
       child: PlatformDashboardOverviewContent(
         overview: data,
         metrics: controller.metricCards,
