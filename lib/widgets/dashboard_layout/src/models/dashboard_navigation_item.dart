@@ -23,6 +23,10 @@ class DashboardNavigationItem {
   final List<DashboardNavigationItem> children;
 
   bool get hasChildren => children.isNotEmpty;
+
+  /// Returns whether this item or one of its descendants matches [targetId].
+  bool containsId(String targetId) =>
+      id == targetId || children.any((child) => child.containsId(targetId));
 }
 
 @immutable
