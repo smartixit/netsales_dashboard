@@ -217,7 +217,7 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
               ...mui.GlobalMaterialLocalizations.delegates,
               FormBuilderLocalizations.delegate,
-              FLocalizations.delegate,
+              ForuiLocalizations.delegate,
             ],
             textDirection: TextDirection.rtl,
             builder: (ctx, appChild) {
@@ -237,15 +237,15 @@ class MyApp extends StatelessWidget {
                     builder: (_) {
                       final foruiTheme =
                           Theme.brightnessOf(ctx) == Brightness.dark
-                          ? FThemes.dark
-                          : FThemes.light;
+                          ? ForuiThemes.dark
+                          : ForuiThemes.light;
                       return mui.Theme(
                         data: foruiTheme.toApproximateMaterialTheme(),
-                        child: FTheme(
+                        child: ForuiTheme(
                           data: foruiTheme,
                           textDirection: TextDirection.rtl,
-                          child: FToaster(
-                            child: FTooltipGroup(
+                          child: ForuiToaster(
+                            child: ForuiTooltipGroup(
                               child: CustomThemeSwitcher(
                                 child: appChild ?? const SizedBox.shrink(),
                               ),
