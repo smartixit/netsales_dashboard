@@ -13,7 +13,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/domain/usecases/g
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
 
@@ -109,19 +109,16 @@ class PlatformDashboardController extends GetxController {
     ),
   ];
 
-  List<DashboardMetricData> get entityMetricCards {
+  List<PlatformDashboardMetricViewData> get entityMetricCards {
     final metrics = overview.value?.metrics;
     if (metrics == null) return const [];
 
-    final result = <DashboardMetricData>[];
+    final result = <PlatformDashboardMetricViewData>[];
     if (metrics.networks != null) {
       result.add(
-        DashboardMetricData(
-          id: 'networks',
+        PlatformDashboardMetricViewData(
           title: 'الشبكات',
           value: metrics.networks!.total.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.primary,
           description:
               'النشطة: ${metrics.networks!.active} • قيد المراجعة: ${metrics.networks!.pending}',
         ),
@@ -129,12 +126,9 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.pos != null) {
       result.add(
-        DashboardMetricData(
-          id: 'pos',
+        PlatformDashboardMetricViewData(
           title: 'نقاط البيع',
           value: metrics.pos!.total.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.info,
           description:
               'النشطة: ${metrics.pos!.active} • قيد المراجعة: ${metrics.pos!.pending}',
         ),
@@ -142,12 +136,9 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.subscriptions != null) {
       result.add(
-        DashboardMetricData(
-          id: 'subscriptions',
+        PlatformDashboardMetricViewData(
           title: 'الاشتراكات',
           value: metrics.subscriptions!.total.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.success,
           description:
               'النشطة: ${metrics.subscriptions!.active} • تنتهي خلال 7 أيام: ${metrics.subscriptions!.expiringWithin7Days}',
         ),
@@ -155,12 +146,9 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.support != null) {
       result.add(
-        DashboardMetricData(
-          id: 'support',
+        PlatformDashboardMetricViewData(
           title: 'تذاكر الدعم',
           value: metrics.support!.totalTickets.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.warning,
           description: 'رسائل غير مقروءة: ${metrics.support!.unreadMessages}',
         ),
       );
@@ -168,20 +156,17 @@ class PlatformDashboardController extends GetxController {
     return result;
   }
 
-  List<DashboardMetricData> get financialMetricCards {
+  List<PlatformDashboardMetricViewData> get financialMetricCards {
     final metrics = overview.value?.metrics;
     if (metrics == null) return const [];
 
-    final result = <DashboardMetricData>[];
+    final result = <PlatformDashboardMetricViewData>[];
     if (metrics.sales != null) {
       result.add(
-        DashboardMetricData(
-          id: 'sales',
+        PlatformDashboardMetricViewData(
           title: 'قيمة المبيعات',
           value: metrics.sales!.totalAmount,
           unit: 'ر.ي',
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.primary,
           description:
               'الفواتير: ${metrics.sales!.invoiceCount} • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
         ),
@@ -189,13 +174,10 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.expenses != null) {
       result.add(
-        DashboardMetricData(
-          id: 'expenses',
+        PlatformDashboardMetricViewData(
           title: 'إجمالي المصروفات',
           value: metrics.expenses!.totalAmount,
           unit: 'ر.ي',
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.danger,
           description: 'عدد المصروفات: ${metrics.expenses!.count}',
         ),
       );
