@@ -81,7 +81,7 @@ abstract final class NetSalesDashboardThemeAdapter {
 
     return base.copyWith(
       extensions: [
-        ...base.extensions,
+        ...base.extensions.values,
         dashboardMetrics,
         charts,
       ],
