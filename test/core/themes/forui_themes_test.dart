@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/themes/app_breakpoints.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -53,9 +52,9 @@ void main() {
     test('Forui style preserves NetSales radius and page padding tokens', () {
       final style = AppForuiThemes.lightDesktop.style;
 
-      expect(style.borderRadius.sm, BorderRadius.circular(AppRadius.sm));
-      expect(style.borderRadius.md, BorderRadius.circular(AppRadius.md));
-      expect(style.borderRadius.lg, BorderRadius.circular(AppRadius.lg));
+      expect(style.borderRadius.sm, BorderRadius.circular(8));
+      expect(style.borderRadius.md, BorderRadius.circular(12));
+      expect(style.borderRadius.lg, BorderRadius.circular(16));
       expect(
         style.pagePadding,
         const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
