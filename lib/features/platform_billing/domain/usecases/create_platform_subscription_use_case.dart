@@ -1,3 +1,4 @@
+import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/repositories/platform_billing_repository.dart';
 
