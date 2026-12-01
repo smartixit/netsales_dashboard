@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
+import 'package:forui_assets/forui_assets.dart';
 
 import '../config/dashboard_layout_config.dart';
 import '../models/dashboard_breadcrumb.dart';
 import '../models/dashboard_navigation_item.dart';
 import '../models/dashboard_user_profile.dart';
-import '../theme/dashboard_layout_theme.dart';
 import '../widgets/dashboard_page_header.dart';
 import '../widgets/dashboard_sidebar.dart';
 import '../widgets/dashboard_topbar.dart';
@@ -59,121 +60,74 @@ class DashboardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < config.mobileBreakpoint;
-        final theme = DashboardLayoutTheme.of(context);
-        final sidebar = DashboardSidebar(
-          navigation: navigation,
-          selectedNavigationId: selectedNavigationId,
-          onNavigationSelected: onNavigationSelected,
-          collapsed: sidebarCollapsed,
-          onCollapsedChanged: onSidebarCollapsedChanged,
-          header: sidebarHeader,
-          footer: sidebarFooter,
-          expandedGroupIds: expandedGroupIds,
-          onGroupExpansionChanged: onGroupExpansionChanged,
-        );
-        return Scaffold(
-          backgroundColor: theme.contentBackground,
-          drawer: isCompact
-              ? Drawer(
-                  width: config.expandedSidebarWidth,
-                  child: SafeArea(child: sidebar),
-                )
-              : null,
-          body: SafeArea(
-            child: Row(
-              children: [
-                if (!isCompact)
-                  AnimatedContainer(
-                    duration: theme.motionDuration,
-                    curve: theme.motionCurve,
-                    width: sidebarCollapsed
-                        ? config.collapsedSidebarWidth
-                        : config.expandedSidebarWidth,
-                    child: sidebar,
-                  ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      DashboardTopbar(
-                        height: config.topbarHeight,
-                        leading: isCompact
-                            ? Builder(
-                                builder: (context) => IconButton(
-                                  tooltip: MaterialLocalizations.of(context)
-                                      .openAppDrawerTooltip,
-                                  onPressed: () =>
-                                      Scaffold.of(context).openDrawer(),
-                                  icon: const Icon(Icons.menu_rounded),
-                                ),
-                              )
-                            : topbarLeading ??
-                                  (onSidebarCollapsedChanged == null
-                                      ? null
-                                      : IconButton(
-                                          tooltip: sidebarCollapsed
-                                              ? 'Expand navigation'
-                                              : 'Collapse navigation',
-                                          onPressed: () =>
-                                              onSidebarCollapsedChanged!(
-                                                !sidebarCollapsed,
-                                              ),
-                                          icon: Icon(
-                                            sidebarCollapsed
-                                                ? Icons.menu_open_rounded
-                                                : Icons.menu_rounded,
-                                          ),
-                                        )),
-                        search: search,
-                        notifications: notifications,
-                        actions: topbarActions,
-                        profile: profile,
-                        onProfileTap: onProfileTap,
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.all(
-                            config.contentPadding ?? theme.contentPadding,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.topCenter,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth:
-                                    config.maxContentWidth ?? double.infinity,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (config.showBreadcrumbs &&
-                                      breadcrumbs.isNotEmpty)
-                                    _BreadcrumbRow(
-                                      breadcrumbs: breadcrumbs,
-                                      onTap: onBreadcrumbTap,
-                                    ),
-                                  if (pageHeader != null) ...[
-                                    const SizedBox(height: 12),
-                                    DashboardPageHeader(data: pageHeader!),
-                                  ],
-                                  if (pageHeader != null)
-                                    const SizedBox(height: 20),
-                                  content ?? child,
-                                ],
-                              ),
-                            ),
-                          ),
+    return FScaffold(
+      childPad: false,
+      sidebar: DashboardSidebar(
+        navigation: navigation,
+        selectedNavigationId: selectedNavigationId,
+        onNavigationSelected: onNavigationSelected,
+        collapsed: sidebarCollapsed,
+        onCollapsedChanged: onSidebarCollapsedChanged,
+        header: sidebarHeader,
+        footer: sidebarFooter,
+        expandedGroupIds: expandedGroupIds,
+        onGroupExpansionChanged: onGroupExpansionChanged,
+      ),
+      child: Column(
+        children: [
+          DashboardTopbar(
+            height: config.topbarHeight,
+            leading: topbarLeading ??
+                (onSidebarCollapsedChanged == null
+                    ? null
+                    : FButton.icon(
+                        variant: FButtonVariant.ghost,
+                        onPress: () => onSidebarCollapsedChanged!(
+                          !sidebarCollapsed,
                         ),
-                      ),
+                        child: Icon(
+                          sidebarCollapsed
+                              ? FLucideIcons.panelLeftOpen
+                              : FLucideIcons.panelLeftClose,
+                        ),
+                      )),
+            search: search,
+            notifications: notifications,
+            actions: topbarActions,
+            profile: profile,
+            onProfileTap: onProfileTap,
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(config.contentPadding ?? 28),
+              child: Align(
+                alignment: AlignmentDirectional.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: config.maxContentWidth ?? double.infinity,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (config.showBreadcrumbs && breadcrumbs.isNotEmpty)
+                        _BreadcrumbRow(
+                          breadcrumbs: breadcrumbs,
+                          onTap: onBreadcrumbTap,
+                        ),
+                      if (pageHeader != null) ...[
+                        const SizedBox(height: 12),
+                        DashboardPageHeader(data: pageHeader!),
+                        const SizedBox(height: 20),
+                      ],
+                      content ?? child,
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -185,59 +139,63 @@ class _BreadcrumbRow extends StatelessWidget {
   final ValueChanged<String>? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      children: [
-        for (var index = 0; index < breadcrumbs.length; index++) ...[
-          if (index > 0)
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_right_rounded
-                  : Icons.chevron_right_rounded,
-              size: 16,
-              color: scheme.onSurfaceVariant,
-            ),
-          InkWell(
-            onTap:
-                breadcrumbs[index].enabled &&
-                    breadcrumbs[index].id != null &&
-                    onTap != null
-                ? () => onTap!(breadcrumbs[index].id!)
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (breadcrumbs[index].icon != null) ...[
-                    Icon(
-                      breadcrumbs[index].icon,
-                      size: 14,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Text(
-                    breadcrumbs[index].label,
-                    style: style?.copyWith(
-                      color: index == breadcrumbs.length - 1
-                          ? scheme.onSurface
-                          : scheme.onSurfaceVariant,
-                      fontWeight: index == breadcrumbs.length - 1
-                          ? FontWeight.w600
-                          : FontWeight.normal,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+  Widget build(BuildContext context) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 4,
+    children: [
+      for (var index = 0; index < breadcrumbs.length; index++) ...[
+        if (index > 0)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 3),
+            child: Icon(FLucideIcons.chevronLeft, size: 14),
           ),
-        ],
+        if (breadcrumbs[index].enabled &&
+            breadcrumbs[index].id != null &&
+            onTap != null)
+          FButton(
+            variant: FButtonVariant.ghost,
+            onPress: () => onTap!(breadcrumbs[index].id!),
+            child: _BreadcrumbLabel(
+              breadcrumb: breadcrumbs[index],
+              isCurrent: index == breadcrumbs.length - 1,
+            ),
+          )
+        else
+          _BreadcrumbLabel(
+            breadcrumb: breadcrumbs[index],
+            isCurrent: index == breadcrumbs.length - 1,
+          ),
       ],
-    );
+    ],
+  );
+}
+
+class _BreadcrumbLabel extends StatelessWidget {
+  const _BreadcrumbLabel({
+    required this.breadcrumb,
+    required this.isCurrent,
+  });
+
+  final DashboardBreadcrumb breadcrumb;
+  final bool isCurrent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      if (breadcrumb.icon != null) ...[
+        Icon(breadcrumb.icon, size: 14),
+        const SizedBox(width: 4),
+      ],
+      Text(
+        breadcrumb.label,
+        style: theme.typography.xs.copyWith(
+          color: isCurrent
+              ? theme.colors.foreground
+              : theme.colors.mutedForeground,
+          fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
+        ),
+      ),
+    ]);
   }
 }
