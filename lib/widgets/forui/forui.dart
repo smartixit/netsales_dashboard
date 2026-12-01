@@ -115,7 +115,6 @@ typedef ForuiModalSheetRoute<T> = f.FModalSheetRoute<T>;
 typedef ForuiModalSheetStyle = f.FModalSheetStyle;
 typedef ForuiModalSheetMotion = f.FModalSheetMotion;
 typedef ForuiSheets = f.FSheets;
-typedef ForuiSheetsState = f.FSheetsState;
 typedef ForuiPersistentSheetController = f.FPersistentSheetController;
 typedef ForuiPersistentSheetStyle = f.FPersistentSheetStyle;
 typedef ForuiPersistentSheetMotion = f.FPersistentSheetMotion;
