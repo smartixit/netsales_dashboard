@@ -1,13 +1,12 @@
 enum PlatformDashboardPeriod {
-  days7('7d', 'آخر 7 أيام'),
-  days30('30d', 'آخر 30 يوماً'),
-  days90('90d', 'آخر 90 يوماً'),
-  months12('12m', 'آخر 12 شهراً');
+  days7('7d'),
+  days30('30d'),
+  days90('90d'),
+  months12('12m');
 
-  const PlatformDashboardPeriod(this.value, this.label);
+  const PlatformDashboardPeriod(this.value);
 
   final String value;
-  final String label;
 
   static PlatformDashboardPeriod fromValue(String value) {
     return PlatformDashboardPeriod.values.firstWhere(
