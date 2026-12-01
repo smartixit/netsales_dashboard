@@ -47,15 +47,21 @@ class DashboardTopbar extends StatelessWidget {
             variant: FButtonVariant.ghost,
             onPress: onProfileTap,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              FAvatar(
-                image: profile!.avatarUrl == null
-                    ? null
-                    : NetworkImage(profile!.avatarUrl!),
-                fallback: Text(
-                  profile!.initials ??
-                      (profile!.name.isEmpty ? '?' : profile!.name.characters.first),
+              if (profile!.avatarUrl != null)
+                FAvatar(
+                  image: NetworkImage(profile!.avatarUrl!),
+                  fallback: Text(
+                    profile!.initials ??
+                        (profile!.name.isEmpty ? '?' : profile!.name.substring(0, 1)),
+                  ),
+                )
+              else
+                FAvatar.raw(
+                  child: Text(
+                    profile!.initials ??
+                        (profile!.name.isEmpty ? '?' : profile!.name.substring(0, 1)),
+                  ),
                 ),
-              ),
               const SizedBox(width: 9),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 160),
