@@ -12,11 +12,15 @@ class PlatformNetworkReviewRemoteDataSourceImpl
   @override
   Future<PlatformNetworkReviewPageEntity> getPendingNetworks({
     String? cursor,
+    String? search,
   }) async {
     final response = await ApiService.instance
         .getList<PlatformNetworkReviewModel>(
           ApiConstants.networks,
-          queryParameters: const {'status': 'PENDING'},
+          queryParameters: {
+            'status': 'PENDING',
+            if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+          },
           cursor: cursor,
           perPage: 25,
           fromJson: PlatformNetworkReviewModel.fromJson,
