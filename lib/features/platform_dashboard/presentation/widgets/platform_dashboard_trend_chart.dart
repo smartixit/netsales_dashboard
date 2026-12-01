@@ -6,6 +6,7 @@ import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart'
     as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart'
     as dashboard_chart;
+import 'package:netsales_dashboard/widgets/charts/src/theme/charts_theme.dart';
 import 'package:netsales_dashboard/widgets/charts/src/widgets/chart_card.dart';
 
 class PlatformDashboardTrendChart extends StatelessWidget {
@@ -21,34 +22,51 @@ class PlatformDashboardTrendChart extends StatelessWidget {
     final subscriptions = overview.charts.subscriptionTrend;
     final activity = overview.charts.operationalActivity;
     final hasData = subscriptions.isNotEmpty || activity.isNotEmpty;
+    final chartTheme = ChartsTheme.of(context);
+    final subscriptionColor = chartTheme.primary;
+    final activityColor = chartTheme.palette[1];
+    final activitySource = overview.recentActivity.isEmpty
+        ? null
+        : overview.recentActivity.first.source;
+    final activityLabel = switch (activitySource) {
+      'support_ticket' => 'تذاكر الدعم',
+      'system_log' => 'سجلات النظام',
+      _ => 'النشاط التشغيلي',
+    };
+
     final chartSeries = <dashboard_chart.ChartSeries>[
       dashboard_chart.ChartSeries(
         id: 'subscriptions',
-        name: 'الاشتراكات',
-        color: const Color(0xFF3B82F6),
+        name: 'اشتراكات جديدة',
+        color: subscriptionColor,
         data: subscriptions
-            .map((point) => dashboard_chart.ChartDataPoint(
-                  x: point.label,
-                  y: point.value,
-                ))
+            .map(
+              (point) => dashboard_chart.ChartDataPoint(
+                x: point.label,
+                y: point.value,
+              ),
+            )
             .toList(growable: false),
       ),
       dashboard_chart.ChartSeries(
         id: 'activity',
-        name: 'النشاط التشغيلي',
-        color: const Color(0xFF9CA3AF),
+        name: activityLabel,
+        color: activityColor,
         data: activity
-            .map((point) => dashboard_chart.ChartDataPoint(
-                  x: point.label,
-                  y: point.value,
-                ))
+            .map(
+              (point) => dashboard_chart.ChartDataPoint(
+                x: point.label,
+                y: point.value,
+              ),
+            )
             .toList(growable: false),
       ),
     ];
 
     return ChartCard(
-      title: 'نظرة عامة على النشاط',
-      description: 'الاتجاهات الزمنية الفعلية التي أعادها الخادم للفترة المحددة',
+      title: 'اتجاهات المنصة',
+      description:
+          'عدد الاشتراكات الجديدة و$activityLabel ضمن الفترة المحددة',
       height: 330,
       state: hasData ? ChartState.data : ChartState.empty,
       stateMessage: 'لا توجد بيانات للفترة المحددة',
@@ -59,6 +77,7 @@ class PlatformDashboardTrendChart extends StatelessWidget {
         tooltipBehavior: TooltipBehavior(enable: true),
         primaryXAxis: const CategoryAxis(
           majorGridLines: MajorGridLines(width: 0),
+          labelRotation: -35,
         ),
         primaryYAxis: const NumericAxis(
           minimum: 0,
@@ -66,29 +85,35 @@ class PlatformDashboardTrendChart extends StatelessWidget {
         ),
         series: <CartesianSeries<PlatformTrendPointEntity, String>>[
           SplineAreaSeries<PlatformTrendPointEntity, String>(
-            name: 'الاشتراكات',
+            name: 'اشتراكات جديدة',
             dataSource: subscriptions,
             xValueMapper: (point, _) => point.label,
             yValueMapper: (point, _) => point.value,
-            borderColor: const Color(0xFF3B82F6),
+            borderColor: subscriptionColor,
             borderWidth: 2.4,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x553B82F6), Color(0x003B82F6)],
+              colors: [
+                subscriptionColor.withValues(alpha: 0.30),
+                subscriptionColor.withValues(alpha: 0),
+              ],
             ),
           ),
           SplineAreaSeries<PlatformTrendPointEntity, String>(
-            name: 'النشاط التشغيلي',
+            name: activityLabel,
             dataSource: activity,
             xValueMapper: (point, _) => point.label,
             yValueMapper: (point, _) => point.value,
-            borderColor: const Color(0xFF9CA3AF),
+            borderColor: activityColor,
             borderWidth: 2.2,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x559CA3AF), Color(0x009CA3AF)],
+              colors: [
+                activityColor.withValues(alpha: 0.24),
+                activityColor.withValues(alpha: 0),
+              ],
             ),
           ),
         ],
