@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -30,6 +31,7 @@ import 'package:netsales_dashboard/core/utils/system_ui_style_resolver.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
+import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales_dashboard/widgets/interactions/custome_theme_switcher.dart';
@@ -198,6 +200,7 @@ class MyApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
               FormBuilderLocalizations.delegate,
+              FLocalizations.delegate,
             ],
             textDirection: TextDirection.rtl,
             builder: (ctx, appChild) {
@@ -214,7 +217,19 @@ class MyApp extends StatelessWidget {
                     ),
                   ),
                   child: CustomThemeSwitcher(
-                    child: appChild ?? const SizedBox.shrink(),
+                    child: FTheme(
+                      data: AppForuiThemes.resolve(
+                        themeService.isDarkMode
+                            ? Brightness.dark
+                            : Brightness.light,
+                      ),
+                      textDirection: TextDirection.rtl,
+                      child: FToaster(
+                        child: FTooltipGroup(
+                          child: appChild ?? const SizedBox.shrink(),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               );
