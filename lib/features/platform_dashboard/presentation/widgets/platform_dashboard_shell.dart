@@ -11,12 +11,12 @@ class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({
     super.key,
     required this.child,
-    this.sidebarCollapsed = false,
+    this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
   });
 
   final Widget child;
-  final bool sidebarCollapsed;
+  final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
 
   @override
