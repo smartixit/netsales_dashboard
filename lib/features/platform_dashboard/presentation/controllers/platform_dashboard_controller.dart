@@ -203,8 +203,7 @@ class PlatformDashboardController extends GetxController {
     await loadOverview();
   }
 
-  @override
-  Future<void> refresh() => loadOverview();
+  Future<void> refreshOverview() => loadOverview();
 
   Future<void> loadOverview() async {
     final generation = ++_requestGeneration;
