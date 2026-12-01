@@ -31,13 +31,13 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
             const Center(child: ForuiCircularProgress()),
           if (controller.errorMessage.value != null)
             ForuiAlert(
-              variant: FAlertVariant.destructive,
+              variant: ForuiAlertVariant.destructive,
               title: const Text('تعذر تحميل بيانات Billing'),
               subtitle: Text(controller.errorMessage.value!),
             ),
           if (controller.operationError.value != null)
             ForuiAlert(
-              variant: FAlertVariant.destructive,
+              variant: ForuiAlertVariant.destructive,
               title: const Text('تعذر تنفيذ العملية'),
               subtitle: Text(controller.operationError.value!),
             ),
