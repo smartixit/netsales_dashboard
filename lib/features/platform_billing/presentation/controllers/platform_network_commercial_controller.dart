@@ -180,6 +180,10 @@ class PlatformNetworkCommercialController extends GetxController {
               ? 'لا توجد سياسة تجربة صالحة.'
               : 'لا تتطلب موافقة يدوية وفق السياسة المنشورة.';
 
+  bool get hasTrialPolicy =>
+      trialPreview.value?.trialEligible == true &&
+      trialPreview.value?.trialPolicy != null;
+
   String get trialEligibilityLabel => switch (trialPreview.value?.trialReasonCode) {
     null when trialPreview.value?.trialEligible == true =>
       'هذه الشبكة مؤهلة للتجربة وفق السياسة المنشورة.',
