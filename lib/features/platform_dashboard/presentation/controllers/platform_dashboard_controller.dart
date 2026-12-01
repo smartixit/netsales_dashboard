@@ -226,7 +226,7 @@ class PlatformDashboardController extends GetxController {
   void openNetworkReview() {
     if (!canReviewNetworks) return;
     isNetworkReviewOpen.value = true;
-    if (networkReviewController.pendingNetworks.isEmpty) {
+    if (!networkReviewController.hasLoadedQueue.value) {
       networkReviewController.loadPendingNetworks();
     }
   }
