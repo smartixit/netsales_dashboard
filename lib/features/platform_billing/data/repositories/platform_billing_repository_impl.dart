@@ -67,7 +67,7 @@ class PlatformBillingRepositoryImpl implements PlatformBillingRepository {
   }
 
   @override
-  Future<void> approveTrialRedemption(int redemptionId) {
+  Future<OperationResult<void>> approveTrialRedemption(int redemptionId) {
     return _remoteDataSource.approveTrialRedemption(redemptionId);
   }
 
