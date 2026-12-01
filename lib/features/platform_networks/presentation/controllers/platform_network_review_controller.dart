@@ -36,6 +36,7 @@ class PlatformNetworkReviewController extends GetxController {
   final RxBool isDetailLoading = false.obs;
   final RxBool isProcessing = false.obs;
   final RxBool isNavigatingCursor = false.obs;
+  final RxBool hasLoadedQueue = false.obs;
   final TextEditingController rejectionReasonController =
       TextEditingController();
   final RxString rejectionReason = ''.obs;
@@ -58,12 +59,6 @@ class PlatformNetworkReviewController extends GetxController {
     rejectionReason.value = value;
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    loadPendingNetworks();
-  }
-
   Future<void> loadPendingNetworks({String? cursor}) async {
     if (!canView) {
       errorMessage.value = 'لا تملك صلاحية عرض طلبات الشبكات.';
@@ -79,6 +74,7 @@ class PlatformNetworkReviewController extends GetxController {
       if (isClosed || generation != _queueGeneration) return;
 
       pendingNetworks.assignAll(page.items);
+      hasLoadedQueue.value = true;
       nextCursor.value = page.nextCursor;
       previousCursor.value = page.previousCursor;
       _currentCursor = cursor;
@@ -159,7 +155,8 @@ class PlatformNetworkReviewController extends GetxController {
       selectedNetwork.value = approved;
       operationMessage.value =
           'تم اعتماد الشبكة وتفعيل حسابها. لم يبدأ اشتراك أو تجربة تلقائيًا.';
-      await refreshQueue();
+      _currentCursor = null;
+      await loadPendingNetworks();
     } catch (error) {
       if (isClosed) return;
       operationError.value = AppException.sanitizeMessage(
