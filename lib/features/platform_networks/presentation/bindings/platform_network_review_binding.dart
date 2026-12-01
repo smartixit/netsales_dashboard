@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/services/platform_capability_service.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_review_remote_data_source.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_review_remote_data_source_impl.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/repositories/platform_network_review_repository_impl.dart';
@@ -30,6 +31,7 @@ class PlatformNetworkReviewBinding extends Bindings {
         Get.find(),
         Get.find(),
         const PlatformCapabilityService(),
+        Get.find<PlatformNetworkCommercialController>(),
       ),
     );
   }
