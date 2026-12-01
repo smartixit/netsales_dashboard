@@ -1,4 +1,5 @@
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
@@ -48,7 +49,7 @@ class PlatformSubscriptionModel extends PlatformSubscriptionEntity {
       ),
       trialRedemptionStatus: JsonParser.nullableString(redemption['status']) == null
           ? null
-          : BillingStatus.fromWire(
+          : BillingTrialRedemptionStatus.fromWire(
               JsonParser.nullableString(redemption['status']),
             ),
       trialDurationValue: JsonParser.nullableInt(
