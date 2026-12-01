@@ -106,9 +106,9 @@ class PlatformDashboardShell extends StatelessWidget {
           Get.offNamed<void>(AppRoutes.platformDashboard);
         }
       },
-      sidebarHeader: Row(
-        children: [
-          Container(
+      sidebarHeader: LayoutBuilder(
+        builder: (context, constraints) {
+          final logo = Container(
             width: 38,
             height: 38,
             decoration: BoxDecoration(
@@ -123,21 +123,25 @@ class PlatformDashboardShell extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
-              SizedBox(height: 3),
-              Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
-            ],
-          ),
-        ],
+          );
+          if (constraints.maxWidth < 150) return logo;
+          return Row(children: [
+            logo,
+            const SizedBox(width: 10),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 3),
+                Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
+              ],
+            ),
+          ]);
+        },
       ),
-      sidebarFooter: Row(
-        children: [
-          Container(
+      sidebarFooter: LayoutBuilder(
+        builder: (context, constraints) {
+          final avatar = Container(
             width: 34,
             height: 34,
             decoration: BoxDecoration(
@@ -153,10 +157,25 @@ class PlatformDashboardShell extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
+          );
+          final logout = FButton.icon(
+            variant: FButtonVariant.ghost,
+            onPress: () async {
+              await SessionService.to.terminateSession();
+              await Get.offAllNamed<void>(AppRoutes.login);
+            },
+            child: const Icon(FLucideIcons.logOut),
+          );
+          if (constraints.maxWidth < 150) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [avatar, const SizedBox(height: 8), logout],
+            );
+          }
+          return Row(children: [
+            avatar,
+            const SizedBox(width: 9),
+            Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -176,17 +195,10 @@ class PlatformDashboardShell extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-          FButton.icon(
-            variant: FButtonVariant.ghost,
-            onPress: () async {
-              await SessionService.to.terminateSession();
-              await Get.offAllNamed<void>(AppRoutes.login);
-            },
-            child: const Icon(FLucideIcons.logOut),
-          ),
-        ],
+            )),
+            logout,
+          ]);
+        },
       ),
       notifications: FButton.icon(
         variant: FButtonVariant.ghost,
