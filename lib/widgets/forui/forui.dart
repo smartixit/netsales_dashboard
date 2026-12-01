@@ -91,3 +91,13 @@ typedef ForuiButtonSize = f.FButtonSize;
 typedef ForuiItemVariant = f.FItemVariant;
 typedef ForuiSelectControl<T> = f.FSelectControl<T>;
 typedef ForuiMultiValueControl<T> = f.FMultiValueControl<T>;
+
+typedef ForuiTheme = f.FTheme;
+typedef ForuiThemeData = f.FThemeData;
+typedef ForuiColors = f.FColors;
+typedef ForuiTypeface = f.FTypeface;
+typedef ForuiTypography = f.FTypography;
+typedef ForuiStyle = f.FStyle;
+typedef ForuiBorderRadius = f.FBorderRadius;
+typedef ForuiBreakpoints = f.FBreakpoints;
+typedef ForuiLocalizations = f.FLocalizations;
