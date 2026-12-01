@@ -40,7 +40,7 @@ class PlatformDashboardShell extends StatelessWidget {
         footer: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            const CircleAvatar(radius: 17, child: Icon(FIcons.userRound, size: 17)),
+            const CircleAvatar(radius: 17, child: Icon(FLucideIcons.userRound, size: 17)),
             const SizedBox(width: 10),
             Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
