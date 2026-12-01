@@ -102,7 +102,6 @@ typedef ForuiTooltipGroup = f.FTooltipGroup;
 typedef ForuiAlertVariant = f.FAlertVariant;
 typedef ForuiBadgeVariant = f.FBadgeVariant;
 typedef ForuiButtonVariant = f.FButtonVariant;
-typedef ForuiButtonSize = f.FButtonSize;
 typedef ForuiItemVariant = f.FItemVariant;
 typedef ForuiSelectControl<T> = f.FSelectControl<T>;
 typedef ForuiMultiValueControl<T> = f.FMultiValueControl<T>;
