@@ -103,15 +103,24 @@ class PermissionService extends GetxService {
 
   /// فحص امتلاك صلاحية مفردة
   bool can(String permission) {
-    if (_platformContextBound) return _permissions.contains(permission);
     return hasWorkspaceContext &&
         _workspaceRoleKey.value.isNotEmpty &&
         _workspacePermissions.contains(permission);
   }
 
+  /// Checks server-issued permissions only while an authenticated PLATFORM
+  /// session is active. Workspace checks remain isolated in [can].
+  bool canPlatform(String permission) =>
+      _platformContextBound && _permissions.contains(permission);
+
+  bool canPlatformAny(Iterable<String> permissions) =>
+      _platformContextBound && permissions.any(_permissions.contains);
+
+  bool canPlatformAll(Iterable<String> permissions) =>
+      _platformContextBound && permissions.every(_permissions.contains);
+
   /// فحص امتلاك أي صلاحية من قائمة معطاة (OR)
   bool canAny(Iterable<String> permissions) {
-    if (_platformContextBound) return permissions.any(_permissions.contains);
     return hasWorkspaceContext &&
         _workspaceRoleKey.value.isNotEmpty &&
         permissions.any(_workspacePermissions.contains);
@@ -119,7 +128,6 @@ class PermissionService extends GetxService {
 
   /// فحص امتلاك كافة الصلاحيات المحددة (AND)
   bool canAll(Iterable<String> permissions) {
-    if (_platformContextBound) return permissions.every(_permissions.contains);
     return hasWorkspaceContext &&
         _workspaceRoleKey.value.isNotEmpty &&
         permissions.every(_workspacePermissions.contains);
