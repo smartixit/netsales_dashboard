@@ -4,6 +4,7 @@ class PlatformNetworkReviewModel extends PlatformNetworkReviewEntity {
   const PlatformNetworkReviewModel({
     required super.id,
     required super.name,
+    required super.networkUuid,
     required super.status,
     required super.statusLabel,
     required super.holderName,
@@ -31,6 +32,7 @@ class PlatformNetworkReviewModel extends PlatformNetworkReviewEntity {
     return PlatformNetworkReviewModel(
       id: _asInt(json['network_id']),
       name: _asString(json['network_name']),
+      networkUuid: _asString(json['network_uuid']),
       status: _asString(json['status']),
       statusLabel: _asString(json['status_label']),
       holderName: _asNullableString(json['network_holder_name']),
