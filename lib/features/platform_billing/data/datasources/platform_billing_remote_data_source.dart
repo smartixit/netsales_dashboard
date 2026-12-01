@@ -3,6 +3,7 @@ import 'package:netsales_dashboard/features/platform_billing/domain/entities/pla
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
 
 abstract interface class PlatformBillingRemoteDataSource {
   Future<List<PlatformBillingAccountEntity>> getNetworkAccounts(int networkId);
@@ -10,6 +11,8 @@ abstract interface class PlatformBillingRemoteDataSource {
   Future<List<PlatformBillingCurrencyEntity>> getCurrencies();
 
   Future<List<PlatformBillingPlanEntity>> getPublishedPlans();
+
+  Future<List<PlatformSubscriptionEntity>> getNetworkSubscriptions(int networkId);
 
   Future<PlatformBillingAccountEntity> createNetworkAccount({
     required int networkId,
