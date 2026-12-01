@@ -21,10 +21,8 @@ void main() {
       final account = PlatformBillingAccountModel.fromJson({
         'billing_account_id': 71,
         'account_number': 'BILL-00000071-YER',
-        'network': {
-          'network_id': 14,
-          'network_name': 'شبكة الاختبار',
-        },
+        'network_id': 14,
+        'network_name': 'شبكة الاختبار',
         'default_currency': {
           'currency_id': 1,
           'code': 'YER',
