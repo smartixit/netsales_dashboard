@@ -167,7 +167,6 @@ jobs:
           lib/features/auth
           lib/core/routing/app_routes.dart
           lib/core/routing/app_pages.dart
-          lib/core/config/desktop_windowing_config.dart
 
       - name: Run complete Flutter test suite
         if: ${{ !cancelled() && steps.resolve_dependencies.outcome == 'success' }}
