@@ -17,11 +17,12 @@ class PlatformBillingAccountModel extends PlatformBillingAccountEntity {
   factory PlatformBillingAccountModel.fromJson(dynamic value) {
     final json = PlatformBillingJson.map(value);
     final currency = PlatformBillingJson.map(json['default_currency']);
+    final network = PlatformBillingJson.map(json['network']);
     return PlatformBillingAccountModel(
       id: PlatformBillingJson.integer(json['billing_account_id']),
       accountNumber: PlatformBillingJson.string(json['account_number']),
-      networkId: PlatformBillingJson.integer(json['network_id']),
-      networkName: PlatformBillingJson.nullableString(json['network_name']),
+      networkId: PlatformBillingJson.integer(network['network_id']),
+      networkName: PlatformBillingJson.nullableString(network['network_name']),
       legalName: PlatformBillingJson.nullableString(json['legal_name']),
       billingEmail: PlatformBillingJson.nullableString(json['billing_email']),
       status: PlatformBillingJson.string(json['status']),
