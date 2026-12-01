@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart' hide FLucideIcons;
-import 'package:forui_assets/forui_assets.dart';
+import 'package:forui_lucide/forui_lucide.dart';
 
 import '../models/dashboard_user_profile.dart';
 
