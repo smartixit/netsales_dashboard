@@ -29,7 +29,6 @@ import 'package:netsales_dashboard/core/services/theme_service.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/core/utils/system_ui_style_resolver.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
-import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
