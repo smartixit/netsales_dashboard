@@ -86,12 +86,12 @@ class PlatformNetworkCommercialController extends GetxController {
   int? _networkId;
   int _loadGeneration = 0;
 
-  bool get canViewBilling => _permissions.can(AppPermissions.billingView);
-  bool get canCreateAccount => _permissions.can(AppPermissions.billingCreateAccount);
+  bool get canViewBilling => _permissions.canPlatform(AppPermissions.billingView);
+  bool get canCreateAccount => _permissions.canPlatform(AppPermissions.billingCreateAccount);
   bool get canCreateSubscription =>
-      _permissions.can(AppPermissions.billingCreateSubscription);
+      _permissions.canPlatform(AppPermissions.billingCreateSubscription);
   bool get canApproveTrial =>
-      _permissions.can(AppPermissions.billingApproveTrialRedemption);
+      _permissions.canPlatform(AppPermissions.billingApproveTrialRedemption);
 
   Map<String, int> get accountOptions => {
     for (final account in accounts)
