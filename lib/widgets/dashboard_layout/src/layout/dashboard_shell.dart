@@ -60,13 +60,17 @@ class DashboardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FScaffold(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final effectiveCollapsed = sidebarCollapsed ||
+            constraints.maxWidth < config.mobileBreakpoint;
+        return FScaffold(
       childPad: false,
       sidebar: DashboardSidebar(
         navigation: navigation,
         selectedNavigationId: selectedNavigationId,
         onNavigationSelected: onNavigationSelected,
-        collapsed: sidebarCollapsed,
+        collapsed: effectiveCollapsed,
         expandedWidth: config.expandedSidebarWidth,
         collapsedWidth: config.collapsedSidebarWidth,
         onCollapsedChanged: onSidebarCollapsedChanged,
@@ -88,7 +92,7 @@ class DashboardShell extends StatelessWidget {
                           !sidebarCollapsed,
                         ),
                         child: Icon(
-                          sidebarCollapsed
+                          effectiveCollapsed
                               ? FLucideIcons.panelLeftOpen
                               : FLucideIcons.panelLeftClose,
                         ),
@@ -130,6 +134,8 @@ class DashboardShell extends StatelessWidget {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }
