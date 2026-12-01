@@ -102,9 +102,9 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             runSpacing: 16,
           ),
         const SizedBox(height: 22),
-        _buildAttention(attention),
+        _buildAttention(context, attention),
         const SizedBox(height: 22),
-        _buildActivityTable(data),
+        _buildActivityTable(context, data),
       ],
     );
   }
@@ -192,7 +192,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildAttention(List<PlatformDashboardAttentionViewData> attention) {
+  Widget _buildAttention(
+    BuildContext context,
+    List<PlatformDashboardAttentionViewData> attention,
+  ) {
     if (attention.isEmpty) return const SizedBox.shrink();
     return _section(
       context,
@@ -262,7 +265,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildActivityTable(PlatformDashboardOverviewEntity data) {
+  Widget _buildActivityTable(
+    BuildContext context,
+    PlatformDashboardOverviewEntity data,
+  ) {
     if (data.recentActivity.isEmpty) return const SizedBox.shrink();
     return _section(context, 'آخر النشاطات', [
       SizedBox(
