@@ -190,7 +190,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
                   Expanded(
                     flex: 5,
                     child: PlatformDashboardDistributionSection(
-                      distribution: overview!.charts.providerDistribution,
+                      definition: distributionDefinition,
+                      chartController: distributionChartController,
+                      showDataTable: showDistributionDataTable,
+                      onToggleDataTable: onToggleDistributionDataTable,
                     ),
                   ),
                 ],
