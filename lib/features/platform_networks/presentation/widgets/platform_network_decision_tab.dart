@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 
@@ -16,7 +17,7 @@ class PlatformNetworkDecisionTab extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (network.status == 'PENDING')
+        if (network.status == NetworkStatus.pending)
           const ForuiAlert(
             title: Text('ما الذي ستفعله الموافقة؟'),
             subtitle: Text(
