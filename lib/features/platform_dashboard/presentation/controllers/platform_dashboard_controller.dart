@@ -16,7 +16,7 @@ class PlatformDashboardController extends GetxController {
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
   final Rx<PlatformDashboardPeriod> selectedPeriod =
       PlatformDashboardPeriod.days30.obs;
-  final RxBool sidebarCollapsed = false.obs;
+  final RxnBool sidebarCollapsed = RxnBool();
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
   final RxnString errorMessage = RxnString();
