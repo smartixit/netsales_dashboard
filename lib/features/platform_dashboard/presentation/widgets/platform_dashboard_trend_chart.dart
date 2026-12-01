@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/charts/charting.dart';
 
 class PlatformDashboardTrendChart extends StatelessWidget {

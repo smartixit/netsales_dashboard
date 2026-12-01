@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_network_billing_account_section.dart';
