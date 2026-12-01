@@ -11,27 +11,27 @@ import 'package:netsales_dashboard/core/themes/app_typography.dart';
 /// The dashboard remains a desktop-first application. Forui receives the
 /// existing brand palette, IBM typography, semantic states and responsive
 /// breakpoints instead of its neutral starter theme.
-abstract final class FThemes {
-  FThemes._();
+abstract final class NetSalesForuiThemes {
+  NetSalesForuiThemes._();
 
-  static final FThemeData light = _build(
+  static final ForuiThemeData light = _build(
     palette: AppColors.lightColors,
     brightness: Brightness.light,
     debugLabel: 'NetSales Platform Light',
   );
 
-  static final FThemeData dark = _build(
+  static final ForuiThemeData dark = _build(
     palette: AppColors.darkColors,
     brightness: Brightness.dark,
     debugLabel: 'NetSales Platform Dark',
   );
 
-  static FThemeData _build({
+  static ForuiThemeData _build({
     required AppColors palette,
     required Brightness brightness,
     required String debugLabel,
   }) {
-    final colors = FColors(
+    final colors = ForuiColors(
       brightness: brightness,
       systemOverlayStyle: brightness == Brightness.dark
           ? SystemUiOverlayStyle.light
@@ -71,18 +71,18 @@ abstract final class FThemes {
       ],
     );
 
-    final typeface = FTypeface.inherit(
+    final typeface = ForuiTypeface.inherit(
       colors: colors,
       touch: false,
       fontFamily: AppTypography.fontFamily,
     );
-    final typography = FTypography(display: typeface, body: typeface);
-    final style = FStyle.inherit(
+    final typography = ForuiTypography(display: typeface, body: typeface);
+    final style = ForuiStyle.inherit(
       colors: colors,
       typography: typography,
       touch: false,
     ).copyWith(
-      borderRadius: const FBorderRadius(
+      borderRadius: const ForuiBorderRadius(
         xs2: BorderRadius.all(Radius.circular(4)),
         xs: BorderRadius.all(Radius.circular(6)),
         sm: BorderRadius.all(Radius.circular(8)),
@@ -98,9 +98,9 @@ abstract final class FThemes {
       ),
     );
 
-    return FThemeData(
+    return ForuiThemeData(
       debugLabel: debugLabel,
-      breakpoints: const FBreakpoints(
+      breakpoints: const ForuiBreakpoints(
         sm: AppBreakpoints.mobileMax,
         md: AppBreakpoints.tabletMax,
         lg: AppBreakpoints.desktopMax,
@@ -246,7 +246,7 @@ class AppForuiSemanticColors extends ThemeExtension<AppForuiSemanticColors> {
       );
 }
 
-extension AppForuiColorsExtension on FColors {
+extension AppForuiColorsExtension on ForuiColors {
   AppForuiSemanticColors get netSales =>
       extension<AppForuiSemanticColors>();
 }
