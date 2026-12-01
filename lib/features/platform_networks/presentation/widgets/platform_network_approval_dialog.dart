@@ -34,7 +34,7 @@ class PlatformNetworkApprovalDialog extends StatelessWidget {
           children: [
             Expanded(
               child: ForuiButton(
-                variant: FButtonVariant.outline,
+                variant: ForuiButtonVariant.outline,
                 onPress: onCancel,
                 child: const Text('العودة للمراجعة'),
               ),
