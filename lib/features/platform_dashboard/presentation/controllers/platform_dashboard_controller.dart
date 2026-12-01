@@ -12,28 +12,61 @@ class PlatformDashboardController extends GetxController {
   PlatformDashboardController(this._getOverview);
   final GetPlatformDashboardOverviewUseCase _getOverview;
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
-  final Rx<PlatformDashboardPeriod> selectedPeriod = PlatformDashboardPeriod.days30.obs;
+  final Rx<PlatformDashboardPeriod> selectedPeriod =
+      PlatformDashboardPeriod.days30.obs;
   final RxBool sidebarCollapsed = false.obs;
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
   final RxnString errorMessage = RxnString();
   int _generation = 0;
 
-  late final NetSalesDataGridSource<PlatformRecentActivityEntity> activitySource =
-      NetSalesDataGridSource<PlatformRecentActivityEntity>(
+  late final NetSalesDataGridSource<PlatformRecentActivityEntity>
+  activitySource = NetSalesDataGridSource<PlatformRecentActivityEntity>(
     items: const [],
     columns: [
-      AppDataGridColumn(name: 'activity', label: 'النشاط', valueGetter: (row) => row.title, width: 280, allowSorting: false, allowFiltering: false),
-      AppDataGridColumn(name: 'module', label: 'الوحدة', valueGetter: (row) => row.module, width: 140, allowSorting: false, allowFiltering: false),
-      AppDataGridColumn(name: 'actor', label: 'المنفذ', valueGetter: (row) => row.actorName ?? '—', width: 180, allowSorting: false, allowFiltering: false),
-      AppDataGridColumn(name: 'occurred_at', label: 'التاريخ', valueGetter: (row) => row.occurredAt ?? '—', width: 190, allowSorting: false, allowFiltering: false),
+      AppDataGridColumn(
+        name: 'activity',
+        label: 'النشاط',
+        valueGetter: (row) => row.title,
+        width: 280,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+      AppDataGridColumn(
+        name: 'module',
+        label: 'الوحدة',
+        valueGetter: (row) => row.module,
+        width: 140,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+      AppDataGridColumn(
+        name: 'actor',
+        label: 'المنفذ',
+        valueGetter: (row) => row.actorName ?? '—',
+        width: 180,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
+      AppDataGridColumn(
+        name: 'occurred_at',
+        label: 'التاريخ',
+        valueGetter: (row) => row.occurredAt ?? '—',
+        width: 190,
+        allowSorting: false,
+        allowFiltering: false,
+      ),
     ],
   );
 
   @override
-  void onInit() { super.onInit(); loadOverview(); }
+  void onInit() {
+    super.onInit();
+    loadOverview();
+  }
 
-  void setSidebarCollapsed(bool collapsed) => sidebarCollapsed.value = collapsed;
+  void setSidebarCollapsed(bool collapsed) =>
+      sidebarCollapsed.value = collapsed;
 
   Future<void> selectPeriod(PlatformDashboardPeriod period) async {
     if (selectedPeriod.value == period) return;
@@ -59,7 +92,8 @@ class PlatformDashboardController extends GetxController {
     } catch (error) {
       if (isClosed || generation != _generation) return;
       errorMessage.value = AppException.sanitizeMessage(
-        error, fallback: 'تعذر تحميل بيانات لوحة المنصة.',
+        error,
+        fallback: 'تعذر تحميل بيانات لوحة المنصة.',
       );
     } finally {
       if (!isClosed && generation == _generation) {
@@ -70,5 +104,8 @@ class PlatformDashboardController extends GetxController {
   }
 
   @override
-  void onClose() { _generation++; super.onClose(); }
+  void onClose() {
+    _generation++;
+    super.onClose();
+  }
 }

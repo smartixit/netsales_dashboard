@@ -44,7 +44,9 @@ class DashboardSidebar extends StatelessWidget {
 
     return FSidebar(
       style: FSidebarStyleDelta.delta(
-        constraints: BoxConstraints.tightFor(width: collapsed ? collapsedWidth : expandedWidth),
+        constraints: BoxConstraints.tightFor(
+          width: collapsed ? collapsedWidth : expandedWidth,
+        ),
       ),
       header: header,
       footer: footer,

@@ -18,9 +18,7 @@ class PlatformDashboardRemoteDataSourceImpl
       fromJson: (json) {
         if (json is Map<String, dynamic>) return json;
         if (json is Map) return Map<String, dynamic>.from(json);
-        throw const FormatException(
-          'تنسيق استجابة لوحة تحكم المنصة غير صالح.',
-        );
+        throw const FormatException('تنسيق استجابة لوحة تحكم المنصة غير صالح.');
       },
     );
 

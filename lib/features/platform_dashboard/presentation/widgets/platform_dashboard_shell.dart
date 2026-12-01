@@ -106,74 +106,88 @@ class PlatformDashboardShell extends StatelessWidget {
           Get.offNamed<void>(AppRoutes.platformDashboard);
         }
       },
-      sidebarHeader: Row(children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: theme.colors.primary,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            'N',
-            style: theme.typography.body.lg.copyWith(
-              color: theme.colors.primaryForeground,
-              fontWeight: FontWeight.w800,
+      sidebarHeader: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: theme.colors.primary,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              'N',
+              style: theme.typography.body.lg.copyWith(
+                color: theme.colors.primaryForeground,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
-            SizedBox(height: 3),
-            Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
-          ],
-        ),
-      ]),
-      sidebarFooter: Row(children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: theme.colors.muted,
+          const SizedBox(width: 10),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
+              SizedBox(height: 3),
+              Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
+            ],
           ),
-          alignment: Alignment.center,
-          child: Text(
-            user == null || user.userFullName.isEmpty ? 'م' : user.userFullName.substring(0, 1),
-            style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
+        ],
+      ),
+      sidebarFooter: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: theme.colors.muted,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              user == null || user.userFullName.isEmpty
+                  ? 'م'
+                  : user.userFullName.substring(0, 1),
+              style: theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(width: 9),
-        Expanded(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              user?.userFullName ?? 'مستخدم المنصة',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user?.userFullName ?? 'مستخدم المنصة',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  user?.role?.roleName ?? 'حساب إداري',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              user?.role?.roleName ?? 'حساب إداري',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.typography.body.xs.copyWith(color: theme.colors.mutedForeground),
-            ),
-          ],
-        )),
-        FButton.icon(
-          variant: FButtonVariant.ghost,
-          onPress: () async {
-            await SessionService.to.terminateSession();
-            await Get.offAllNamed<void>(AppRoutes.login);
-          },
-          child: const Icon(FLucideIcons.logOut),
-        ),
-      ]),
+          ),
+          FButton.icon(
+            variant: FButtonVariant.ghost,
+            onPress: () async {
+              await SessionService.to.terminateSession();
+              await Get.offAllNamed<void>(AppRoutes.login);
+            },
+            child: const Icon(FLucideIcons.logOut),
+          ),
+        ],
+      ),
       notifications: FButton.icon(
         variant: FButtonVariant.ghost,
         onPress: null,
@@ -184,16 +198,16 @@ class PlatformDashboardShell extends StatelessWidget {
           variant: FButtonVariant.ghost,
           onPress: ThemeService.to.toggleTheme,
           child: Icon(
-            ThemeService.to.isDarkMode
-                ? FLucideIcons.sun
-                : FLucideIcons.moon,
+            ThemeService.to.isDarkMode ? FLucideIcons.sun : FLucideIcons.moon,
           ),
         ),
       ],
       profile: DashboardUserProfile(
         name: user?.userFullName ?? 'مستخدم المنصة',
         subtitle: user?.role?.roleName ?? 'حساب إداري',
-        initials: user == null || user.userFullName.isEmpty ? null : user.userFullName.substring(0, 1),
+        initials: user == null || user.userFullName.isEmpty
+            ? null
+            : user.userFullName.substring(0, 1),
       ),
       breadcrumbs: const [
         DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),

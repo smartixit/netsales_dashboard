@@ -9,8 +9,12 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/cont
 class PlatformDashboardBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<PlatformDashboardRemoteDataSource>(() => const PlatformDashboardRemoteDataSourceImpl());
-    Get.lazyPut<PlatformDashboardRepository>(() => PlatformDashboardRepositoryImpl(Get.find()));
+    Get.lazyPut<PlatformDashboardRemoteDataSource>(
+      () => const PlatformDashboardRemoteDataSourceImpl(),
+    );
+    Get.lazyPut<PlatformDashboardRepository>(
+      () => PlatformDashboardRepositoryImpl(Get.find()),
+    );
     Get.lazyPut(() => GetPlatformDashboardOverviewUseCase(Get.find()));
     Get.lazyPut(() => PlatformDashboardController(Get.find()));
   }

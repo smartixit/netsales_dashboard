@@ -24,12 +24,13 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
         child: Center(
-        child: CustomStateView.error(
-          title: 'تعذر تحميل لوحة المنصة',
-          subtitle: controller.errorMessage.value,
-          onAction: controller.refresh,
+          child: CustomStateView.error(
+            title: 'تعذر تحميل لوحة المنصة',
+            subtitle: controller.errorMessage.value,
+            onAction: controller.refresh,
+          ),
         ),
-      ));
+      );
     }
     return PlatformDashboardShell(
       sidebarCollapsed: controller.sidebarCollapsed.value,

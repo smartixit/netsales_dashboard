@@ -6,8 +6,10 @@ import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/p
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/widgets/charts/src/enums/chart_state.dart';
-import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart' as dashboard_chart;
-import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart' as dashboard_chart;
+import 'package:netsales_dashboard/widgets/charts/src/models/chart_series.dart'
+    as dashboard_chart;
+import 'package:netsales_dashboard/widgets/charts/src/models/chart_data_point.dart'
+    as dashboard_chart;
 import 'package:netsales_dashboard/widgets/charts/src/widgets/chart_card.dart';
 import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
 import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
@@ -60,13 +62,17 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: periodOptions.map((option) => FButton(
-              variant: selectedPeriod == option.period
-                  ? FButtonVariant.primary
-                  : FButtonVariant.outline,
-              onPress: () => onPeriodChanged(option.period),
-              child: Text(option.label),
-            )).toList(growable: false),
+            children: periodOptions
+                .map(
+                  (option) => FButton(
+                    variant: selectedPeriod == option.period
+                        ? FButtonVariant.primary
+                        : FButtonVariant.outline,
+                    onPress: () => onPeriodChanged(option.period),
+                    child: Text(option.label),
+                  ),
+                )
+                .toList(growable: false),
           ),
         ),
         if (errorMessage != null) ...[
@@ -78,10 +84,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             onAction: onRefresh,
           ),
         ],
-        if (isRefreshing) ...[
-          const SizedBox(height: 12),
-          const FProgress(),
-        ],
+        if (isRefreshing) ...[const SizedBox(height: 12), const FProgress()],
         const SizedBox(height: 22),
         _buildTrendCards(data),
         const SizedBox(height: 22),
@@ -115,22 +118,33 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         id: 'subscriptions',
         name: 'الاشتراكات',
         color: const Color(0xFF3B82F6),
-        data: subscriptions.map((point) => dashboard_chart.ChartDataPoint(
-          x: point.label, y: point.value,
-        )).toList(growable: false),
+        data: subscriptions
+            .map(
+              (point) => dashboard_chart.ChartDataPoint(
+                x: point.label,
+                y: point.value,
+              ),
+            )
+            .toList(growable: false),
       ),
       dashboard_chart.ChartSeries(
         id: 'activity',
         name: 'النشاط التشغيلي',
         color: const Color(0xFF9CA3AF),
-        data: activity.map((point) => dashboard_chart.ChartDataPoint(
-          x: point.label, y: point.value,
-        )).toList(growable: false),
+        data: activity
+            .map(
+              (point) => dashboard_chart.ChartDataPoint(
+                x: point.label,
+                y: point.value,
+              ),
+            )
+            .toList(growable: false),
       ),
     ];
     return ChartCard(
       title: 'نظرة عامة على النشاط',
-      description: 'الاتجاهات الزمنية الفعلية التي أعادها الخادم للفترة المحددة',
+      description:
+          'الاتجاهات الزمنية الفعلية التي أعادها الخادم للفترة المحددة',
       height: 330,
       state: hasData ? ChartState.data : ChartState.empty,
       stateMessage: 'لا توجد بيانات للفترة المحددة',
@@ -180,45 +194,72 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
 
   Widget _buildAttention(List<PlatformDashboardAttentionViewData> attention) {
     if (attention.isEmpty) return const SizedBox.shrink();
-    return _section(context, 'يتطلب المتابعة', attention.map((group) {
-      final items = group.items.take(3).toList(growable: false);
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
-              Expanded(child: Text(group.label)),
-              Text(
-                group.count.toString(),
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ]),
-            if (items.isNotEmpty) ...[
-              const SizedBox(height: 7),
-              ...items.map((item) => Padding(
-                padding: const EdgeInsetsDirectional.only(start: 12, top: 5),
-                child: Row(children: [
-                  const Icon(FLucideIcons.circleDot, size: 13),
-                  const SizedBox(width: 8),
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return _section(
+      context,
+      'يتطلب المتابعة',
+      attention
+          .map((group) {
+            final items = group.items.take(3).toList(growable: false);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(item.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11),
+                      Expanded(child: Text(group.label)),
+                      Text(
+                        group.count.toString(),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ],
-                  )),
-                  if (item.dueAt != null)
-                    Text(item.dueAt!, style: const TextStyle(fontSize: 10)),
-                ]),
-              )),
-            ],
-          ],
-        ),
-      );
-    }).toList(growable: false));
+                  ),
+                  if (items.isNotEmpty) ...[
+                    const SizedBox(height: 7),
+                    ...items.map(
+                      (item) => Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 12,
+                          top: 5,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(FLucideIcons.circleDot, size: 13),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    item.subtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (item.dueAt != null)
+                              Text(
+                                item.dueAt!,
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          })
+          .toList(growable: false),
+    );
   }
 
   Widget _buildActivityTable(PlatformDashboardOverviewEntity data) {
@@ -245,11 +286,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     ]);
   }
 
-  Widget _section(
-    BuildContext context,
-    String title,
-    List<Widget> children,
-  ) {
+  Widget _section(BuildContext context, String title, List<Widget> children) {
     final theme = context.theme;
     return Container(
       padding: const EdgeInsets.all(20),

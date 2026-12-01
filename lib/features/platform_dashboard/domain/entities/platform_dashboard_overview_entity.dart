@@ -123,10 +123,7 @@ class PlatformDashboardMetricsEntity {
 }
 
 class PlatformTrendPointEntity {
-  const PlatformTrendPointEntity({
-    required this.label,
-    required this.value,
-  });
+  const PlatformTrendPointEntity({required this.label, required this.value});
 
   final String label;
   final int value;

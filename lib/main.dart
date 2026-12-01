@@ -221,8 +221,8 @@ class MyApp extends StatelessWidget {
                     builder: (_) {
                       final foruiTheme =
                           Theme.brightnessOf(ctx) == Brightness.dark
-                              ? FThemes.dark
-                              : FThemes.light;
+                          ? FThemes.dark
+                          : FThemes.light;
                       return mui.Theme(
                         data: foruiTheme.toApproximateMaterialTheme(),
                         child: FTheme(

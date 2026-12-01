@@ -62,78 +62,78 @@ class DashboardShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveCollapsed = sidebarCollapsed ||
-            constraints.maxWidth < config.mobileBreakpoint;
+        final effectiveCollapsed =
+            sidebarCollapsed || constraints.maxWidth < config.mobileBreakpoint;
         return FScaffold(
-      childPad: false,
-      sidebar: DashboardSidebar(
-        navigation: navigation,
-        selectedNavigationId: selectedNavigationId,
-        onNavigationSelected: onNavigationSelected,
-        collapsed: effectiveCollapsed,
-        expandedWidth: config.expandedSidebarWidth,
-        collapsedWidth: config.collapsedSidebarWidth,
-        onCollapsedChanged: onSidebarCollapsedChanged,
-        header: sidebarHeader,
-        footer: sidebarFooter,
-        expandedGroupIds: expandedGroupIds,
-        onGroupExpansionChanged: onGroupExpansionChanged,
-      ),
-      child: Column(
-        children: [
-          DashboardTopbar(
-            height: config.topbarHeight,
-            leading: topbarLeading ??
-                (onSidebarCollapsedChanged == null
-                    ? null
-                    : FButton.icon(
-                        variant: FButtonVariant.ghost,
-                        onPress: () => onSidebarCollapsedChanged!(
-                          !sidebarCollapsed,
-                        ),
-                        child: Icon(
-                          effectiveCollapsed
-                              ? FLucideIcons.panelLeftOpen
-                              : FLucideIcons.panelLeftClose,
-                        ),
-                      )),
-            search: search,
-            notifications: notifications,
-            actions: topbarActions,
-            profile: profile,
-            onProfileTap: onProfileTap,
+          childPad: false,
+          sidebar: DashboardSidebar(
+            navigation: navigation,
+            selectedNavigationId: selectedNavigationId,
+            onNavigationSelected: onNavigationSelected,
+            collapsed: effectiveCollapsed,
+            expandedWidth: config.expandedSidebarWidth,
+            collapsedWidth: config.collapsedSidebarWidth,
+            onCollapsedChanged: onSidebarCollapsedChanged,
+            header: sidebarHeader,
+            footer: sidebarFooter,
+            expandedGroupIds: expandedGroupIds,
+            onGroupExpansionChanged: onGroupExpansionChanged,
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(config.contentPadding ?? 28),
-              child: Align(
-                alignment: AlignmentDirectional.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: config.maxContentWidth ?? double.infinity,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (config.showBreadcrumbs && breadcrumbs.isNotEmpty)
-                        _BreadcrumbRow(
-                          breadcrumbs: breadcrumbs,
-                          onTap: onBreadcrumbTap,
-                        ),
-                      if (pageHeader != null) ...[
-                        const SizedBox(height: 12),
-                        DashboardPageHeader(data: pageHeader!),
-                        const SizedBox(height: 20),
-                      ],
-                      content ?? child,
-                    ],
+          child: Column(
+            children: [
+              DashboardTopbar(
+                height: config.topbarHeight,
+                leading:
+                    topbarLeading ??
+                    (onSidebarCollapsedChanged == null
+                        ? null
+                        : FButton.icon(
+                            variant: FButtonVariant.ghost,
+                            onPress: () =>
+                                onSidebarCollapsedChanged!(!sidebarCollapsed),
+                            child: Icon(
+                              effectiveCollapsed
+                                  ? FLucideIcons.panelLeftOpen
+                                  : FLucideIcons.panelLeftClose,
+                            ),
+                          )),
+                search: search,
+                notifications: notifications,
+                actions: topbarActions,
+                profile: profile,
+                onProfileTap: onProfileTap,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(config.contentPadding ?? 28),
+                  child: Align(
+                    alignment: AlignmentDirectional.topCenter,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: config.maxContentWidth ?? double.infinity,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (config.showBreadcrumbs && breadcrumbs.isNotEmpty)
+                            _BreadcrumbRow(
+                              breadcrumbs: breadcrumbs,
+                              onTap: onBreadcrumbTap,
+                            ),
+                          if (pageHeader != null) ...[
+                            const SizedBox(height: 12),
+                            DashboardPageHeader(data: pageHeader!),
+                            const SizedBox(height: 20),
+                          ],
+                          content ?? child,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
         );
       },
     );
@@ -179,10 +179,7 @@ class _BreadcrumbRow extends StatelessWidget {
 }
 
 class _BreadcrumbLabel extends StatelessWidget {
-  const _BreadcrumbLabel({
-    required this.breadcrumb,
-    required this.isCurrent,
-  });
+  const _BreadcrumbLabel({required this.breadcrumb, required this.isCurrent});
 
   final DashboardBreadcrumb breadcrumb;
   final bool isCurrent;
@@ -190,20 +187,23 @@ class _BreadcrumbLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      if (breadcrumb.icon != null) ...[
-        Icon(breadcrumb.icon, size: 14),
-        const SizedBox(width: 4),
-      ],
-      Text(
-        breadcrumb.label,
-        style: theme.typography.body.xs.copyWith(
-          color: isCurrent
-              ? theme.colors.foreground
-              : theme.colors.mutedForeground,
-          fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (breadcrumb.icon != null) ...[
+          Icon(breadcrumb.icon, size: 14),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          breadcrumb.label,
+          style: theme.typography.body.xs.copyWith(
+            color: isCurrent
+                ? theme.colors.foreground
+                : theme.colors.mutedForeground,
+            fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }

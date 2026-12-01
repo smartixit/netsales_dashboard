@@ -11,9 +11,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
     required super.recentActivity,
   });
 
-  factory PlatformDashboardOverviewModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PlatformDashboardOverviewModel.fromJson(Map<String, dynamic> json) {
     final metricsJson = _asMap(json['metrics']);
     final chartsJson = _asMap(json['charts']);
     final attentionJson = _asMap(json['attention']);
@@ -24,18 +22,18 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
       final group = _asMap(entry.value);
       final items = group['items'] is List
           ? (group['items'] as List)
-              .whereType<Map>()
-              .map(
-                (item) => PlatformDashboardAttentionItemEntity(
-                  id: _asInt(item['id']),
-                  title: _asString(item['title']),
-                  subtitle: _asString(item['subtitle']),
-                  routeKey: _asString(item['route_key']),
-                  occurredAt: _asNullableString(item['occurred_at']),
-                  dueAt: _asNullableString(item['due_at']),
-                ),
-              )
-              .toList(growable: false)
+                .whereType<Map>()
+                .map(
+                  (item) => PlatformDashboardAttentionItemEntity(
+                    id: _asInt(item['id']),
+                    title: _asString(item['title']),
+                    subtitle: _asString(item['subtitle']),
+                    routeKey: _asString(item['route_key']),
+                    occurredAt: _asNullableString(item['occurred_at']),
+                    dueAt: _asNullableString(item['due_at']),
+                  ),
+                )
+                .toList(growable: false)
           : const <PlatformDashboardAttentionItemEntity>[];
       attention[entry.key] = PlatformDashboardAttentionGroupEntity(
         count: _asInt(group['count']),
@@ -90,9 +88,7 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
     );
   }
 
-  static PlatformEntityStatusMetrics _entityMetrics(
-    Map<String, dynamic> json,
-  ) {
+  static PlatformEntityStatusMetrics _entityMetrics(Map<String, dynamic> json) {
     return PlatformEntityStatusMetrics(
       total: _asInt(json['total']),
       active: _asInt(json['active']),
@@ -149,42 +145,53 @@ class PlatformDashboardOverviewModel extends PlatformDashboardOverviewEntity {
     required String labelKey,
   }) {
     if (value is! List) return const [];
-    return value.whereType<Map>().map((item) {
-      return PlatformTrendPointEntity(
-        label: _asString(item[labelKey]),
-        value: _asInt(item['value']),
-      );
-    }).toList(growable: false);
+    return value
+        .whereType<Map>()
+        .map((item) {
+          return PlatformTrendPointEntity(
+            label: _asString(item[labelKey]),
+            value: _asInt(item['value']),
+          );
+        })
+        .toList(growable: false);
   }
 
   static List<PlatformProviderDistributionEntity> _providerDistribution(
     dynamic value,
   ) {
     if (value is! List) return const [];
-    return value.whereType<Map>().map((item) {
-      return PlatformProviderDistributionEntity(
-        entity: _asString(item['entity']),
-        status: _asString(item['status']),
-        statusLabel: _asString(item['status_label']),
-        value: _asInt(item['value']),
-      );
-    }).toList(growable: false);
+    return value
+        .whereType<Map>()
+        .map((item) {
+          return PlatformProviderDistributionEntity(
+            entity: _asString(item['entity']),
+            status: _asString(item['status']),
+            statusLabel: _asString(item['status_label']),
+            value: _asInt(item['value']),
+          );
+        })
+        .toList(growable: false);
   }
 
   static List<PlatformRecentActivityEntity> _recentActivity(dynamic value) {
     if (value is! List) return const [];
-    return value.whereType<Map>().map((item) {
-      return PlatformRecentActivityEntity(
-        id: _asInt(item['id']),
-        title: _asString(item['title']),
-        module: _asString(item['module']),
-        entityType: _asString(item['entity_type']),
-        entityId: item['entity_id'] == null ? null : _asInt(item['entity_id']),
-        actorName: _asNullableString(item['actor_name']),
-        occurredAt: _asNullableString(item['occurred_at']),
-        source: _asString(item['source']),
-      );
-    }).toList(growable: false);
+    return value
+        .whereType<Map>()
+        .map((item) {
+          return PlatformRecentActivityEntity(
+            id: _asInt(item['id']),
+            title: _asString(item['title']),
+            module: _asString(item['module']),
+            entityType: _asString(item['entity_type']),
+            entityId: item['entity_id'] == null
+                ? null
+                : _asInt(item['entity_id']),
+            actorName: _asNullableString(item['actor_name']),
+            occurredAt: _asNullableString(item['occurred_at']),
+            source: _asString(item['source']),
+          );
+        })
+        .toList(growable: false);
   }
 
   static Map<String, dynamic> _asMap(dynamic value) {
