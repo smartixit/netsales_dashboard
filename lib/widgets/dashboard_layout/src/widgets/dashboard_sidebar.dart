@@ -37,7 +37,7 @@ class DashboardSidebar extends StatelessWidget {
       ...navigation.items.map(_buildItem),
       for (final group in navigation.groups)
         FSidebarGroup(
-          label: Text(group.label),
+          label: Text(collapsed ? '' : group.label),
           children: group.items.map(_buildItem).toList(growable: false),
         ),
     ];
@@ -58,7 +58,7 @@ class DashboardSidebar extends StatelessWidget {
       selected: selected,
       initiallyExpanded: selected,
       icon: Icon(item.selectedIcon ?? item.icon),
-      label: Text(item.label),
+      label: collapsed ? const SizedBox.shrink() : Text(item.label),
       onPress: item.enabled && !item.hasChildren
           ? () => onNavigationSelected(item.id)
           : null,
