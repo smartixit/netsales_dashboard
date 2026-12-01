@@ -88,6 +88,8 @@ abstract final class ApiConstants {
   static const String networks = '/networks';
   static const String networksTrashed = '/networks/trashed';
   static String network(int id) => '/networks/$id';
+  static String platformBillingTrialEligibility(int billingAccountId, int priceId) =>
+      '/platform/billing/accounts/$billingAccountId/prices/$priceId/trial-eligibility';
   static String networkWorkspaceOverview(int id) =>
       '/networks/$id/workspace-overview';
   static String networkMembers(int id) => '/networks/$id/members';
