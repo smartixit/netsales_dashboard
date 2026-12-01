@@ -1,3 +1,5 @@
+import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 
 class PlatformNetworkReviewModel extends PlatformNetworkReviewEntity {
@@ -21,51 +23,27 @@ class PlatformNetworkReviewModel extends PlatformNetworkReviewEntity {
   });
 
   factory PlatformNetworkReviewModel.fromJson(dynamic value) {
-    final json = value is Map<String, dynamic>
-        ? value
-        : value is Map
-            ? Map<String, dynamic>.from(value)
-            : const <String, dynamic>{};
-    final governorate = _asMap(json['governorate']);
-    final directorate = _asMap(json['directorate']);
+    final json = JsonParser.map(value);
+    final governorate = JsonParser.map(json['governorate']);
+    final directorate = JsonParser.map(json['directorate']);
 
     return PlatformNetworkReviewModel(
-      id: _asInt(json['network_id']),
-      name: _asString(json['network_name']),
-      networkUuid: _asString(json['network_uuid']),
-      status: _asString(json['status']),
-      statusLabel: _asString(json['status_label']),
-      holderName: _asNullableString(json['network_holder_name']),
-      phoneNumber: _asNullableString(json['network_phone_number']),
-      email: _asNullableString(json['network_email']),
-      address: _asNullableString(json['network_address']),
-      governorate: _asNullableString(governorate['governorate_name']),
-      directorate: _asNullableString(directorate['directorate_name']),
-      createdAt: _asNullableString(json['created_at']),
-      approvedAt: _asNullableString(json['approved_at']),
-      rejectedAt: _asNullableString(json['rejected_at']),
-      rejectionReason: _asNullableString(json['rejection_reason']),
-      logoUrl: _asNullableString(json['network_profile_logo']),
+      id: JsonParser.intValue(json['network_id']),
+      name: JsonParser.string(json['network_name']),
+      networkUuid: JsonParser.string(json['network_uuid']),
+      status: NetworkStatus.fromWire(JsonParser.nullableString(json['status'])),
+      statusLabel: JsonParser.string(json['status_label']),
+      holderName: JsonParser.nullableString(json['network_holder_name']),
+      phoneNumber: JsonParser.nullableString(json['network_phone_number']),
+      email: JsonParser.nullableString(json['network_email']),
+      address: JsonParser.nullableString(json['network_address']),
+      governorate: JsonParser.nullableString(governorate['governorate_name']),
+      directorate: JsonParser.nullableString(directorate['directorate_name']),
+      createdAt: JsonParser.nullableString(json['created_at']),
+      approvedAt: JsonParser.nullableString(json['approved_at']),
+      rejectedAt: JsonParser.nullableString(json['rejected_at']),
+      rejectionReason: JsonParser.nullableString(json['rejection_reason']),
+      logoUrl: JsonParser.nullableString(json['network_profile_logo']),
     );
-  }
-
-  static Map<String, dynamic> _asMap(dynamic value) {
-    if (value is Map<String, dynamic>) return value;
-    if (value is Map) return Map<String, dynamic>.from(value);
-    return const <String, dynamic>{};
-  }
-
-  static int _asInt(dynamic value) {
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    return int.tryParse(value?.toString() ?? '') ?? 0;
-  }
-
-  static String _asString(dynamic value) => value?.toString() ?? '';
-
-  static String? _asNullableString(dynamic value) {
-    if (value == null) return null;
-    final result = value.toString().trim();
-    return result.isEmpty ? null : result;
   }
 }

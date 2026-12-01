@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/models/platform_network_review_model.dart';
 
 void main() {
@@ -23,7 +24,7 @@ void main() {
       expect(network.networkUuid, 'NET-000042');
       expect(network.name, 'شبكة الاختبار');
       expect(network.holderName, 'مالك الشبكة');
-      expect(network.status, 'PENDING');
+      expect(network.status, NetworkStatus.pending);
       expect(network.statusLabel, 'قيد المراجعة');
       expect(network.locationLabel, 'صنعاء · السبعين · شارع الوحدة');
       expect(network.approvedAt, isNull);
@@ -43,6 +44,16 @@ void main() {
       expect(network.locationLabel, isEmpty);
       expect(network.holderName, isNull);
       expect(network.phoneNumber, isNull);
+    });
+
+    test('maps unknown server states to the explicit unknown enum', () {
+      final network = PlatformNetworkReviewModel.fromJson({
+        'network_id': 10,
+        'network_name': 'شبكة بحالة مستقبلية',
+        'status': 'FUTURE_STATE',
+      });
+
+      expect(network.status, NetworkStatus.unknown);
     });
   });
 }

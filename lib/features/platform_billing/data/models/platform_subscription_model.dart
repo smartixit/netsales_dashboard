@@ -1,4 +1,4 @@
-import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_json.dart';
+import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_event_entity.dart';
 
@@ -23,47 +23,47 @@ class PlatformSubscriptionModel extends PlatformSubscriptionEntity {
   });
 
   factory PlatformSubscriptionModel.fromJson(dynamic value) {
-    final json = PlatformBillingJson.map(value);
-    final plan = PlatformBillingJson.map(json['plan']);
-    final currency = PlatformBillingJson.map(json['currency']);
-    final redemption = PlatformBillingJson.map(json['trial_redemption']);
-    final policy = PlatformBillingJson.map(redemption['policy_version']);
+    final json = JsonParser.map(value);
+    final plan = JsonParser.map(json['plan']);
+    final currency = JsonParser.map(json['currency']);
+    final redemption = JsonParser.map(json['trial_redemption']);
+    final policy = JsonParser.map(redemption['policy_version']);
 
     return PlatformSubscriptionModel(
-      id: PlatformBillingJson.integer(json['billing_subscription_id']),
-      status: PlatformBillingJson.string(json['status']),
-      statusLabel: PlatformBillingJson.string(json['status_label']),
-      planName: PlatformBillingJson.string(plan['name']),
-      currencyCode: PlatformBillingJson.string(currency['code']),
-      trialStart: PlatformBillingJson.nullableString(json['trial_start_at']),
-      trialEnd: PlatformBillingJson.nullableString(json['trial_end_at']),
+      id: JsonParser.intValue(json['billing_subscription_id']),
+      status: JsonParser.string(json['status']),
+      statusLabel: JsonParser.string(json['status_label']),
+      planName: JsonParser.string(plan['name']),
+      currencyCode: JsonParser.string(currency['code']),
+      trialStart: JsonParser.nullableString(json['trial_start_at']),
+      trialEnd: JsonParser.nullableString(json['trial_end_at']),
       currentPeriodEnd:
-          PlatformBillingJson.nullableString(json['current_period_end']),
-      trialRedemptionId: PlatformBillingJson.nullableInteger(
+          JsonParser.nullableString(json['current_period_end']),
+      trialRedemptionId: JsonParser.nullableInt(
         redemption['trial_redemption_id'],
       ),
       trialRedemptionStatus:
-          PlatformBillingJson.nullableString(redemption['status']),
-      trialDurationValue: PlatformBillingJson.nullableInteger(
+          JsonParser.nullableString(redemption['status']),
+      trialDurationValue: JsonParser.nullableInt(
         policy['duration_value'],
       ),
       trialDurationUnit:
-          PlatformBillingJson.nullableString(policy['duration_unit']),
+          JsonParser.nullableString(policy['duration_unit']),
       trialStartTrigger:
-          PlatformBillingJson.nullableString(policy['start_trigger']),
+          JsonParser.nullableString(policy['start_trigger']),
       trialRequiresManualApproval:
-          PlatformBillingJson.boolean(policy['requires_manual_approval']),
+          JsonParser.boolean(policy['requires_manual_approval']),
       trialEndBehavior:
-          PlatformBillingJson.nullableString(policy['end_behavior']),
-      events: PlatformBillingJson.list(json['events'])
+          JsonParser.nullableString(policy['end_behavior']),
+      events: JsonParser.list(json['events'])
           .map((item) {
-            final event = PlatformBillingJson.map(item);
+            final event = JsonParser.map(item);
             return PlatformSubscriptionEventEntity(
-              eventType: PlatformBillingJson.string(event['event_type']),
+              eventType: JsonParser.string(event['event_type']),
               fromStatus:
-                  PlatformBillingJson.nullableString(event['from_status']),
-              toStatus: PlatformBillingJson.nullableString(event['to_status']),
-              occurredAt: PlatformBillingJson.string(event['occurred_at']),
+                  JsonParser.nullableString(event['from_status']),
+              toStatus: JsonParser.nullableString(event['to_status']),
+              occurredAt: JsonParser.string(event['occurred_at']),
             );
           })
           .toList(growable: false),

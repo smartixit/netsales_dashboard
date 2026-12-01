@@ -1,4 +1,4 @@
-import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_json.dart';
+import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_currency_entity.dart';
 
 class PlatformBillingCurrencyModel extends PlatformBillingCurrencyEntity {
@@ -13,15 +13,15 @@ class PlatformBillingCurrencyModel extends PlatformBillingCurrencyEntity {
   });
 
   factory PlatformBillingCurrencyModel.fromJson(dynamic value) {
-    final json = PlatformBillingJson.map(value);
+    final json = JsonParser.map(value);
     return PlatformBillingCurrencyModel(
-      id: PlatformBillingJson.integer(json['currency_id']),
-      code: PlatformBillingJson.string(json['code']),
-      name: PlatformBillingJson.string(json['name']),
-      nativeName: PlatformBillingJson.nullableString(json['native_name']),
-      symbol: PlatformBillingJson.string(json['symbol']),
-      decimalPlaces: PlatformBillingJson.integer(json['decimal_places'], 2),
-      isActive: PlatformBillingJson.boolean(json['is_active']),
+      id: JsonParser.intValue(json['currency_id']),
+      code: JsonParser.string(json['code']),
+      name: JsonParser.string(json['name']),
+      nativeName: JsonParser.nullableString(json['native_name']),
+      symbol: JsonParser.string(json['symbol']),
+      decimalPlaces: JsonParser.intValue(json['decimal_places'], 2),
+      isActive: JsonParser.boolean(json['is_active']),
     );
   }
 }

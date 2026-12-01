@@ -5,7 +5,7 @@ import 'package:netsales_dashboard/core/services/api_service.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/datasources/platform_billing_remote_data_source.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_account_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_currency_model.dart';
-import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_json.dart';
+import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_plan_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_subscription_purchase_result_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_trial_eligibility_model.dart';
@@ -187,7 +187,7 @@ class PlatformBillingRemoteDataSourceImpl
   Future<OperationResult<void>> approveTrialRedemption(int redemptionId) async {
     final response = await ApiService.instance.post<Map<String, dynamic>>(
       ApiConstants.platformTrialRedemptionApprove(redemptionId),
-      fromJson: PlatformBillingJson.map,
+      fromJson: JsonParser.map,
     );
 
     if (!response.success) {

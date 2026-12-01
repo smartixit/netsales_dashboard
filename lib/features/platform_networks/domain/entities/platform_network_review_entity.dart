@@ -1,3 +1,5 @@
+import 'package:netsales_dashboard/core/enums/network_status.dart';
+
 class PlatformNetworkReviewEntity {
   const PlatformNetworkReviewEntity({
     required this.id,
@@ -21,7 +23,7 @@ class PlatformNetworkReviewEntity {
   final int id;
   final String name;
   final String networkUuid;
-  final String status;
+  final NetworkStatus status;
   final String statusLabel;
   final String? holderName;
   final String? phoneNumber;

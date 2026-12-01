@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_commercial_tab.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
@@ -39,7 +42,15 @@ class PlatformNetworkDetailPane extends StatelessWidget {
   final VoidCallback onReject;
 
   @override
-  Widget build(BuildContext context) => FCard(
+  Widget build(BuildContext context) {
+    final statusPresentation = network == null
+        ? null
+        : EnumPresentationRegistry.resolveNetworkStatus(
+            network!.status,
+            serverLabel: network!.statusLabel,
+          );
+
+    return FCard(
     child: Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -55,12 +66,13 @@ class PlatformNetworkDetailPane extends StatelessWidget {
               ),
               if (network != null)
                 FBadge(
-                  variant: network!.status == 'PENDING'
-                      ? FBadgeVariant.secondary
-                      : network!.status == 'ACTIVE'
-                          ? FBadgeVariant.primary
-                          : FBadgeVariant.destructive,
-                  child: Text(network!.statusLabel),
+                  variant: switch (statusPresentation!.tone) {
+                    SemanticTone.success || SemanticTone.primary =>
+                      FBadgeVariant.primary,
+                    SemanticTone.danger => FBadgeVariant.destructive,
+                    _ => FBadgeVariant.secondary,
+                  },
+                  child: Text(statusPresentation!.label),
                 ),
             ],
           ),
@@ -141,7 +153,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                     label: const Text('قرار المراجعة'),
                     child: PlatformNetworkDecisionTab(network: network!),
                   ),
-                  if (canViewBilling && network!.status == 'ACTIVE')
+                  if (canViewBilling && network!.status == NetworkStatus.active)
                     FTabEntry(
                       label: const Text('الوضع التجاري'),
                       child: PlatformNetworkCommercialTab(
@@ -154,7 +166,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                 ],
               ),
             ),
-            if (network!.status == 'PENDING' && (canApprove || canReject)) ...[
+            if (network!.status == NetworkStatus.pending && (canApprove || canReject)) ...[
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -177,7 +189,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                 ],
               ),
             ],
-            if (network!.status == 'ACTIVE') ...[
+            if (network!.status == NetworkStatus.active) ...[
               const SizedBox(height: 12),
               FAlert(
                 title: const Text('الشبكة معتمدة ونشطة'),
@@ -190,5 +202,6 @@ class PlatformNetworkDetailPane extends StatelessWidget {
         ],
       ),
     ),
-  );
+    );
+  }
 }

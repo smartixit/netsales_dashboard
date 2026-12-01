@@ -1,4 +1,4 @@
-import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_json.dart';
+import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_price_model.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
 
@@ -17,27 +17,27 @@ class PlatformBillingPlanModel extends PlatformBillingPlanEntity {
   });
 
   factory PlatformBillingPlanModel.fromJson(dynamic value) {
-    final json = PlatformBillingJson.map(value);
-    final version = PlatformBillingJson.map(json['current_version']);
+    final json = JsonParser.map(value);
+    final version = JsonParser.map(json['current_version']);
     return PlatformBillingPlanModel(
-      id: PlatformBillingJson.integer(json['plan_id']),
-      key: PlatformBillingJson.string(json['plan_key']),
-      name: PlatformBillingJson.string(json['name']),
-      description: PlatformBillingJson.nullableString(json['description']),
-      isActive: PlatformBillingJson.boolean(json['is_active']),
-      versionId: PlatformBillingJson.nullableInteger(
+      id: JsonParser.intValue(json['plan_id']),
+      key: JsonParser.string(json['plan_key']),
+      name: JsonParser.string(json['name']),
+      description: JsonParser.nullableString(json['description']),
+      isActive: JsonParser.boolean(json['is_active']),
+      versionId: JsonParser.nullableInt(
         version['plan_version_id'],
       ),
-      versionNumber: PlatformBillingJson.nullableInteger(
+      versionNumber: JsonParser.nullableInt(
         version['version_number'],
       ),
-      versionStatus: PlatformBillingJson.nullableString(version['status']),
-      prices: PlatformBillingJson.list(version['prices'])
+      versionStatus: JsonParser.nullableString(version['status']),
+      prices: JsonParser.list(version['prices'])
           .map(PlatformBillingPriceModel.fromJson)
           .toList(growable: false),
-      features: PlatformBillingJson.list(version['features'])
-          .map((item) => PlatformBillingJson.string(
-                PlatformBillingJson.map(item)['name'],
+      features: JsonParser.list(version['features'])
+          .map((item) => JsonParser.string(
+                JsonParser.map(item)['name'],
               ))
           .where((name) => name.isNotEmpty)
           .toList(growable: false),

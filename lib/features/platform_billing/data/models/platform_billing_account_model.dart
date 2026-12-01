@@ -1,5 +1,5 @@
 import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_currency_model.dart';
-import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_json.dart';
+import 'package:netsales_dashboard/core/utils/json_parser.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_account_entity.dart';
 
 class PlatformBillingAccountModel extends PlatformBillingAccountEntity {
@@ -15,17 +15,17 @@ class PlatformBillingAccountModel extends PlatformBillingAccountEntity {
   });
 
   factory PlatformBillingAccountModel.fromJson(dynamic value) {
-    final json = PlatformBillingJson.map(value);
-    final currency = PlatformBillingJson.map(json['default_currency']);
-    final network = PlatformBillingJson.map(json['network']);
+    final json = JsonParser.map(value);
+    final currency = JsonParser.map(json['default_currency']);
+    final network = JsonParser.map(json['network']);
     return PlatformBillingAccountModel(
-      id: PlatformBillingJson.integer(json['billing_account_id']),
-      accountNumber: PlatformBillingJson.string(json['account_number']),
-      networkId: PlatformBillingJson.integer(network['network_id']),
-      networkName: PlatformBillingJson.nullableString(network['network_name']),
-      legalName: PlatformBillingJson.nullableString(json['legal_name']),
-      billingEmail: PlatformBillingJson.nullableString(json['billing_email']),
-      status: PlatformBillingJson.string(json['status']),
+      id: JsonParser.intValue(json['billing_account_id']),
+      accountNumber: JsonParser.string(json['account_number']),
+      networkId: JsonParser.intValue(network['network_id']),
+      networkName: JsonParser.nullableString(network['network_name']),
+      legalName: JsonParser.nullableString(json['legal_name']),
+      billingEmail: JsonParser.nullableString(json['billing_email']),
+      status: JsonParser.string(json['status']),
       currency: currency.isEmpty
           ? null
           : PlatformBillingCurrencyModel.fromJson(currency),

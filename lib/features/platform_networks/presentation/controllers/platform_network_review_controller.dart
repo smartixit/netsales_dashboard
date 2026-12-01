@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
@@ -58,7 +59,7 @@ class PlatformNetworkReviewController extends GetxController {
   bool get canViewBilling => _permissions.can(AppPermissions.billingView);
   bool get canSubmitRejection =>
       canReject &&
-      selectedNetwork.value?.status == 'PENDING' &&
+      selectedNetwork.value?.status == NetworkStatus.pending &&
       rejectionReason.value.trim().length >= 3 &&
       rejectionReason.value.trim().length <= 255 &&
       !isProcessing.value;
@@ -134,7 +135,7 @@ class PlatformNetworkReviewController extends GetxController {
       selectedNetwork.value = network;
       rejectionReasonController.clear();
       rejectionReason.value = '';
-      if (network.status == 'ACTIVE' && canViewBilling) {
+      if (network.status == NetworkStatus.active && canViewBilling) {
         unawaited(commercialController.load(network.id));
       } else {
         commercialController.clear();
@@ -172,7 +173,7 @@ class PlatformNetworkReviewController extends GetxController {
   Future<void> approveSelectedNetwork() async {
     final selected = selectedNetwork.value;
     if (selected == null ||
-        selected.status != 'PENDING' ||
+        selected.status != NetworkStatus.pending ||
         !canApprove ||
         isProcessing.value) {
       return;
@@ -209,7 +210,7 @@ class PlatformNetworkReviewController extends GetxController {
     final selected = selectedNetwork.value;
     final reason = rejectionReasonController.text.trim();
     if (selected == null ||
-        selected.status != 'PENDING' ||
+        selected.status != NetworkStatus.pending ||
         !canReject ||
         isProcessing.value ||
         reason.length < 3 ||
