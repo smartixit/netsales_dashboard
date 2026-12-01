@@ -11,8 +11,7 @@ class DashboardNavigationItem {
     this.badge,
     this.tooltip,
     this.children = const [],
-  }) : assert(id != ''),
-       assert(children.length == 0 || children.length <= 20);
+  }) : assert(id != '');
 
   final String id;
   final String label;
