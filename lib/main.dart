@@ -218,7 +218,7 @@ class MyApp extends StatelessWidget {
                     ),
                   ),
                   child: Builder(
-                    builder: (foruiContext) {
+                    builder: (_) {
                       final foruiTheme =
                           Theme.brightnessOf(ctx) == Brightness.dark
                               ? FThemes.dark
