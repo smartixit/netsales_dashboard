@@ -189,7 +189,7 @@ class _BreadcrumbLabel extends StatelessWidget {
       ],
       Text(
         breadcrumb.label,
-        style: theme.typography.xs.copyWith(
+        style: theme.typography.body.xs.copyWith(
           color: isCurrent
               ? theme.colors.foreground
               : theme.colors.mutedForeground,
