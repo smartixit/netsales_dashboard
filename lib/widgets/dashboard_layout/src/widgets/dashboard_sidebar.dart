@@ -34,6 +34,19 @@ class DashboardSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.theme;
+    final itemStyle = FSidebarItemStyleDelta.delta(
+      padding: EdgeInsetsGeometryDelta.value(
+        const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 10),
+      ),
+      borderRadius: BorderRadius.circular(11),
+      iconSpacing: 11,
+      childrenSpacing: 5,
+      childrenPadding: EdgeInsetsGeometryDelta.value(
+        const EdgeInsetsDirectional.only(start: 27, top: 5, end: 4),
+      ),
+    );
+
     final items = <Widget>[
       ...navigation.items.map(
         (item) => DashboardSidebarNavigationItem(
@@ -44,25 +57,69 @@ class DashboardSidebar extends StatelessWidget {
         ),
       ),
       for (final group in navigation.groups)
-        FSidebarGroup(
-          label: collapsed ? null : Text(group.label),
-          children: group.items
-              .map(
-                (item) => DashboardSidebarNavigationItem(
-                  item: item,
-                  selectedNavigationId: selectedNavigationId,
-                  onNavigationSelected: onNavigationSelected,
-                  collapsed: collapsed,
-                ),
-              )
-              .toList(growable: false),
-        ),
+        if (collapsed)
+          ...group.items.map(
+            (item) => DashboardSidebarNavigationItem(
+              item: item,
+              selectedNavigationId: selectedNavigationId,
+              onNavigationSelected: onNavigationSelected,
+              collapsed: true,
+            ),
+          )
+        else
+          FSidebarItem(
+            key: ValueKey<String>(
+              'navigation-group-${group.id ?? group.label}-'
+              '${group.items.any((item) => item.containsId(selectedNavigationId ?? ''))}',
+            ),
+            style: itemStyle,
+            selected: group.items.any(
+              (item) => item.containsId(selectedNavigationId ?? ''),
+            ),
+            initiallyExpanded: group.items.any(
+              (item) => item.containsId(selectedNavigationId ?? ''),
+            ),
+            icon: group.icon == null ? null : Icon(group.icon, size: 18),
+            label: Text(
+              group.label,
+              style: theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            children: group.items
+                .map(
+                  (item) => DashboardSidebarNavigationItem(
+                    item: item,
+                    selectedNavigationId: selectedNavigationId,
+                    onNavigationSelected: onNavigationSelected,
+                    collapsed: false,
+                  ),
+                )
+                .toList(growable: false),
+          ),
     ];
 
     return FSidebar(
       style: FSidebarStyleDelta.delta(
         constraints: BoxConstraints.tightFor(
           width: collapsed ? collapsedWidth : expandedWidth,
+        ),
+        decoration: DecorationDelta.value(
+          BoxDecoration(
+            color: theme.colors.background,
+            border: BorderDirectional(
+              end: BorderSide(color: theme.colors.border, width: 1),
+            ),
+          ),
+        ),
+        headerPadding: EdgeInsetsGeometryDelta.value(
+          const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 12),
+        ),
+        contentPadding: EdgeInsetsGeometryDelta.value(
+          const EdgeInsetsDirectional.fromSTEB(10, 10, 10, 16),
+        ),
+        footerPadding: EdgeInsetsGeometryDelta.value(
+          const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 16),
         ),
       ),
       header: header,

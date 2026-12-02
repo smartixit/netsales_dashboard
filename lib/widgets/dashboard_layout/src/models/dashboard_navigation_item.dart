@@ -35,10 +35,12 @@ class DashboardNavigationGroup {
     required this.label,
     required this.items,
     this.id,
+    this.icon,
   });
 
   final String? id;
   final String label;
+  final IconData? icon;
   final List<DashboardNavigationItem> items;
 }
 

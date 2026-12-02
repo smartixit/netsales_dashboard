@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart' hide FLucideIcons;
 import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
-import 'package:netsales_dashboard/core/services/theme_service.dart';
+import 'package:netsales_dashboard/widgets/buttons/custom_theme_toggle_button.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
 import 'package:netsales_dashboard/widgets/images/custom_brand_logo.dart';
 
@@ -56,6 +56,7 @@ class PlatformDashboardShell extends StatelessWidget {
                 DashboardNavigationGroup(
                   id: 'entity-management',
                   label: 'إدارة الكيانات',
+                  icon: FLucideIcons.layers3,
                   items: [
                     DashboardNavigationItem(
                       id: 'networks-directory',
@@ -90,88 +91,105 @@ class PlatformDashboardShell extends StatelessWidget {
       sidebarHeader: LayoutBuilder(
         builder: (context, constraints) {
           const logo = CustomBrandLogo.sm();
-          if (constraints.maxWidth < 150) return logo;
-          return Row(children: [
-            logo,
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (constraints.maxWidth < 150) {
+            return Center(child: logo);
+          }
+
+          return Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(9, 9, 12, 9),
+            decoration: BoxDecoration(
+              color: theme.colors.card,
+              border: Border.all(color: theme.colors.border),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
               children: [
-                Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
-                SizedBox(height: 3),
-                Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
+                logo,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'NetSales',
+                        style: theme.typography.body.md.copyWith(
+                          color: theme.colors.foreground,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'إدارة المنصة',
+                        style: theme.typography.body.xs.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ]);
+          );
         },
       ),
       sidebarFooter: LayoutBuilder(
         builder: (context, constraints) {
-          final avatar = Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colors.muted,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              user == null || user.userFullName.isEmpty
-                  ? 'م'
-                  : user.userFullName.substring(0, 1),
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          );
-          final logout = FButton.icon(
-            variant: FButtonVariant.ghost,
-            onPress: isLoggingOut ? null : onLogout,
-            child: const Icon(FLucideIcons.logOut),
-          );
           if (constraints.maxWidth < 150) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [avatar, const SizedBox(height: 8), logout],
+            return FButton.icon(
+              variant: FButtonVariant.ghost,
+              onPress: isLoggingOut ? null : onLogout,
+              child: const Icon(FLucideIcons.logOut),
             );
           }
-          return Row(children: [
-            avatar,
-            const SizedBox(width: 9),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+
+          return FButton(
+            variant: FButtonVariant.ghost,
+            onPress: isLoggingOut ? null : onLogout,
+            child: Row(
               children: [
-                Text(
-                  user?.userFullName ?? 'مستخدم المنصة',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: theme.colors.muted,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                ),
-                Text(
-                  user?.role?.roleName ?? 'حساب إداري',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.xs.copyWith(
+                  alignment: Alignment.center,
+                  child: Icon(
+                    FLucideIcons.logOut,
+                    size: 17,
                     color: theme.colors.mutedForeground,
                   ),
                 ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'تسجيل الخروج',
+                        style: theme.typography.body.sm.copyWith(
+                          color: theme.colors.foreground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'إنهاء جلسة المنصة',
+                        style: theme.typography.body.xs.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
-            )),
-            logout,
-          ]);
+            ),
+          );
         },
       ),
-      topbarActions: [
-        FButton.icon(
-          variant: FButtonVariant.ghost,
-          onPress: ThemeService.to.toggleTheme,
-          child: Icon(
-            ThemeService.to.isDarkMode ? FLucideIcons.sun : FLucideIcons.moon,
-          ),
-        ),
-      ],
+      topbarActions: const [CustomThemeToggleButton()],
       profile: DashboardUserProfile(
         name: user?.userFullName ?? 'مستخدم المنصة',
         subtitle: user?.role?.roleName ?? 'حساب إداري',
