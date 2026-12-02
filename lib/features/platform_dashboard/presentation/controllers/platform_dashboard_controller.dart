@@ -15,6 +15,8 @@ import 'package:netsales_dashboard/features/platform_dashboard/domain/usecases/g
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_activity_formatter.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_trend_metric.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
@@ -55,41 +57,56 @@ class PlatformDashboardController extends GetxController {
 
   int _requestGeneration = 0;
 
+  final TextEditingController activitySearchController =
+      TextEditingController();
+  final RxString activitySearchQuery = ''.obs;
+  final Rxn<PlatformRecentActivityEntity> selectedActivity = Rxn();
+  final Rx<PlatformDashboardTrendMetric> selectedTrendMetric =
+      PlatformDashboardTrendMetric.subscriptions.obs;
+  final Rxn<ChartPointInteraction> selectedTrendPoint = Rxn();
+  final Rxn<ChartPointInteraction> selectedDistributionPoint = Rxn();
+
+  List<PlatformRecentActivityEntity> _allRecentActivity = const [];
+
   late final NetSalesDataGridSource<PlatformRecentActivityEntity>
   activitySource = NetSalesDataGridSource<PlatformRecentActivityEntity>(
     items: const [],
     columns: [
       AppDataGridColumn(
         name: 'activity',
-        label: 'النشاط',
-        valueGetter: (row) => row.title,
-        width: 280,
-        allowSorting: false,
-        allowFiltering: false,
+        label: 'العملية / الكيان',
+        valueGetter: PlatformDashboardActivityFormatter.activityDisplayValue,
+        width: 300,
       ),
       AppDataGridColumn(
         name: 'module',
         label: 'الوحدة',
-        valueGetter: (row) => row.module,
-        width: 140,
-        allowSorting: false,
-        allowFiltering: false,
+        valueGetter: (row) =>
+            PlatformDashboardActivityFormatter.moduleLabel(row.module),
+        width: 160,
       ),
       AppDataGridColumn(
         name: 'actor',
-        label: 'المنفذ',
-        valueGetter: (row) => row.actorName ?? '—',
-        width: 180,
-        allowSorting: false,
-        allowFiltering: false,
+        label: 'المنفّذ',
+        valueGetter: (row) =>
+            PlatformDashboardActivityFormatter.actorLabel(row.actorName),
+        width: 165,
+      ),
+      AppDataGridColumn(
+        name: 'source',
+        label: 'المصدر',
+        valueGetter: (row) =>
+            PlatformDashboardActivityFormatter.sourceLabel(row.source),
+        width: 150,
       ),
       AppDataGridColumn(
         name: 'occurred_at',
-        label: 'التاريخ',
-        valueGetter: (row) => PlatformDashboardDateFormatter.format(row.occurredAt),
-        width: 190,
-        allowSorting: false,
-        allowFiltering: false,
+        label: 'وقت التنفيذ',
+        valueGetter: (row) => PlatformDashboardDateFormatter.format(
+          row.occurredAt,
+          fallback: 'غير مسجل',
+        ),
+        width: 180,
       ),
     ],
   );
@@ -215,78 +232,147 @@ class PlatformDashboardController extends GetxController {
 
 
 
-  ChartDefinition get trendChartDefinition {
+  List<PlatformDashboardTrendMetric> get availableTrendMetrics {
     final charts = overview.value?.charts;
-    if (charts == null) {
-      return const ChartDefinition(
+    if (charts == null) return const [];
+
+    return [
+      if (charts.subscriptionTrend.isNotEmpty)
+        PlatformDashboardTrendMetric.subscriptions,
+      if (charts.operationalActivity.isNotEmpty)
+        PlatformDashboardTrendMetric.operationalActivity,
+    ];
+  }
+
+  PlatformDashboardTrendMetric get effectiveTrendMetric {
+    final available = availableTrendMetrics;
+    if (available.contains(selectedTrendMetric.value)) {
+      return selectedTrendMetric.value;
+    }
+    return available.isEmpty ? selectedTrendMetric.value : available.first;
+  }
+
+  List<PlatformTrendPointEntity> get selectedTrendPoints {
+    final charts = overview.value?.charts;
+    if (charts == null) return const [];
+
+    return switch (effectiveTrendMetric) {
+      PlatformDashboardTrendMetric.subscriptions => charts.subscriptionTrend,
+      PlatformDashboardTrendMetric.operationalActivity =>
+        charts.operationalActivity,
+    };
+  }
+
+  PlatformTrendPointEntity? get latestTrendPoint {
+    final points = selectedTrendPoints;
+    return points.isEmpty ? null : points.last;
+  }
+
+  PlatformTrendPointEntity? get peakTrendPoint {
+    final points = selectedTrendPoints;
+    if (points.isEmpty) return null;
+
+    var peak = points.first;
+    for (final point in points.skip(1)) {
+      if (point.value > peak.value) peak = point;
+    }
+    return peak;
+  }
+
+  String get operationalTrendLabel =>
+      _permissions.canPlatform(AppPermissions.systemLogsView)
+      ? 'نشاط سجلات النظام'
+      : 'نشاط الدعم';
+
+  void selectTrendMetric(PlatformDashboardTrendMetric metric) {
+    if (!availableTrendMetrics.contains(metric)) return;
+    selectedTrendMetric.value = metric;
+    selectedTrendPoint.value = null;
+  }
+
+  void selectTrendPoint(ChartPointInteraction interaction) {
+    selectedTrendPoint.value = interaction;
+  }
+
+  void clearSelectedTrendPoint() => selectedTrendPoint.value = null;
+
+  void selectDistributionPoint(ChartPointInteraction interaction) {
+    selectedDistributionPoint.value = interaction;
+  }
+
+  void clearSelectedDistributionPoint() =>
+      selectedDistributionPoint.value = null;
+
+  ChartDefinition get trendChartDefinition {
+    final points = selectedTrendPoints;
+    final metric = effectiveTrendMetric;
+    if (points.isEmpty) {
+      return ChartDefinition(
         family: ChartFamily.cartesian,
         type: ChartType.splineArea,
-        series: [],
+        series: const [],
         state: ChartState.empty,
-        stateMessage: 'لا توجد بيانات للفترة المحددة.',
+        stateMessage: metric == PlatformDashboardTrendMetric.subscriptions
+            ? 'لا توجد بيانات اشتراكات جديدة ضمن الفترة المحددة.'
+            : 'لا توجد بيانات للنشاط التشغيلي ضمن الفترة المحددة.',
       );
     }
 
-    final series = <ChartSeries>[
-      if (charts.subscriptionTrend.isNotEmpty)
-        ChartSeries(
-          id: 'subscription-trend',
-          name: 'اشتراكات جديدة',
-          opacity: 0.24,
-          strokeWidth: 2.5,
-          data: charts.subscriptionTrend
-              .map(
-                (point) => ChartDataPoint(x: point.label, y: point.value),
-              )
-              .toList(growable: false),
-        ),
-      if (charts.operationalActivity.isNotEmpty)
-        ChartSeries(
-          id: 'platform-activity',
-          name: _permissions.canPlatform(AppPermissions.systemLogsView)
-              ? 'نشاط سجلات النظام'
-              : 'نشاط الدعم',
-          opacity: 0.18,
-          strokeWidth: 2.3,
-          data: charts.operationalActivity
-              .map(
-                (point) => ChartDataPoint(x: point.label, y: point.value),
-              )
-              .toList(growable: false),
-        ),
-    ];
+    final seriesName = metric == PlatformDashboardTrendMetric.subscriptions
+        ? 'اشتراكات جديدة'
+        : operationalTrendLabel;
+
+    final series = ChartSeries(
+      id: metric == PlatformDashboardTrendMetric.subscriptions
+          ? 'subscription-trend'
+          : 'platform-activity',
+      name: seriesName,
+      opacity: 0.96,
+      strokeWidth: 3.1,
+      data: points
+          .map(
+            (point) => ChartDataPoint(
+              x: point.label,
+              label: point.label,
+              y: point.value,
+            ),
+          )
+          .toList(growable: false),
+    );
 
     return ChartDefinition(
       family: ChartFamily.cartesian,
       type: ChartType.splineArea,
-      series: series,
+      series: [series],
       options: ChartOptions(
-        xAxis: const ChartAxisConfig(
+        xAxis: ChartAxisConfig(
           kind: ChartAxisKind.category,
-          labelRotation: -35,
+          labelRotation: points.length > 10 ? -30 : 0,
         ),
         yAxis: const ChartAxisConfig(
           kind: ChartAxisKind.numeric,
           minimum: 0,
         ),
-        showLegend: series.length > 1,
+        showLegend: false,
         showTooltip: true,
-        showMarkers: false,
+        showMarkers: true,
         enableTrackball: true,
+        enableCrosshair: true,
         enableZoom: true,
         enablePinching: true,
         enablePanning: true,
+        enableSelectionZooming: true,
         zoomMode: ChartZoomMode.horizontal,
-        animationDuration: 520,
+        animationDuration: 620,
       ),
-      state: series.isEmpty ? ChartState.empty : ChartState.data,
+      state: ChartState.data,
       stateMessage: 'لا توجد بيانات للفترة المحددة.',
     );
   }
 
-
   ChartDefinition get providerDistributionDefinition {
-    final distribution = overview.value?.charts.providerDistribution ?? const [];
+    final distribution =
+        overview.value?.charts.providerDistribution ?? const [];
     if (distribution.isEmpty) {
       return const ChartDefinition(
         family: ChartFamily.comparison,
@@ -329,13 +415,72 @@ class PlatformDashboardController extends GetxController {
         ),
         showLegend: statuses.length > 1,
         showTooltip: true,
-        showDataLabels: false,
+        showDataLabels: true,
+        toggleSeriesVisibility: true,
+        legendAtBottom: true,
         enableZoom: false,
-        animationDuration: 480,
+        animationDuration: 560,
       ),
       state: ChartState.data,
     );
   }
+
+  int get activityModuleCount => _allRecentActivity
+      .map((activity) => activity.module.trim().toLowerCase())
+      .where((module) => module.isNotEmpty)
+      .toSet()
+      .length;
+
+  void searchActivities(String query) {
+    activitySearchQuery.value = query;
+    _applyActivitySearch();
+  }
+
+  void clearActivitySearch() {
+    activitySearchController.clear();
+    activitySearchQuery.value = '';
+    _applyActivitySearch();
+  }
+
+  void _applyActivitySearch() {
+    final query = activitySearchQuery.value.trim().toLowerCase();
+    if (query.isEmpty) {
+      activitySource.replaceRows(_allRecentActivity);
+      return;
+    }
+
+    final terms = query.split(RegExp(r'\s+'));
+    final filtered = _allRecentActivity.where((activity) {
+      final searchableFields = <String>[
+        activity.id.toString(),
+        activity.title,
+        activity.module,
+        PlatformDashboardActivityFormatter.moduleLabel(activity.module),
+        activity.entityType,
+        PlatformDashboardActivityFormatter.entityLabel(activity.entityType),
+        activity.entityId?.toString() ?? '',
+        activity.actorName ?? '',
+        activity.source,
+        PlatformDashboardActivityFormatter.sourceLabel(activity.source),
+        PlatformDashboardDateFormatter.format(activity.occurredAt),
+      ];
+      final haystack = searchableFields.join(' ').toLowerCase();
+      return terms.every((term) => haystack.contains(term));
+    }).toList(growable: false);
+
+    activitySource.replaceRows(filtered);
+    final selected = selectedActivity.value;
+    if (selected != null &&
+        !filtered.any((activity) => activity.id == selected.id)) {
+      selectedActivity.value = null;
+    }
+  }
+
+  void selectActivity(PlatformRecentActivityEntity activity) {
+    selectedActivity.value = activity;
+  }
+
+  void clearSelectedActivity() => selectedActivity.value = null;
 
   void toggleDistributionDataTable() {
     showDistributionDataTable.toggle();
@@ -536,7 +681,9 @@ class PlatformDashboardController extends GetxController {
       final result = await _getOverview.execute(period: selectedPeriod.value);
       if (isClosed || generation != _requestGeneration) return;
       overview.value = result;
-      activitySource.replaceRows(result.recentActivity);
+      _allRecentActivity = result.recentActivity;
+      selectedActivity.value = null;
+      _applyActivitySearch();
     } catch (error) {
       if (isClosed || generation != _requestGeneration) return;
       errorMessage.value = AppException.sanitizeMessage(
@@ -554,6 +701,7 @@ class PlatformDashboardController extends GetxController {
   @override
   void onClose() {
     _requestGeneration++;
+    activitySearchController.dispose();
     super.onClose();
   }
 }

@@ -127,6 +127,19 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                         onPeriodChanged: controller.selectPeriod,
                         onRefresh: controller.refreshOverview,
                         activitySource: controller.activitySource,
+                        activityTotalCount:
+                            controller.overview.value?.recentActivity.length ?? 0,
+                        activityModuleCount: controller.activityModuleCount,
+                        activitySearchController:
+                            controller.activitySearchController,
+                        activitySearchQuery:
+                            controller.activitySearchQuery.value,
+                        onActivitySearchChanged: controller.searchActivities,
+                        onClearActivitySearch: controller.clearActivitySearch,
+                        selectedActivity: controller.selectedActivity.value,
+                        onActivitySelected: controller.selectActivity,
+                        onClearActivitySelection:
+                            controller.clearSelectedActivity,
                         canReviewNetworks: controller.canReviewNetworks,
                         onOpenNetworkReview:
                             controller.navigateToNetworkReview,
@@ -134,6 +147,18 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             controller.trendChartDefinition,
                         trendChartController:
                             controller.trendChartController,
+                        availableTrendMetrics:
+                            controller.availableTrendMetrics,
+                        selectedTrendMetric:
+                            controller.effectiveTrendMetric,
+                        onTrendMetricChanged: controller.selectTrendMetric,
+                        latestTrendPoint: controller.latestTrendPoint,
+                        peakTrendPoint: controller.peakTrendPoint,
+                        selectedTrendPoint:
+                            controller.selectedTrendPoint.value,
+                        onTrendPointTap: controller.selectTrendPoint,
+                        onClearSelectedTrendPoint:
+                            controller.clearSelectedTrendPoint,
                         showTrendDataTable:
                             controller.showTrendDataTable.value,
                         onToggleTrendDataTable:
@@ -179,6 +204,12 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             controller.showDistributionDataTable.value,
                         onToggleDistributionDataTable:
                             controller.toggleDistributionDataTable,
+                        selectedDistributionPoint:
+                            controller.selectedDistributionPoint.value,
+                        onDistributionPointTap:
+                            controller.selectDistributionPoint,
+                        onClearSelectedDistributionPoint:
+                            controller.clearSelectedDistributionPoint,
                       ),
       );
     });
