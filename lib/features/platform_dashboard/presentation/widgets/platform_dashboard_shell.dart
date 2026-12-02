@@ -371,7 +371,7 @@ class _PlatformTopbarContext extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     final colors = context.colors;
 
     return Row(

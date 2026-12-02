@@ -36,7 +36,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         pageTitle: isDirectoryOpen
             ? directoryData!.section == PlatformNetworkDirectorySection.directory
                 ? 'دليل الشبكات'
-                : directoryData!.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+                : directoryData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
             : isReviewOpen
                 ? 'مراجعة الشبكات'
                 : 'لوحة تحكم المنصة',

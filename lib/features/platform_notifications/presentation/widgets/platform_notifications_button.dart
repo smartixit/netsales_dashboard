@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart' show CircularProgressIndicator, Tooltip;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:forui_lucide/forui_lucide.dart';
 import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/features/platform_notifications/domain/entities/platform_notification_entity.dart';
 import 'package:netsales_dashboard/features/platform_notifications/presentation/controllers/platform_notification_controller.dart';
 
@@ -20,7 +20,7 @@ class PlatformNotificationsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!controller.canViewNotifications) return const SizedBox.shrink();
 
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     final colors = context.colors;
 
     return FPopover(
@@ -138,7 +138,7 @@ class _PlatformNotificationPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     final colors = context.colors;
 
     return Obx(() {
@@ -202,7 +202,7 @@ class _PlatformNotificationPanel extends StatelessWidget {
                   _NotificationActionButton(
                     tooltip: 'تحديث الإشعارات',
                     icon: FLucideIcons.refreshCw,
-                    onPressed: () => unawaited(controller.refresh()),
+                    onPressed: () => unawaited(controller.refreshNotifications()),
                   ),
                   const SizedBox(width: 5),
                   if (unreadCount > 0)
@@ -246,7 +246,7 @@ class _PlatformNotificationPanel extends StatelessWidget {
                 Center(
                   child: _NotificationTextAction(
                     label: 'إعادة المحاولة',
-                    onPressed: () => unawaited(controller.refresh()),
+                    onPressed: () => unawaited(controller.refreshNotifications()),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -362,7 +362,7 @@ class _PlatformNotificationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     final colors = context.colors;
     final date = notification.createdAt?.toLocal();
 
@@ -519,7 +519,7 @@ class _NotificationActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     final colors = context.colors;
 
     return Tooltip(
@@ -564,7 +564,7 @@ class _NotificationTextAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     return FTappable.static(
       semanticsLabel: label,
       onPress: onPressed,
@@ -594,7 +594,7 @@ class _NotificationMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final theme = FBuildContext(context).theme;
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(

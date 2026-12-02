@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 
 import '../models/dashboard_user_profile.dart';
@@ -201,8 +200,6 @@ class _ProfileTrigger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final colors = context.colors;
-
     return Row(
       mainAxisSize: MainAxisSize.min,
         children: [
@@ -385,7 +382,7 @@ class _ProfileMenuPanel extends StatelessWidget {
                     color: statusBackground,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: statusForeground!.withValues(alpha: 0.18),
+                      color: statusForeground.withValues(alpha: 0.18),
                     ),
                   ),
                   child: Row(

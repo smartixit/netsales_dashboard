@@ -28,7 +28,7 @@ void main() {
     final repository = _FakePlatformNotificationRepository();
     final controller = _createController(repository);
 
-    await controller.refresh();
+    await controller.refreshNotifications();
 
     expect(controller.notifications, hasLength(2));
     expect(controller.unreadCount.value, 2);
@@ -40,7 +40,7 @@ void main() {
   test('updates the unread badge after marking one notification as read', () async {
     final repository = _FakePlatformNotificationRepository();
     final controller = _createController(repository);
-    await controller.refresh();
+    await controller.refreshNotifications();
 
     await controller.markNotificationAsRead(41);
 
@@ -57,11 +57,11 @@ void main() {
     final markReadCompleter = Completer<void>();
     repository.markReadCompleter = markReadCompleter;
     final controller = _createController(repository);
-    await controller.refresh();
+    await controller.refreshNotifications();
 
     final markRead = controller.markNotificationAsRead(41);
     await Future<void>.delayed(Duration.zero);
-    await controller.refresh();
+    await controller.refreshNotifications();
 
     expect(controller.unreadCount.value, 1);
     expect(controller.notifications.first.isRead, isTrue);
@@ -77,7 +77,7 @@ void main() {
   test('marks the visible notifications as read after the bulk operation', () async {
     final repository = _FakePlatformNotificationRepository();
     final controller = _createController(repository);
-    await controller.refresh();
+    await controller.refreshNotifications();
 
     await controller.markAllAsRead();
 

@@ -50,20 +50,20 @@ class PlatformNotificationController extends GetxController {
     final notifier = NotificationCountChangeNotifier.instance;
     notifier.startObservingAppLifecycle();
     _changesSubscription = notifier.changes.listen(
-      (_) => unawaited(refresh(silent: true)),
+      (_) => unawaited(refreshNotifications(silent: true)),
     );
-    unawaited(refresh());
+    unawaited(refreshNotifications());
     _refreshTimer = Timer.periodic(
       const Duration(seconds: 60),
-      (_) => unawaited(refresh(silent: true)),
+      (_) => unawaited(refreshNotifications(silent: true)),
     );
   }
 
   void onPopoverOpened() {
-    unawaited(refresh(silent: notifications.isNotEmpty));
+    unawaited(refreshNotifications(silent: notifications.isNotEmpty));
   }
 
-  Future<void> refresh({bool silent = false}) async {
+  Future<void> refreshNotifications({bool silent = false}) async {
     if (!canViewNotifications || isClosed || _refreshInProgress) return;
 
     _refreshInProgress = true;

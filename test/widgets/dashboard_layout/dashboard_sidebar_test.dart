@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/models/dashboard_navigation_item.dart';

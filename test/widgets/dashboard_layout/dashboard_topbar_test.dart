@@ -1,8 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forui/forui.dart';
-import 'package:forui_lucide/forui_lucide.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
@@ -173,8 +172,8 @@ void main() {
     });
 
     testWidgets('handles a status label without an active flag', (tester) async {
-      await tester.view.setPhysicalSize(const Size(900, 600));
-      await tester.view.setDevicePixelRatio(1);
+      tester.view.physicalSize = const Size(900, 600);
+      tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
