@@ -28,7 +28,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.onRefresh,
     required this.activitySource,
     required this.canReviewNetworks,
-    required this.pendingNetworkCount,
     required this.onOpenNetworkReview,
     required this.trendChartDefinition,
     required this.trendChartController,
@@ -61,7 +60,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final VoidCallback onRefresh;
   final NetSalesDataGridSource<PlatformRecentActivityEntity> activitySource;
   final bool canReviewNetworks;
-  final int pendingNetworkCount;
   final VoidCallback onOpenNetworkReview;
   final ChartDefinition trendChartDefinition;
   final ChartController trendChartController;

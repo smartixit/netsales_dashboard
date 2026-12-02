@@ -47,7 +47,7 @@ class PlatformDashboardAttentionSection extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  FLucideIcons.clipboardList,
+                  FLucideIcons.clipboardCheck,
                   size: 18,
                   color: colors.warning,
                 ),

@@ -69,7 +69,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  FLucideIcons.calendarRange,
+                  Icons.date_range_rounded,
                   size: 19,
                   color: colors.primary,
                 ),
@@ -110,7 +110,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      FLucideIcons.refreshCw,
+                      Icons.refresh_rounded,
                       size: 15,
                       color: colors.primary,
                     ),
@@ -151,7 +151,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    FLucideIcons.calendarDays,
+                    Icons.calendar_today_rounded,
                     size: 13,
                     color: colors.onSurfaceVariant,
                   ),
@@ -171,7 +171,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    FLucideIcons.clock3,
+                    Icons.schedule_rounded,
                     size: 13,
                     color: colors.onSurfaceVariant,
                   ),

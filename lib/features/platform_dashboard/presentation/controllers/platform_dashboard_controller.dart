@@ -196,6 +196,7 @@ class PlatformDashboardController extends GetxController {
     return attention.entries
         .map((entry) {
           return PlatformDashboardAttentionViewData(
+            key: entry.key,
             label: _attentionLabel(entry.key),
             count: entry.value.count,
             items: entry.value.items,

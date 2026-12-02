@@ -128,7 +128,6 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                         onRefresh: controller.refreshOverview,
                         activitySource: controller.activitySource,
                         canReviewNetworks: controller.canReviewNetworks,
-                        pendingNetworkCount: controller.pendingNetworkCount,
                         onOpenNetworkReview:
                             controller.navigateToNetworkReview,
                         trendChartDefinition:
