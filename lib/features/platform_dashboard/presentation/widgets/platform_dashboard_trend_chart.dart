@@ -205,10 +205,14 @@ class PlatformDashboardTrendChart extends StatelessWidget {
             controller: chartController,
             onPointTap: onPointTap,
           ),
-          chartController: showDataTable ? null : chartController,
+          chartController: showDataTable || !visualDefinition.hasData
+              ? null
+              : chartController,
           chartBoundaryKey: chartBoundaryKey,
           showDataTable: showDataTable,
-          onToggleDataTable: onToggleDataTable,
+          onToggleDataTable: visualDefinition.hasData
+              ? onToggleDataTable
+              : null,
           onExportPng: onExportPng,
           onExportPdf: onExportPdf,
           onExportCsv: onExportCsv,

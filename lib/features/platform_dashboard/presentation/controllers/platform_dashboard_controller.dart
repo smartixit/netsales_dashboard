@@ -309,7 +309,7 @@ class PlatformDashboardController extends GetxController {
     if (points.isEmpty) {
       return ChartDefinition(
         family: ChartFamily.cartesian,
-        type: ChartType.splineArea,
+        type: ChartType.spline,
         series: const [],
         state: ChartState.empty,
         stateMessage: metric == PlatformDashboardTrendMetric.subscriptions
@@ -327,13 +327,13 @@ class PlatformDashboardController extends GetxController {
           ? 'subscription-trend'
           : 'platform-activity',
       name: seriesName,
-      opacity: 0.96,
-      strokeWidth: 3.1,
+      opacity: 1,
+      strokeWidth: 3.2,
       data: points
           .map(
             (point) => ChartDataPoint(
-              x: point.label,
-              label: point.label,
+              x: PlatformDashboardDateFormatter.format(point.label),
+              label: PlatformDashboardDateFormatter.format(point.label),
               y: point.value,
             ),
           )
@@ -342,7 +342,7 @@ class PlatformDashboardController extends GetxController {
 
     return ChartDefinition(
       family: ChartFamily.cartesian,
-      type: ChartType.splineArea,
+      type: ChartType.spline,
       series: [series],
       options: ChartOptions(
         xAxis: ChartAxisConfig(
@@ -396,12 +396,17 @@ class PlatformDashboardController extends GetxController {
         return ChartSeries(
           id: status,
           name: statusRows.first.statusLabel,
+          seriesWidth: 0.62,
           data: entityKeys.map((entity) {
             final value = statusRows
                 .where((item) => item.entity == entity)
                 .fold<int>(0, (total, item) => total + item.value);
             return ChartDataPoint(
-              x: entity == 'network' ? 'الشبكات' : 'نقاط البيع',
+              x: switch (entity.toLowerCase()) {
+                'network' || 'networks' => 'الشبكات',
+                'pos' || 'point_of_sale' || 'points_of_sale' => 'نقاط البيع',
+                _ => entity.replaceAll('_', ' '),
+              },
               y: value,
             );
           }).toList(growable: false),
