@@ -12,6 +12,12 @@ class PlatformDashboardShell extends StatelessWidget {
     required this.child,
     required this.onLogout,
     required this.onOverviewSelected,
+    required this.onNetworkDirectorySelected,
+    required this.onNetworkReviewSelected,
+    required this.selectedNavigationId,
+    required this.pageTitle,
+    required this.pageDescription,
+    required this.showNetworkManagement,
     this.isLoggingOut = false,
     this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
@@ -20,6 +26,12 @@ class PlatformDashboardShell extends StatelessWidget {
   final Widget child;
   final VoidCallback onLogout;
   final VoidCallback onOverviewSelected;
+  final VoidCallback onNetworkDirectorySelected;
+  final VoidCallback onNetworkReviewSelected;
+  final String selectedNavigationId;
+  final String pageTitle;
+  final String pageDescription;
+  final bool showNetworkManagement;
   final bool isLoggingOut;
   final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
@@ -38,8 +50,28 @@ class PlatformDashboardShell extends StatelessWidget {
         mobileBreakpoint: 900,
         showBreadcrumbs: true,
       ),
-      navigation: const DashboardNavigationSection(
-        items: [
+      navigation: DashboardNavigationSection(
+        groups: showNetworkManagement
+            ? const [
+                DashboardNavigationGroup(
+                  id: 'entity-management',
+                  label: 'إدارة الكيانات',
+                  items: [
+                    DashboardNavigationItem(
+                      id: 'networks-directory',
+                      label: 'الشبكات',
+                      icon: FLucideIcons.network,
+                    ),
+                    DashboardNavigationItem(
+                      id: 'network-review',
+                      label: 'مراجعة الشبكات',
+                      icon: FLucideIcons.clipboardCheck,
+                    ),
+                  ],
+                ),
+              ]
+            : const [],
+        items: const [
           DashboardNavigationItem(
             id: 'overview',
             label: 'لوحة التحكم',
@@ -47,11 +79,13 @@ class PlatformDashboardShell extends StatelessWidget {
           ),
         ],
       ),
-      selectedNavigationId: 'overview',
+      selectedNavigationId: selectedNavigationId,
       sidebarCollapsed: sidebarCollapsed,
       onSidebarCollapsedChanged: onSidebarCollapsedChanged,
       onNavigationSelected: (id) {
         if (id == 'overview') onOverviewSelected();
+        if (id == 'networks-directory') onNetworkDirectorySelected();
+        if (id == 'network-review') onNetworkReviewSelected();
       },
       sidebarHeader: LayoutBuilder(
         builder: (context, constraints) {
@@ -150,8 +184,8 @@ class PlatformDashboardShell extends StatelessWidget {
         DashboardBreadcrumb(label: 'لوحة التحكم'),
       ],
       pageHeader: const DashboardPageHeaderData(
-        title: 'لوحة تحكم المنصة',
-        description: 'ملخص الأداء والعمليات الفعلية في NetSales',
+        title: pageTitle,
+        description: pageDescription,
         icon: FLucideIcons.layoutDashboard,
       ),
       child: child,
