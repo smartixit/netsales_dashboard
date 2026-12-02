@@ -109,6 +109,80 @@ void main() {
       expect(presentations.every((item) => !item.isKnown), isTrue);
     });
 
+    test('maps every billing wire value and renders every state centrally', () {
+      for (final value in BillingPlanVersionStatus.values) {
+        expect(BillingPlanVersionStatus.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingPlanVersionStatus(value);
+        expect(view.label, value.label);
+        expect(view.tone, value.tone);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingInterval.values) {
+        expect(BillingInterval.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingInterval(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialDurationUnit.values) {
+        expect(BillingTrialDurationUnit.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialDurationUnit(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialStartTrigger.values) {
+        expect(BillingTrialStartTrigger.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialStartTrigger(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialEndBehavior.values) {
+        expect(BillingTrialEndBehavior.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialEndBehavior(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialEligibilityReason.values) {
+        expect(BillingTrialEligibilityReason.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialEligibilityReason(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingPurchaseBlocker.values) {
+        expect(BillingPurchaseBlocker.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingPurchaseBlocker(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialRedemptionStatus.values) {
+        expect(BillingTrialRedemptionStatus.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialRedemptionStatus(value);
+        expect(view.label, value.label);
+        expect(view.tone, value.tone);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialEligibilityMode.values) {
+        expect(BillingTrialEligibilityMode.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialEligibilityMode(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+
+      for (final value in BillingTrialRedemptionScope.values) {
+        expect(BillingTrialRedemptionScope.fromWire(value.wireValue), value);
+        final view = EnumPresentationRegistry.resolveBillingTrialRedemptionScope(value);
+        expect(view.label, value.label);
+        expect(view.isKnown, value.isKnown);
+      }
+    });
+
     test('keeps unknown wire states visible as unknown', () {
       final eligibility = EnumPresentationRegistry.resolveBillingTrialEligibilityMode(
         BillingTrialEligibilityMode.unknown,
