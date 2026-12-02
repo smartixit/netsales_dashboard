@@ -243,6 +243,13 @@ class _ProfileAvatar extends StatelessWidget {
     final initials = profile.initials ??
         (profile.name.isEmpty ? '?' : profile.name.substring(0, 1));
 
+    final avatarUri = profile.avatarUrl == null
+        ? null
+        : Uri.tryParse(profile.avatarUrl!.trim());
+    final hasRemoteAvatar = avatarUri != null &&
+        (avatarUri.scheme == 'http' || avatarUri.scheme == 'https') &&
+        avatarUri.host.isNotEmpty;
+
     return Container(
       width: size,
       height: size,
@@ -254,9 +261,9 @@ class _ProfileAvatar extends StatelessWidget {
           width: 1.25,
         ),
       ),
-      child: profile.avatarUrl != null && profile.avatarUrl!.isNotEmpty
+      child: hasRemoteAvatar
           ? FAvatar(
-              image: NetworkImage(profile.avatarUrl!),
+              image: NetworkImage(avatarUri.toString()),
               fallback: Text(initials),
             )
           : FAvatar.raw(child: Text(initials)),
@@ -290,12 +297,14 @@ class _ProfileMenuPanel extends StatelessWidget {
         : profile.isActive!
             ? colors.onSuccessContainer
             : colors.onErrorContainer;
-    final statusLabel = profile.accountStatus ??
-        (profile.isActive == null
+    final accountStatus = profile.accountStatus?.trim();
+    final statusLabel = accountStatus != null && accountStatus.isNotEmpty
+        ? accountStatus
+        : profile.isActive == null
             ? null
             : profile.isActive!
                 ? 'حساب نشط'
-                : 'حساب غير نشط');
+                : 'حساب غير نشط';
 
     return SizedBox(
       width: 324,
