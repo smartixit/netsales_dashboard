@@ -288,12 +288,12 @@ class _ProfileMenuPanel extends StatelessWidget {
     final colors = context.colors;
 
     final statusBackground = profile.isActive == null
-        ? null
+        ? colors.infoContainer
         : profile.isActive!
             ? colors.successContainer
             : colors.errorContainer;
     final statusForeground = profile.isActive == null
-        ? null
+        ? colors.onInfoContainer
         : profile.isActive!
             ? colors.onSuccessContainer
             : colors.onErrorContainer;

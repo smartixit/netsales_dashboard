@@ -127,5 +127,44 @@ void main() {
 
       expect(selectedDestination, 'networks-directory');
     });
+
+    testWidgets('handles a status label without an active flag', (tester) async {
+      await tester.view.setPhysicalSize(const Size(900, 600));
+      await tester.view.setDevicePixelRatio(1);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ForuiTheme(
+            data: NetSalesForuiThemes.light,
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: 900,
+                    height: 72,
+                    child: DashboardTopbar(
+                      height: 72,
+                      profile: const DashboardUserProfile(
+                        name: 'مشرف',
+                        accountStatus: 'الحالة قيد المراجعة',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('مشرف'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('الحالة قيد المراجعة'), findsOneWidget);
+    });
   });
 }
