@@ -28,7 +28,7 @@ class CustomKpiSummaryCard extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 132),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: EdgeInsets.all(AppSpacing.sm),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
