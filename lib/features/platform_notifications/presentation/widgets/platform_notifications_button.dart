@@ -372,7 +372,7 @@ class _PlatformNotificationRow extends StatelessWidget {
         semanticsLabel: notification.title,
         semanticsHint: notification.isRead
             ? 'إشعار مقروء'
-            : 'فتح الإشعار وتحديده كمقروء',
+            : 'تحديد الإشعار كمقروء',
         onPress: onPressed,
         builder: (context, states, child) => AnimatedContainer(
           duration: const Duration(milliseconds: 110),
@@ -470,7 +470,9 @@ class _PlatformNotificationRow extends StatelessWidget {
                       const SizedBox(width: 8),
                       if (date != null)
                         Text(
-                          date.day.toString().padLeft(2, '0') + '/' + date.month.toString().padLeft(2, '0') + '/' + date.year.toString(),
+                          '${date.day.toString().padLeft(2, '0')}/'
+                          '${date.month.toString().padLeft(2, '0')}/'
+                          '${date.year}',
                           style: theme.typography.body.xs.copyWith(
                             color: theme.colors.mutedForeground,
                           ),

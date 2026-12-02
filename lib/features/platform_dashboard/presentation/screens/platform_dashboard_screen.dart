@@ -17,28 +17,32 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   Widget build(BuildContext context) {
     final dialogs = Get.find<PlatformNetworkReviewDialogCoordinator>();
 
-    return Obx(
-      () => PlatformDashboardShell(
+    return Obx(() {
+      final isDirectoryOpen = controller.isNetworkDirectoryOpen.value;
+      final isReviewOpen = controller.isNetworkReviewOpen.value;
+      final directoryData = isDirectoryOpen
+          ? controller.networkDirectoryController.viewData
+          : null;
+
+      return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
         onLogout: controller.logout,
-        selectedNavigationId: controller.isNetworkDirectoryOpen.value
+        selectedNavigationId: isDirectoryOpen
             ? 'networks-directory'
-            : controller.isNetworkReviewOpen.value
+            : isReviewOpen
                 ? 'network-review'
                 : 'overview',
-        pageTitle: controller.isNetworkDirectoryOpen.value
-            ? controller.networkDirectoryController.viewData.section ==
-                    PlatformNetworkDirectorySection.directory
+        pageTitle: isDirectoryOpen
+            ? directoryData!.section == PlatformNetworkDirectorySection.directory
                 ? 'دليل الشبكات'
-                : controller.networkDirectoryController.viewData.selectedNetwork?.name ??
-                    'تفاصيل الشبكة'
-            : controller.isNetworkReviewOpen.value
+                : directoryData!.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+            : isReviewOpen
                 ? 'مراجعة الشبكات'
                 : 'لوحة تحكم المنصة',
-        pageDescription: controller.isNetworkDirectoryOpen.value
+        pageDescription: isDirectoryOpen
             ? 'إدارة الكيانات على مستوى المنصة'
-            : controller.isNetworkReviewOpen.value
+            : isReviewOpen
                 ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
                 : 'ملخص الأداء والعمليات الفعلية في NetSales',
         showNetworkManagement: controller.canViewNetworkManagement,
@@ -46,9 +50,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
         isLoggingOut: controller.isLoggingOut.value,
-        child: controller.isNetworkDirectoryOpen.value
+        child: isDirectoryOpen
             ? PlatformNetworkDirectoryContent(
-                data: controller.networkDirectoryController.viewData,
+                data: directoryData!,
                 callbacks: controller.networkDirectoryController.viewCallbacks,
               )
             : controller.overview.value == null &&
@@ -63,7 +67,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                       subtitle: Text(controller.errorMessage.value!),
                     ),
                   )
-                : controller.isNetworkReviewOpen.value
+                : isReviewOpen
                     ? PlatformNetworkReviewWorkbench(
                         networks: controller.networkReviewController.pendingNetworks
                             .toList(growable: false),
@@ -177,7 +181,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                         onToggleDistributionDataTable:
                             controller.toggleDistributionDataTable,
                       ),
-      ),
-    );
+      );
+    });
   }
 }
