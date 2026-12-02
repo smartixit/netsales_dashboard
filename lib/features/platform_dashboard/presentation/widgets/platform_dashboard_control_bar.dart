@@ -34,6 +34,71 @@ class PlatformDashboardControlBar extends StatelessWidget {
     final selectedIndex = periodOptions.indexWhere(
       (option) => option.period == selectedPeriod,
     );
+    final reportHeading = Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: colors.primary.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(
+              color: colors.primary.withValues(alpha: 0.12),
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.date_range_rounded,
+            size: 19,
+            color: colors.primary,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'نطاق التقرير',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: colors.onSurface,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                'اختر الفترة التي تريد مراجعة أداء المنصة خلالها',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  height: 1.3,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final refreshButton = ForuiButton(
+      variant: ForuiButtonVariant.outline,
+      onPress: isRefreshing ? null : onRefresh,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.refresh_rounded,
+            size: 15,
+            color: colors.primary,
+          ),
+          const SizedBox(width: 8),
+          Text(isRefreshing ? 'جارٍ التحديث' : 'تحديث البيانات'),
+        ],
+      ),
+    );
 
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 17, 20, 15),
@@ -54,72 +119,30 @@ class PlatformDashboardControlBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(
-                    color: colors.primary.withValues(alpha: 0.12),
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.date_range_rounded,
-                  size: 19,
-                  color: colors.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 580) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'نطاق التقرير',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'اختر الفترة التي تريد مراجعة أداء المنصة خلالها',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        height: 1.3,
-                        color: colors.onSurfaceVariant,
-                      ),
+                    reportHeading,
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: refreshButton,
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              ForuiButton(
-                variant: ForuiButtonVariant.outline,
-                onPress: isRefreshing ? null : onRefresh,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.refresh_rounded,
-                      size: 15,
-                      color: colors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(isRefreshing ? 'جارٍ التحديث' : 'تحديث البيانات'),
-                  ],
-                ),
-              ),
-            ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: reportHeading),
+                  const SizedBox(width: 12),
+                  refreshButton,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           CustomSegmentedBar(
