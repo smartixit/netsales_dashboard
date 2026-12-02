@@ -119,6 +119,7 @@ abstract final class AppPages {
       name: AppRoutes.platformNetworks,
       page: () => const PlatformNetworkDirectoryScreen(),
       binding: PlatformNetworkDirectoryRouteBinding(),
+      transition: Transition.noTransition,
       middlewares: [
         AuthGuard(),
         PlatformDashboardGuard(),

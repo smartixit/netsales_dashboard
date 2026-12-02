@@ -28,10 +28,15 @@ class DashboardSidebarNavigationItem extends StatelessWidget {
     final navigationItem = FSidebarItem(
       style: FSidebarItemStyleDelta.delta(
         padding: EdgeInsetsGeometryDelta.value(
-          const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 7),
+          collapsed
+              ? EdgeInsets.zero
+              : const EdgeInsetsDirectional.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
         ),
         borderRadius: BorderRadius.circular(13),
-        iconSpacing: 12,
+        iconSpacing: collapsed ? 0 : 12,
         childrenSpacing: 8,
         childrenPadding: EdgeInsetsGeometryDelta.value(
           const EdgeInsetsDirectional.only(start: 22, top: 7, end: 4),

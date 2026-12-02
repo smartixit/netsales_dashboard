@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
 import 'package:forui/forui.dart' hide FLucideIcons;
 import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
@@ -39,6 +40,7 @@ class PlatformDashboardShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = SessionService.to.currentUser;
+    final notificationsController = Get.find<PlatformNotificationController>();
     final theme = FBuildContext(context).theme;
 
     return DashboardShell(
@@ -290,6 +292,9 @@ class PlatformDashboardShell extends StatelessWidget {
         },
       ),
       topbarContext: const _PlatformTopbarContext(),
+      notifications: notificationsController.canViewNotifications
+          ? PlatformNotificationsButton(controller: notificationsController)
+          : null,
       topbarActions: const [CustomThemeToggleButton()],
       profile: DashboardUserProfile(
         name: user?.userFullName ?? 'مستخدم المنصة',

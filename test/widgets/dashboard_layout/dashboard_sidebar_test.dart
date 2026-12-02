@@ -115,5 +115,59 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('الشبكات'), findsNothing);
     });
+
+    testWidgets('keeps collapsed navigation icons inside the sidebar width', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ForuiTheme(
+          data: NetSalesForuiThemes.light,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: SizedBox(
+              width: 76,
+              height: 640,
+              child: DashboardSidebar(
+                collapsed: true,
+                navigation: const DashboardNavigationSection(
+                  items: [
+                    DashboardNavigationItem(
+                      id: 'overview',
+                      label: 'لوحة التحكم',
+                      icon: FLucideIcons.layoutDashboard,
+                    ),
+                  ],
+                  groups: [
+                    DashboardNavigationGroup(
+                      id: 'entity-management',
+                      label: 'إدارة الكيانات',
+                      icon: FLucideIcons.layers3,
+                      items: [
+                        DashboardNavigationItem(
+                          id: 'networks-directory',
+                          label: 'الشبكات',
+                          icon: FLucideIcons.network,
+                        ),
+                        DashboardNavigationItem(
+                          id: 'network-review',
+                          label: 'مراجعة الشبكات',
+                          icon: FLucideIcons.clipboardCheck,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                selectedNavigationId: 'networks-directory',
+                onNavigationSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -7,6 +7,8 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_shell.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_skeleton.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_directory_content.dart';
 
 class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   const PlatformDashboardScreen({super.key});
@@ -20,21 +22,36 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
         onLogout: controller.logout,
-        selectedNavigationId: controller.isNetworkReviewOpen.value
-            ? 'network-review'
-            : 'overview',
-        pageTitle: controller.isNetworkReviewOpen.value
-            ? 'مراجعة الشبكات'
-            : 'لوحة تحكم المنصة',
-        pageDescription: controller.isNetworkReviewOpen.value
-            ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
-            : 'ملخص الأداء والعمليات الفعلية في NetSales',
+        selectedNavigationId: controller.isNetworkDirectoryOpen.value
+            ? 'networks-directory'
+            : controller.isNetworkReviewOpen.value
+                ? 'network-review'
+                : 'overview',
+        pageTitle: controller.isNetworkDirectoryOpen.value
+            ? controller.networkDirectoryController.viewData.section ==
+                    PlatformNetworkDirectorySection.directory
+                ? 'دليل الشبكات'
+                : controller.networkDirectoryController.viewData.selectedNetwork?.name ??
+                    'تفاصيل الشبكة'
+            : controller.isNetworkReviewOpen.value
+                ? 'مراجعة الشبكات'
+                : 'لوحة تحكم المنصة',
+        pageDescription: controller.isNetworkDirectoryOpen.value
+            ? 'إدارة الكيانات على مستوى المنصة'
+            : controller.isNetworkReviewOpen.value
+                ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
+                : 'ملخص الأداء والعمليات الفعلية في NetSales',
         showNetworkManagement: controller.canViewNetworkManagement,
         onOverviewSelected: controller.navigateToOverview,
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
         isLoggingOut: controller.isLoggingOut.value,
-        child: controller.overview.value == null &&
+        child: controller.isNetworkDirectoryOpen.value
+            ? PlatformNetworkDirectoryContent(
+                data: controller.networkDirectoryController.viewData,
+                callbacks: controller.networkDirectoryController.viewCallbacks,
+              )
+            : controller.overview.value == null &&
                 controller.isLoading.value
             ? const PlatformDashboardSkeleton()
             : controller.overview.value == null &&

@@ -296,23 +296,35 @@ class _DashboardQuickNavigation extends StatelessWidget {
       ),
       builder: (context, controller, child) => Tooltip(
         message: 'التنقل السريع',
-        child: FButton(
-          variant: FButtonVariant.ghost,
+        child: FTappable.static(
+          key: const ValueKey<String>('dashboard-quick-navigation-trigger'),
+          semanticsLabel: 'التنقل السريع',
+          semanticsHint: 'فتح قائمة وجهات لوحة التحكم',
           onPress: () => unawaited(controller.toggle()),
-          child: Container(
+          builder: (context, states, child) => AnimatedContainer(
+            key: const ValueKey<String>(
+              'dashboard-quick-navigation-trigger-surface',
+            ),
             width: 42,
             height: 42,
-            alignment: Alignment.center,
+            duration: const Duration(milliseconds: 110),
+            curve: Curves.easeOut,
             decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
+              color: states.contains(FTappableVariant.pressed)
+                  ? colors.surfaceContainerHigh
+                  : states.contains(FTappableVariant.hovered)
+                      ? colors.surfaceContainer
+                      : colors.surfaceContainerLow,
               border: Border.all(color: theme.colors.border),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(
-              FLucideIcons.command,
-              size: 18,
-              color: colors.skyAccent,
-            ),
+            alignment: Alignment.center,
+            child: child!,
+          ),
+          child: Icon(
+            FLucideIcons.command,
+            size: 18,
+            color: colors.skyAccent,
           ),
         ),
       ),

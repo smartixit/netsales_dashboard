@@ -139,7 +139,29 @@ void main() {
       );
 
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(FLucideIcons.command));
+      final trigger = find.byKey(
+        const ValueKey<String>('dashboard-quick-navigation-trigger'),
+      );
+      final sizeBeforeHover = tester.getSize(trigger);
+      await tester.sendEventToBinding(
+        PointerHoverEvent(position: tester.getCenter(trigger)),
+      );
+      await tester.pump();
+      expect(tester.getSize(trigger), sizeBeforeHover);
+
+      final hoverSurface = tester.widget<AnimatedContainer>(
+        find.byKey(
+          const ValueKey<String>(
+            'dashboard-quick-navigation-trigger-surface',
+          ),
+        ),
+      );
+      expect(
+        (hoverSurface.decoration! as BoxDecoration).color,
+        AppColors.lightColors.surfaceContainer,
+      );
+
+      await tester.tap(trigger);
       await tester.pumpAndSettle();
 
       expect(find.text('الشبكات'), findsOneWidget);
