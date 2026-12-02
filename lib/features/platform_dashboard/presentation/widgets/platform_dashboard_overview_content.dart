@@ -9,6 +9,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_distribution_section.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_metric_group.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_trend_chart.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_control_bar.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 
@@ -92,40 +93,15 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (canReviewNetworks)
-              ForuiButton(
-                variant: ForuiButtonVariant.primary,
-                onPress: onOpenNetworkReview,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('مراجعة طلبات الشبكات'),
-                    if (pendingNetworkCount > 0) ...[
-                      const SizedBox(width: 8),
-                      ForuiBadge(
-                        variant: ForuiBadgeVariant.secondary,
-                        child: Text(pendingNetworkCount.toString()),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ...periodOptions.map(
-              (option) => ForuiButton(
-                variant: selectedPeriod == option.period
-                    ? ForuiButtonVariant.primary
-                    : ForuiButtonVariant.outline,
-                onPress: () => onPeriodChanged(option.period),
-                child: Text(option.label),
-              ),
-            ),
-          ],
+        PlatformDashboardControlBar(
+          periodOptions: periodOptions,
+          selectedPeriod: selectedPeriod,
+          generatedAt: overview!.generatedAt,
+          periodStart: overview!.period.from,
+          periodEnd: overview!.period.to,
+          isRefreshing: isRefreshing,
+          onPeriodChanged: onPeriodChanged,
+          onRefresh: onRefresh,
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
@@ -139,6 +115,12 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           const SizedBox(height: 12),
           const ForuiProgress(),
         ],
+        const SizedBox(height: 18),
+        PlatformDashboardAttentionSection(
+          groups: attention,
+          canReviewNetworks: canReviewNetworks,
+          onOpenNetworkReview: onOpenNetworkReview,
+        ),
         if (entityMetrics.isNotEmpty) ...[
           const SizedBox(height: 22),
           PlatformDashboardMetricGroup(
@@ -176,56 +158,13 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           exportMessage: chartExportMessage,
           exportError: chartExportError,
         ),
-        if (distributionDefinition.hasData || attention.isNotEmpty) ...[
+        if (distributionDefinition.hasData) ...[
           const SizedBox(height: 22),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (!distributionDefinition.hasData) {
-                return PlatformDashboardAttentionSection(groups: attention);
-              }
-              if (attention.isEmpty) {
-                return PlatformDashboardDistributionSection(
-                  definition: distributionDefinition,
-                  chartController: distributionChartController,
-                  showDataTable: showDistributionDataTable,
-                  onToggleDataTable: onToggleDistributionDataTable,
-                );
-              }
-              if (constraints.maxWidth < 960) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PlatformDashboardAttentionSection(groups: attention),
-                    const SizedBox(height: 16),
-                    PlatformDashboardDistributionSection(
-                      definition: distributionDefinition,
-                      chartController: distributionChartController,
-                      showDataTable: showDistributionDataTable,
-                      onToggleDataTable: onToggleDistributionDataTable,
-                    ),
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 6,
-                    child: PlatformDashboardAttentionSection(groups: attention),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 5,
-                    child: PlatformDashboardDistributionSection(
-                      definition: distributionDefinition,
-                      chartController: distributionChartController,
-                      showDataTable: showDistributionDataTable,
-                      onToggleDataTable: onToggleDistributionDataTable,
-                    ),
-                  ),
-                ],
-              );
-            },
+          PlatformDashboardDistributionSection(
+            definition: distributionDefinition,
+            chartController: distributionChartController,
+            showDataTable: showDistributionDataTable,
+            onToggleDataTable: onToggleDistributionDataTable,
           ),
         ],
         const SizedBox(height: 22),
