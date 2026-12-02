@@ -12,6 +12,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/usecases/ge
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_review_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/reject_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_review_controller.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 
 void main() {
   final permissions = PermissionService.to;
@@ -184,8 +185,13 @@ class _FakePlatformNetworkReviewRepository
       );
 }
 
-class _NoopCommercialController extends dynamic {
+class _NoopCommercialController implements PlatformNetworkCommercialController {
+  @override
   void clear() {}
 
+  @override
   Future<void> load(int networkId, {bool force = false}) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
