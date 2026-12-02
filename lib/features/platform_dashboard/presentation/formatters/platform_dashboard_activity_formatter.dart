@@ -55,6 +55,8 @@ abstract final class PlatformDashboardActivityFormatter {
     'scheduler': 'مجدول المهام',
     'console': 'أوامر النظام',
     'worker': 'خدمة خلفية',
+    'system_log': 'سجل النظام',
+    'audit_log': 'سجل التدقيق',
   };
 
   static String moduleLabel(String value) =>

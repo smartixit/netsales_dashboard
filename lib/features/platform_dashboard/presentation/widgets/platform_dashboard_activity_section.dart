@@ -64,7 +64,7 @@ class PlatformDashboardActivitySection extends StatelessWidget {
             ),
             _ActivitySummaryPill(
               icon: Icons.filter_alt_rounded,
-              label: 'نتائج العرض',
+              label: 'نتائج البحث',
               value: source.items.length.toString(),
             ),
             _ActivitySummaryPill(
