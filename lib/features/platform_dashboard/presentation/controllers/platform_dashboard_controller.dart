@@ -431,8 +431,11 @@ class PlatformDashboardController extends GetxController {
   }
 
   int get activityModuleCount => _allRecentActivity
-      .map((activity) => activity.module.trim().toLowerCase())
-      .where((module) => module.isNotEmpty)
+      .map(
+        (activity) => PlatformDashboardActivityFormatter.moduleLabel(
+          activity.module,
+        ),
+      )
       .toSet()
       .length;
 
@@ -686,6 +689,8 @@ class PlatformDashboardController extends GetxController {
       final result = await _getOverview.execute(period: selectedPeriod.value);
       if (isClosed || generation != _requestGeneration) return;
       overview.value = result;
+      selectedTrendPoint.value = null;
+      selectedDistributionPoint.value = null;
       _allRecentActivity = result.recentActivity;
       selectedActivity.value = null;
       _applyActivitySearch();
