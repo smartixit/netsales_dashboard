@@ -30,9 +30,11 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
             ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
             : 'ملخص الأداء والعمليات الفعلية في NetSales',
         showNetworkManagement: controller.canViewNetworkManagement,
+        showPosManagement: controller.canViewPosManagement,
         onOverviewSelected: controller.navigateToOverview,
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
+        onPosDirectorySelected: controller.navigateToPosDirectory,
         isLoggingOut: controller.isLoggingOut.value,
         child: controller.overview.value == null &&
                 controller.isLoading.value

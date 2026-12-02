@@ -413,6 +413,9 @@ class PlatformDashboardController extends GetxController {
   bool get canViewNetworkManagement =>
       _permissions.canPlatform(AppPermissions.networksView);
 
+  bool get canViewPosManagement =>
+      _permissions.canPlatform(AppPermissions.posView);
+
   bool get canReviewNetworks => canViewNetworkManagement;
 
   int get pendingNetworkCount =>
@@ -431,7 +434,8 @@ class PlatformDashboardController extends GetxController {
   }
 
   void _returnToPlatformDashboardRoute() {
-    if (Get.currentRoute == AppRoutes.platformNetworks &&
+    if ((Get.currentRoute == AppRoutes.platformNetworks ||
+            Get.currentRoute == AppRoutes.platformPos) &&
         Get.previousRoute == AppRoutes.platformDashboard) {
       Get.back<void>();
       return;
@@ -451,6 +455,13 @@ class PlatformDashboardController extends GetxController {
     closeNetworkReview();
     if (Get.currentRoute == AppRoutes.platformNetworks) return;
     Get.toNamed<void>(AppRoutes.platformNetworks);
+  }
+
+  void navigateToPosDirectory() {
+    if (!canViewPosManagement) return;
+    closeNetworkReview();
+    if (Get.currentRoute == AppRoutes.platformPos) return;
+    Get.toNamed<void>(AppRoutes.platformPos);
   }
 
   void navigateToNetworkReview() {

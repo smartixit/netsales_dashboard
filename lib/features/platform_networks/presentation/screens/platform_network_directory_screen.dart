@@ -23,9 +23,11 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
             : viewData.selectedNetwork?.name ?? 'تفاصيل الشبكة',
         pageDescription: 'إدارة الكيانات على مستوى المنصة',
         showNetworkManagement: dashboard.canViewNetworkManagement,
+        showPosManagement: dashboard.canViewPosManagement,
         onOverviewSelected: dashboard.navigateToOverview,
         onNetworkDirectorySelected: controller.backToDirectory,
         onNetworkReviewSelected: dashboard.navigateToNetworkReview,
+        onPosDirectorySelected: dashboard.navigateToPosDirectory,
         onLogout: dashboard.logout,
         isLoggingOut: dashboard.isLoggingOut.value,
         child: PlatformNetworkDirectoryContent(

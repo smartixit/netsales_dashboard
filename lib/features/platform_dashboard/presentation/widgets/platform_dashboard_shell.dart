@@ -14,10 +14,12 @@ class PlatformDashboardShell extends StatelessWidget {
     required this.onOverviewSelected,
     required this.onNetworkDirectorySelected,
     required this.onNetworkReviewSelected,
+    this.onPosDirectorySelected,
     required this.selectedNavigationId,
     required this.pageTitle,
     required this.pageDescription,
     required this.showNetworkManagement,
+    this.showPosManagement = false,
     this.isLoggingOut = false,
     this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
@@ -28,10 +30,12 @@ class PlatformDashboardShell extends StatelessWidget {
   final VoidCallback onOverviewSelected;
   final VoidCallback onNetworkDirectorySelected;
   final VoidCallback onNetworkReviewSelected;
+  final VoidCallback? onPosDirectorySelected;
   final String selectedNavigationId;
   final String pageTitle;
   final String pageDescription;
   final bool showNetworkManagement;
+  final bool showPosManagement;
   final bool isLoggingOut;
   final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
@@ -51,22 +55,30 @@ class PlatformDashboardShell extends StatelessWidget {
         showBreadcrumbs: true,
       ),
       navigation: DashboardNavigationSection(
-        groups: showNetworkManagement
-            ? const [
+        groups: showNetworkManagement || showPosManagement
+            ? [
                 DashboardNavigationGroup(
                   id: 'entity-management',
                   label: 'إدارة الكيانات',
                   items: [
-                    DashboardNavigationItem(
-                      id: 'networks-directory',
-                      label: 'الشبكات',
-                      icon: FLucideIcons.network,
-                    ),
-                    DashboardNavigationItem(
-                      id: 'network-review',
-                      label: 'مراجعة الشبكات',
-                      icon: FLucideIcons.clipboardCheck,
-                    ),
+                    if (showNetworkManagement)
+                      const DashboardNavigationItem(
+                        id: 'networks-directory',
+                        label: 'الشبكات',
+                        icon: FLucideIcons.network,
+                      ),
+                    if (showNetworkManagement)
+                      const DashboardNavigationItem(
+                        id: 'network-review',
+                        label: 'مراجعة الشبكات',
+                        icon: FLucideIcons.clipboardCheck,
+                      ),
+                    if (showPosManagement)
+                      const DashboardNavigationItem(
+                        id: 'pos-directory',
+                        label: 'نقاط البيع',
+                        icon: FLucideIcons.store,
+                      ),
                   ],
                 ),
               ]
@@ -86,6 +98,7 @@ class PlatformDashboardShell extends StatelessWidget {
         if (id == 'overview') onOverviewSelected();
         if (id == 'networks-directory') onNetworkDirectorySelected();
         if (id == 'network-review') onNetworkReviewSelected();
+        if (id == 'pos-directory') onPosDirectorySelected?.call();
       },
       sidebarHeader: LayoutBuilder(
         builder: (context, constraints) {

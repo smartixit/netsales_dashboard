@@ -91,6 +91,8 @@ abstract final class AppPermissions {
 
   // 7. نقاط البيع (pos)
   static const String posView = 'pos.view';
+  static const String posApprove = 'pos.approve';
+  static const String posReject = 'pos.reject';
   static const String posCreate = 'pos.create';
   static const String posEdit = 'pos.edit';
   static const String posDelete = 'pos.delete';
