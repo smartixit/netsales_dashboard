@@ -126,7 +126,7 @@ void main() {
         },
         'dunning': {'ready': true},
         'purchase_ready': true,
-        'purchase_blockers': [],
+        'purchase_blockers': <String>[],
         'existing_subscription': null,
       });
 
