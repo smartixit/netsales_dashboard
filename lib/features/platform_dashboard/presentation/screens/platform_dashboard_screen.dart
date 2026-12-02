@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:get/get.dart';
@@ -84,10 +86,14 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                     : 'لا توجد تجربة تنطبق على هذا السعر. سينشئ محرك Billing الاشتراك والفاتورة وفق القواعد المنشورة.',
                 onCancel: () => Navigator.of(dialogContext).pop(),
                 onConfirm: () async {
+                  final navigator = Navigator.of(dialogContext);
+                  final route = ModalRoute.of(dialogContext);
                   await controller.networkReviewController.commercialController.createSubscription();
                   if (controller.networkReviewController.commercialController.operationError.value == null) {
-                    controller.refreshOverview();
-                    Navigator.of(dialogContext).pop();
+                    unawaited(controller.refreshOverview());
+                    if (route?.isCurrent == true && navigator.mounted) {
+                      navigator.pop();
+                    }
                   }
                 },
               ),
@@ -102,10 +108,14 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 impactSummary: controller.networkReviewController.commercialController.trialApprovalImpactLabel(subscriptionId),
                 onCancel: () => Navigator.of(dialogContext).pop(),
                 onConfirm: () async {
+                  final navigator = Navigator.of(dialogContext);
+                  final route = ModalRoute.of(dialogContext);
                   await controller.networkReviewController.commercialController.approveTrialForSubscription(subscriptionId);
                   if (controller.networkReviewController.commercialController.operationError.value == null) {
-                    controller.refreshOverview();
-                    Navigator.of(dialogContext).pop();
+                    unawaited(controller.refreshOverview());
+                    if (route?.isCurrent == true && navigator.mounted) {
+                      navigator.pop();
+                    }
                   }
                 },
               ),
@@ -131,12 +141,16 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
               builder: (dialogContext, _) => PlatformNetworkApprovalDialog(
                 onCancel: () => Navigator.of(dialogContext).pop(),
                 onConfirm: () async {
+                  final navigator = Navigator.of(dialogContext);
+                  final route = ModalRoute.of(dialogContext);
                   await controller.networkReviewController
                       .approveSelectedNetwork();
                   if (controller.networkReviewController.operationError.value ==
                       null) {
-                    controller.refreshOverview();
-                    Navigator.of(dialogContext).pop();
+                    unawaited(controller.refreshOverview());
+                    if (route?.isCurrent == true && navigator.mounted) {
+                      navigator.pop();
+                    }
                   }
                 },
               ),
@@ -158,13 +172,17 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                       .updateRejectionReason(value.text),
                   onCancel: () => Navigator.of(dialogContext).pop(),
                   onConfirm: () async {
+                    final navigator = Navigator.of(dialogContext);
+                    final route = ModalRoute.of(dialogContext);
                     await controller.networkReviewController
                         .rejectSelectedNetwork();
                     if (controller.networkReviewController.operationError
                             .value ==
                         null) {
-                      controller.refreshOverview();
-                      Navigator.of(dialogContext).pop();
+                      unawaited(controller.refreshOverview());
+                      if (route?.isCurrent == true && navigator.mounted) {
+                        navigator.pop();
+                      }
                     }
                   },
                 ),
