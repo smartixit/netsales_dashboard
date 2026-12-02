@@ -87,7 +87,7 @@ class PlatformDashboardActivitySection extends StatelessWidget {
             onClearSearch: onClearSearch,
             noResultsQuery: searchQuery,
             noResultsAction: onClearSearch,
-            features: const AppDataGridFeatures(
+            features: AppDataGridFeatures(
               allowSorting: true,
               allowMultiColumnSorting: false,
               allowTriStateSorting: true,
