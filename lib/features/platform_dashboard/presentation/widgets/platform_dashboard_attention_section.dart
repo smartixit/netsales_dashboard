@@ -196,6 +196,7 @@ class _AttentionCard extends StatelessWidget {
             ? FLucideIcons.clock
             : FLucideIcons.circleDot;
     final firstItem = group.items.isEmpty ? null : group.items.first;
+    final firstItemDate = firstItem?.dueAt ?? firstItem?.occurredAt;
 
     return Container(
       constraints: const BoxConstraints(minHeight: 142),
@@ -289,12 +290,10 @@ class _AttentionCard extends StatelessWidget {
               ),
             ),
           ],
-          if (firstItem?.dueAt != null || firstItem?.occurredAt != null) ...[
+          if (firstItemDate != null) ...[
             const SizedBox(height: 8),
             Text(
-              PlatformDashboardDateFormatter.format(
-                firstItem!.dueAt ?? firstItem.occurredAt,
-              ),
+              PlatformDashboardDateFormatter.format(firstItemDate),
               style: TextStyle(
                 color: colors.onSurfaceVariant,
                 fontSize: 10,
