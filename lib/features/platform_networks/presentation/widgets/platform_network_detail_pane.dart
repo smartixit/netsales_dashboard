@@ -66,7 +66,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
               ),
               if (network != null)
                 ForuiBadge(
-                  variant: switch (statusPresentation!.tone) {
+                  variant: switch (statusPresentation.tone) {
                     SemanticTone.success || SemanticTone.primary =>
                       ForuiBadgeVariant.primary,
                     SemanticTone.danger => ForuiBadgeVariant.destructive,
