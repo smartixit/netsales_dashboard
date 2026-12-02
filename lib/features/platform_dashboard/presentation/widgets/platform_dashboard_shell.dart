@@ -147,6 +147,7 @@ class PlatformDashboardShell extends StatelessWidget {
             variant: FButtonVariant.ghost,
             onPress: isLoggingOut ? null : onLogout,
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 34,
@@ -163,13 +164,16 @@ class PlatformDashboardShell extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
+                SizedBox(
+                  width: 140,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'تسجيل الخروج',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.typography.body.sm.copyWith(
                           color: theme.colors.foreground,
                           fontWeight: FontWeight.w600,
@@ -177,6 +181,8 @@ class PlatformDashboardShell extends StatelessWidget {
                       ),
                       Text(
                         'إنهاء جلسة المنصة',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.typography.body.xs.copyWith(
                           color: theme.colors.mutedForeground,
                         ),
