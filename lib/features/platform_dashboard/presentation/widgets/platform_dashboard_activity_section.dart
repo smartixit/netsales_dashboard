@@ -94,6 +94,8 @@ class PlatformDashboardActivitySection extends StatelessWidget {
               allowSelection: true,
               allowMultiSelection: false,
               allowColumnResizing: true,
+              onColumnResizeStart: (details) =>
+                  details.column.columnName != 'activity',
               allowColumnDragging: false,
               rowHeight: 70,
               headerRowHeight: 50,
