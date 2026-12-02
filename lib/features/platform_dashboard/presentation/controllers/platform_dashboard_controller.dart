@@ -410,7 +410,10 @@ class PlatformDashboardController extends GetxController {
     showTrendDataTable.toggle();
   }
 
-  bool get canReviewNetworks => _permissions.canPlatform(AppPermissions.networksView);
+  bool get canViewNetworkManagement =>
+      _permissions.canPlatform(AppPermissions.networksView);
+
+  bool get canReviewNetworks => canViewNetworkManagement;
 
   int get pendingNetworkCount =>
       overview.value?.attention['pending_networks']?.count ?? 0;
@@ -425,6 +428,39 @@ class PlatformDashboardController extends GetxController {
 
   void closeNetworkReview() {
     isNetworkReviewOpen.value = false;
+  }
+
+  void _returnToPlatformDashboardRoute() {
+    if (Get.currentRoute == AppRoutes.platformNetworks &&
+        Get.previousRoute == AppRoutes.platformDashboard) {
+      Get.back<void>();
+      return;
+    }
+
+    if (Get.currentRoute != AppRoutes.platformDashboard) {
+      Get.offNamed<void>(AppRoutes.platformDashboard);
+    }
+  }
+
+  void navigateToOverview() {
+    closeNetworkReview();
+    _returnToPlatformDashboardRoute();
+  }
+
+  void navigateToNetworkDirectory() {
+    closeNetworkReview();
+    if (Get.currentRoute == AppRoutes.platformNetworks) return;
+    Get.toNamed<void>(AppRoutes.platformNetworks);
+  }
+
+  void navigateToNetworkReview() {
+    if (!canReviewNetworks) return;
+    openNetworkReview();
+    _returnToPlatformDashboardRoute();
+  }
+
+  void updateQueueSearch(TextEditingValue value) {
+    networkReviewController.updateSearchQuery(value.text);
   }
 
   @override

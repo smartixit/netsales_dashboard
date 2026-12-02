@@ -1,0 +1,43 @@
+import 'package:get/get.dart';
+import 'package:netsales_dashboard/core/di/register_lazy_if_absent.dart';
+import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_directory_remote_data_source.dart';
+import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_directory_remote_data_source_impl.dart';
+import 'package:netsales_dashboard/features/platform_networks/data/repositories/platform_network_directory_repository_impl.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_directory_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_agreements_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_directory_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_relationships_use_case.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_directory_controller.dart';
+
+class PlatformNetworkDirectoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    registerLazyIfAbsent<PlatformNetworkDirectoryRemoteDataSource>(
+      () => const PlatformNetworkDirectoryRemoteDataSourceImpl(),
+    );
+    registerLazyIfAbsent<PlatformNetworkDirectoryRepository>(
+      () => PlatformNetworkDirectoryRepositoryImpl(Get.find()),
+    );
+    registerLazyIfAbsent<GetPlatformNetworkDirectoryUseCase>(
+      () => GetPlatformNetworkDirectoryUseCase(Get.find()),
+    );
+    registerLazyIfAbsent<GetPlatformNetworkRelationshipsUseCase>(
+      () => GetPlatformNetworkRelationshipsUseCase(Get.find()),
+    );
+    registerLazyIfAbsent<GetPlatformNetworkAgreementsUseCase>(
+      () => GetPlatformNetworkAgreementsUseCase(Get.find()),
+    );
+    registerLazyIfAbsent<GetPlatformNetworkEventsUseCase>(
+      () => GetPlatformNetworkEventsUseCase(Get.find()),
+    );
+    registerLazyIfAbsent<PlatformNetworkDirectoryController>(
+      () => PlatformNetworkDirectoryController(
+        Get.find(),
+        Get.find(),
+        Get.find(),
+        Get.find(),
+      ),
+    );
+  }
+}

@@ -97,6 +97,7 @@ typedef ForuiPagination = f.FPagination;
 typedef ForuiSidebar = f.FSidebar;
 typedef ForuiSidebarGroup = f.FSidebarGroup;
 typedef ForuiSidebarItem = f.FSidebarItem;
+typedef ForuiTabControl = f.FTabControl;
 typedef ForuiTabEntry = f.FTabEntry;
 typedef ForuiTabs = f.FTabs;
 
