@@ -225,6 +225,7 @@ class PlatformDashboardTrendChart extends StatelessWidget {
           const SizedBox(height: 10),
           _SelectedTrendPoint(
             interaction: selectedPoint!,
+            unit: _metricUnit,
             onClose: onClearSelectedPoint,
           ),
         ],
@@ -306,7 +307,7 @@ class _TrendInsightStrip extends StatelessWidget {
               width: width,
               child: _TrendInsightCard(
                 icon: Icons.schedule_rounded,
-                label: 'آخر نقطة في السلسلة',
+                label: 'أحدث قراءة',
                 value: '${latestPoint.value} $unit',
                 detail: PlatformDashboardDateFormatter.format(latestPoint.label),
               ),
@@ -416,10 +417,12 @@ class _TrendInsightCard extends StatelessWidget {
 class _SelectedTrendPoint extends StatelessWidget {
   const _SelectedTrendPoint({
     required this.interaction,
+    required this.unit,
     required this.onClose,
   });
 
   final ChartPointInteraction interaction;
+  final String unit;
   final VoidCallback onClose;
 
   @override
@@ -441,7 +444,7 @@ class _SelectedTrendPoint extends StatelessWidget {
           const SizedBox(width: 9),
           Expanded(
             child: Text(
-              '$label  •  ${interaction.point.y ?? '—'}',
+              '$label  •  ${interaction.point.y ?? '—'} $unit',
               style: TextStyle(
                 color: colors.onSurface,
                 fontSize: 11,
