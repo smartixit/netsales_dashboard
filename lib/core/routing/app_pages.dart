@@ -5,8 +5,11 @@ import 'package:netsales_dashboard/core/routing/middlewares/auth_guard.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/routing/middlewares/workspace_guard.dart';
 import 'package:netsales_dashboard/core/routing/middlewares/platform_dashboard_guard.dart';
+import 'package:netsales_dashboard/core/routing/middlewares/platform_network_directory_guard.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/bindings/platform_dashboard_binding.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/screens/platform_dashboard_screen.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/bindings/platform_network_directory_route_binding.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/screens/platform_network_directory_screen.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/forgot_password_binding.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/login_binding.dart';
@@ -110,6 +113,17 @@ abstract final class AppPages {
       page: () => const PlatformDashboardScreen(),
       binding: PlatformDashboardBinding(),
       middlewares: [AuthGuard(), PlatformDashboardGuard()],
+    ),
+
+    GetPage(
+      name: AppRoutes.platformNetworks,
+      page: () => const PlatformNetworkDirectoryScreen(),
+      binding: PlatformNetworkDirectoryRouteBinding(),
+      middlewares: [
+        AuthGuard(),
+        PlatformDashboardGuard(),
+        PlatformNetworkDirectoryGuard(),
+      ],
     ),
 
     GetPage(
