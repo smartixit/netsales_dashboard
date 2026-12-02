@@ -157,13 +157,37 @@ class _ProfileSummary extends StatelessWidget {
         onLogout: onLogout,
         onDismiss: controller.hide,
       ),
-      builder: (context, controller, child) => FButton(
-        variant: FButtonVariant.ghost,
-        onPress: () {
-          onPressed?.call();
-          unawaited(controller.toggle());
-        },
-        child: child!,
+      builder: (context, controller, child) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: FTappable.static(
+          key: const ValueKey<String>('platform-account-trigger'),
+          semanticsLabel: 'قائمة حساب المستخدم',
+          semanticsHint: 'فتح بيانات الحساب وخيارات الجلسة',
+          onPress: () {
+            onPressed?.call();
+            unawaited(controller.toggle());
+          },
+          builder: (context, states, child) => AnimatedContainer(
+            duration: const Duration(milliseconds: 110),
+            curve: Curves.easeOut,
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 5, 10, 5),
+            decoration: BoxDecoration(
+              color: states.contains(FTappableVariant.pressed)
+                  ? colors.skyAccent.withValues(alpha: 0.09)
+                  : states.contains(FTappableVariant.hovered)
+                      ? colors.skyAccent.withValues(alpha: 0.045)
+                      : colors.surfaceContainerLow,
+              border: Border.all(
+                color: states.contains(FTappableVariant.hovered)
+                    ? colors.skyAccent.withValues(alpha: 0.28)
+                    : theme.colors.border.withValues(alpha: 0.9),
+              ),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: child!,
+          ),
+          child: child,
+        ),
       ),
       child: _ProfileTrigger(profile: profile),
     );
@@ -180,15 +204,8 @@ class _ProfileTrigger extends StatelessWidget {
     final theme = context.theme;
     final colors = context.colors;
 
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 5, 10, 5),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        border: Border.all(color: theme.colors.border.withValues(alpha: 0.9)),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
         children: [
           _ProfileAvatar(profile: profile, size: 39),
           const SizedBox(width: 10),
@@ -226,7 +243,6 @@ class _ProfileTrigger extends StatelessWidget {
             color: colors.skyAccent,
           ),
         ],
-      ),
     );
   }
 }
@@ -482,21 +498,32 @@ class _ProfileMenuPanel extends StatelessWidget {
               const SizedBox(height: 14),
               Container(height: 1, color: theme.colors.border),
               const SizedBox(height: 11),
-              FButton(
-                variant: FButtonVariant.ghost,
-                onPress: () async {
-                  await onDismiss();
-                  onLogout?.call();
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsetsDirectional.fromSTEB(11, 9, 12, 9),
-                  decoration: BoxDecoration(
-                    color: colors.errorContainer.withValues(alpha: 0.82),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: colors.error.withValues(alpha: 0.18),
+              SizedBox(
+                width: 294,
+                child: FTappable.static(
+                  semanticsLabel: 'تسجيل الخروج من المنصة',
+                  onPress: () async {
+                    await onDismiss();
+                    onLogout?.call();
+                  },
+                  builder: (context, states, child) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 110),
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsetsDirectional.fromSTEB(11, 9, 12, 9),
+                    decoration: BoxDecoration(
+                      color: states.contains(FTappableVariant.hovered)
+                          ? colors.errorContainer
+                          : colors.errorContainer.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: colors.error.withValues(
+                          alpha: states.contains(FTappableVariant.hovered)
+                              ? 0.30
+                              : 0.18,
+                        ),
+                      ),
                     ),
+                    child: child!,
                   ),
                   child: Row(
                     children: [

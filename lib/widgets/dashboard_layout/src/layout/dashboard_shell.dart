@@ -338,22 +338,32 @@ class _QuickNavigationItem extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: FButton(
-        variant: FButtonVariant.ghost,
-        onPress: onPressed,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 10, 7),
-          decoration: BoxDecoration(
-            color: selected
-                ? colors.primary.withValues(alpha: 0.10)
-                : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
+      child: SizedBox(
+        width: 270,
+        child: FTappable.static(
+          semanticsLabel: item.label,
+          semanticsHint: 'الانتقال إلى ${item.label}',
+          onPress: onPressed,
+          builder: (context, states, child) => AnimatedContainer(
+            duration: const Duration(milliseconds: 110),
+            curve: Curves.easeOut,
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 10, 7),
+            decoration: BoxDecoration(
               color: selected
-                  ? colors.primary.withValues(alpha: 0.22)
-                  : const Color(0x00000000),
+                  ? colors.primary.withValues(alpha: 0.10)
+                  : states.contains(FTappableVariant.hovered)
+                      ? colors.surfaceContainerLow
+                      : const Color(0x00000000),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected
+                    ? colors.primary.withValues(alpha: 0.22)
+                    : states.contains(FTappableVariant.hovered)
+                        ? colors.skyAccent.withValues(alpha: 0.16)
+                        : const Color(0x00000000),
+              ),
             ),
+            child: child!,
           ),
           child: Row(
             children: [

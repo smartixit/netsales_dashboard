@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -48,6 +49,16 @@ void main() {
       );
 
       expect(find.text('مسؤول المنصة'), findsOneWidget);
+
+      final accountTrigger = find.byKey(
+        const ValueKey<String>('platform-account-trigger'),
+      );
+      final triggerSizeBeforeHover = tester.getSize(accountTrigger);
+      await tester.sendEventToBinding(
+        PointerHoverEvent(position: tester.getCenter(accountTrigger)),
+      );
+      await tester.pump();
+      expect(tester.getSize(accountTrigger), triggerSizeBeforeHover);
 
       await tester.tap(find.text('مسؤول المنصة'));
       await tester.pumpAndSettle();
