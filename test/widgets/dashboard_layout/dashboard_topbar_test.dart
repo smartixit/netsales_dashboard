@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
-import 'package:netsales_dashboard/widgets/dashboard_layout/src/models/dashboard_user_profile.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/src/models/dashboard_user_profile.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/widgets/dashboard_topbar.dart';
 
 void main() {

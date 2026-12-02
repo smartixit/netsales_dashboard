@@ -314,40 +314,51 @@ class _ProfileMenuPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _ProfileAvatar(profile: profile, size: 52),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        profile.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.md.copyWith(
-                          color: theme.colors.foreground,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      if (profile.subtitle != null) ...[
-                        const SizedBox(height: 3),
+            Container(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 13, 12),
+              decoration: BoxDecoration(
+                gradient: colors.executiveHeroGradient,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: colors.executiveGoldAccent.withValues(alpha: 0.28),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _ProfileAvatar(profile: profile, size: 52),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          profile.subtitle!,
+                          profile.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.typography.body.xs.copyWith(
-                            color: theme.colors.mutedForeground,
+                          style: theme.typography.body.md.copyWith(
+                            color: const Color(0xFFFFFFFF),
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
+                        if (profile.subtitle != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            profile.subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.xs.copyWith(
+                              color: colors.executiveGoldAccent,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (statusLabel != null) ...[
               const SizedBox(height: 13),
