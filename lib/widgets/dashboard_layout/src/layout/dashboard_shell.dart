@@ -109,11 +109,12 @@ class DashboardShell extends StatelessWidget {
                 search: search,
                 notifications: notifications,
                 actions: [
-                  _DashboardQuickNavigation(
-                    navigation: navigation,
-                    selectedNavigationId: selectedNavigationId,
-                    onNavigationSelected: onNavigationSelected,
-                  ),
+                  if (navigation.items.isNotEmpty || navigation.groups.isNotEmpty)
+                    _DashboardQuickNavigation(
+                      navigation: navigation,
+                      selectedNavigationId: selectedNavigationId,
+                      onNavigationSelected: onNavigationSelected,
+                    ),
                   ...?topbarActions,
                 ],
                 profile: profile,
@@ -292,22 +293,25 @@ class _DashboardQuickNavigation extends StatelessWidget {
           ),
         ),
       ),
-      builder: (context, controller, child) => FButton(
-        variant: FButtonVariant.ghost,
-        onPress: () => unawaited(controller.toggle()),
-        child: Container(
-          width: 42,
-          height: 42,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            border: Border.all(color: theme.colors.border),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Icon(
-            FLucideIcons.command,
-            size: 18,
-            color: colors.skyAccent,
+      builder: (context, controller, child) => Tooltip(
+        message: 'التنقل السريع',
+        child: FButton(
+          variant: FButtonVariant.ghost,
+          onPress: () => unawaited(controller.toggle()),
+          child: Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow,
+              border: Border.all(color: theme.colors.border),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              FLucideIcons.command,
+              size: 18,
+              color: colors.skyAccent,
+            ),
           ),
         ),
       ),
