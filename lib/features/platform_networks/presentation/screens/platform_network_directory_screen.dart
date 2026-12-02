@@ -17,6 +17,8 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
       final viewData = controller.viewData;
 
       return PlatformDashboardShell(
+        sidebarCollapsed: dashboard.sidebarCollapsed.value,
+        onSidebarCollapsedChanged: dashboard.setSidebarCollapsed,
         selectedNavigationId: 'networks-directory',
         pageTitle: viewData.section == PlatformNetworkDirectorySection.directory
             ? 'دليل الشبكات'

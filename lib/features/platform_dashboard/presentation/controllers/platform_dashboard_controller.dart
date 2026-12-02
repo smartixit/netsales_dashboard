@@ -5,6 +5,7 @@ import 'package:netsales_dashboard/core/routing/app_routes.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_review_controller.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_directory_controller.dart';
 import 'package:netsales_dashboard/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
@@ -25,11 +26,13 @@ class PlatformDashboardController extends GetxController {
     this._getOverview,
     this._logoutUseCase,
     this.networkReviewController,
+    this.networkDirectoryController,
   );
 
   final GetPlatformDashboardOverviewUseCase _getOverview;
   final LogoutUseCase _logoutUseCase;
   final PlatformNetworkReviewController networkReviewController;
+  final PlatformNetworkDirectoryController networkDirectoryController;
   final PermissionService _permissions = PermissionService.to;
 
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
@@ -40,6 +43,7 @@ class PlatformDashboardController extends GetxController {
   final RxBool isRefreshing = false.obs;
   final RxBool isLoggingOut = false.obs;
   final RxBool isNetworkReviewOpen = false.obs;
+  final RxBool isNetworkDirectoryOpen = false.obs;
   final RxBool showTrendDataTable = false.obs;
   final ChartController trendChartController = ChartController();
   final ChartController distributionChartController = ChartController();
@@ -420,6 +424,7 @@ class PlatformDashboardController extends GetxController {
 
   void openNetworkReview() {
     if (!canReviewNetworks) return;
+    isNetworkDirectoryOpen.value = false;
     isNetworkReviewOpen.value = true;
     if (!networkReviewController.hasLoadedQueue.value) {
       networkReviewController.loadPendingNetworks();
@@ -444,17 +449,19 @@ class PlatformDashboardController extends GetxController {
 
   void navigateToOverview() {
     closeNetworkReview();
+    isNetworkDirectoryOpen.value = false;
     _returnToPlatformDashboardRoute();
   }
 
   void navigateToNetworkDirectory() {
+    if (!canViewNetworkManagement) return;
     closeNetworkReview();
-    if (Get.currentRoute == AppRoutes.platformNetworks) return;
-    Get.toNamed<void>(AppRoutes.platformNetworks);
+    isNetworkDirectoryOpen.value = true;
   }
 
   void navigateToNetworkReview() {
     if (!canReviewNetworks) return;
+    isNetworkDirectoryOpen.value = false;
     openNetworkReview();
     _returnToPlatformDashboardRoute();
   }

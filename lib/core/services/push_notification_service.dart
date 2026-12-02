@@ -376,6 +376,7 @@ class PushNotificationService extends GetxService {
         '📥 [PushNotificationService] Foreground Message received: ${message.notification?.title}',
       );
       _showLocalNotification(message);
+      NotificationCountChangeNotifier.instance.notifyChanged();
       _notifyRequestBadgeRefresh(message.data);
 
       // تحديث عداد الإشعارات وقائمة مركز الإشعارات لحظياً

@@ -7,6 +7,8 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_shell.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_skeleton.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_directory_content.dart';
 
 class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   const PlatformDashboardScreen({super.key});
@@ -15,26 +17,45 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   Widget build(BuildContext context) {
     final dialogs = Get.find<PlatformNetworkReviewDialogCoordinator>();
 
-    return Obx(
-      () => PlatformDashboardShell(
+    return Obx(() {
+      final isDirectoryOpen = controller.isNetworkDirectoryOpen.value;
+      final isReviewOpen = controller.isNetworkReviewOpen.value;
+      final directoryData = isDirectoryOpen
+          ? controller.networkDirectoryController.viewData
+          : null;
+
+      return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
         onSidebarCollapsedChanged: controller.setSidebarCollapsed,
         onLogout: controller.logout,
-        selectedNavigationId: controller.isNetworkReviewOpen.value
-            ? 'network-review'
-            : 'overview',
-        pageTitle: controller.isNetworkReviewOpen.value
-            ? 'مراجعة الشبكات'
-            : 'لوحة تحكم المنصة',
-        pageDescription: controller.isNetworkReviewOpen.value
-            ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
-            : 'ملخص الأداء والعمليات الفعلية في NetSales',
+        selectedNavigationId: isDirectoryOpen
+            ? 'networks-directory'
+            : isReviewOpen
+                ? 'network-review'
+                : 'overview',
+        pageTitle: isDirectoryOpen
+            ? directoryData!.section == PlatformNetworkDirectorySection.directory
+                ? 'دليل الشبكات'
+                : directoryData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+            : isReviewOpen
+                ? 'مراجعة الشبكات'
+                : 'لوحة تحكم المنصة',
+        pageDescription: isDirectoryOpen
+            ? 'إدارة الكيانات على مستوى المنصة'
+            : isReviewOpen
+                ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
+                : 'ملخص الأداء والعمليات الفعلية في NetSales',
         showNetworkManagement: controller.canViewNetworkManagement,
         onOverviewSelected: controller.navigateToOverview,
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
         isLoggingOut: controller.isLoggingOut.value,
-        child: controller.overview.value == null &&
+        child: isDirectoryOpen
+            ? PlatformNetworkDirectoryContent(
+                data: directoryData!,
+                callbacks: controller.networkDirectoryController.viewCallbacks,
+              )
+            : controller.overview.value == null &&
                 controller.isLoading.value
             ? const PlatformDashboardSkeleton()
             : controller.overview.value == null &&
@@ -46,7 +67,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                       subtitle: Text(controller.errorMessage.value!),
                     ),
                   )
-                : controller.isNetworkReviewOpen.value
+                : isReviewOpen
                     ? PlatformNetworkReviewWorkbench(
                         networks: controller.networkReviewController.pendingNetworks
                             .toList(growable: false),
@@ -160,7 +181,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                         onToggleDistributionDataTable:
                             controller.toggleDistributionDataTable,
                       ),
-      ),
-    );
+      );
+    });
   }
 }

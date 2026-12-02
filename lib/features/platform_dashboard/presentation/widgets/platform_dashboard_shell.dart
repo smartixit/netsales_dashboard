@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart' hide FLucideIcons;
 import 'package:forui_lucide/forui_lucide.dart';
+import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
-import 'package:netsales_dashboard/core/services/theme_service.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/features/platform_notifications/presentation/controllers/platform_notification_controller.dart';
+import 'package:netsales_dashboard/features/platform_notifications/presentation/widgets/platform_notifications_button.dart';
+import 'package:netsales_dashboard/widgets/buttons/custom_theme_toggle_button.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
-import 'package:netsales_dashboard/widgets/images/custom_brand_logo.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({
@@ -39,13 +42,14 @@ class PlatformDashboardShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = SessionService.to.currentUser;
+    final notificationsController = Get.find<PlatformNotificationController>();
     final theme = FBuildContext(context).theme;
 
     return DashboardShell(
       config: const DashboardLayoutConfig(
-        expandedSidebarWidth: 264,
+        expandedSidebarWidth: 276,
         collapsedSidebarWidth: 76,
-        topbarHeight: 66,
+        topbarHeight: 72,
         contentPadding: 28,
         mobileBreakpoint: 900,
         showBreadcrumbs: true,
@@ -56,6 +60,7 @@ class PlatformDashboardShell extends StatelessWidget {
                 DashboardNavigationGroup(
                   id: 'entity-management',
                   label: 'إدارة الكيانات',
+                  icon: FLucideIcons.layers3,
                   items: [
                     DashboardNavigationItem(
                       id: 'networks-directory',
@@ -89,96 +94,224 @@ class PlatformDashboardShell extends StatelessWidget {
       },
       sidebarHeader: LayoutBuilder(
         builder: (context, constraints) {
-          const logo = CustomBrandLogo.sm();
-          if (constraints.maxWidth < 150) return logo;
-          return Row(children: [
-            logo,
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('NetSales', style: TextStyle(fontWeight: FontWeight.w700)),
-                SizedBox(height: 3),
-                Text('إدارة المنصة', style: TextStyle(fontSize: 11)),
+          final colors = context.colors;
+          if (constraints.maxWidth < 150) {
+            return Center(child: _PlatformBrandMark(size: 46));
+          }
+
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.emeraldDeep.withValues(alpha: 0.24),
+                  blurRadius: 24,
+                  offset: const Offset(0, 9),
+                ),
               ],
             ),
-          ]);
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: colors.executiveHeroGradient,
+                  border: Border.all(
+                    color: colors.executiveGoldAccent.withValues(alpha: 0.32),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      top: 0,
+                      end: 13,
+                      child: Container(
+                        width: 48,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              colors.executiveGoldAccent,
+                              colors.executiveGoldAccent.withValues(alpha: 0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      bottom: -42,
+                      end: -36,
+                      child: Container(
+                        width: 116,
+                        height: 116,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFFFFFFF).withValues(
+                            alpha: 0.045,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        11,
+                        12,
+                        13,
+                        12,
+                      ),
+                      child: Row(
+                        children: [
+                          const _PlatformBrandMark(size: 50),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'NetSales',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.typography.body.md.copyWith(
+                                    color: const Color(0xFFFFFFFF),
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'PLATFORM CONSOLE',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.typography.body.xs.copyWith(
+                                    color: colors.executiveGoldAccent,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.95,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
         },
       ),
       sidebarFooter: LayoutBuilder(
         builder: (context, constraints) {
-          final avatar = Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colors.muted,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              user == null || user.userFullName.isEmpty
-                  ? 'م'
-                  : user.userFullName.substring(0, 1),
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          final divider = Container(
+            height: 1,
+            width: constraints.maxWidth,
+            color: theme.colors.border.withValues(alpha: 0.82),
           );
-          final logout = FButton.icon(
-            variant: FButtonVariant.ghost,
-            onPress: isLoggingOut ? null : onLogout,
-            child: const Icon(FLucideIcons.logOut),
-          );
+
           if (constraints.maxWidth < 150) {
             return Column(
               mainAxisSize: MainAxisSize.min,
-              children: [avatar, const SizedBox(height: 8), logout],
-            );
-          }
-          return Row(children: [
-            avatar,
-            const SizedBox(width: 9),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  user?.userFullName ?? 'مستخدم المنصة',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  user?.role?.roleName ?? 'حساب إداري',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.xs.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
+                divider,
+                const SizedBox(height: 10),
+                FButton.icon(
+                  variant: FButtonVariant.ghost,
+                  onPress: isLoggingOut ? null : onLogout,
+                  child: const Icon(FLucideIcons.logOut),
                 ),
               ],
-            )),
-            logout,
-          ]);
+            );
+          }
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              divider,
+              const SizedBox(height: 9),
+              SizedBox(
+                width: constraints.maxWidth,
+                child: FButton(
+                  variant: FButtonVariant.ghost,
+                  onPress: isLoggingOut ? null : onLogout,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 35,
+                        height: 35,
+                        decoration: BoxDecoration(
+                          color: theme.colors.destructive.withValues(
+                            alpha: 0.09,
+                          ),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: theme.colors.destructive.withValues(
+                              alpha: 0.14,
+                            ),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          FLucideIcons.logOut,
+                          size: 17,
+                          color: theme.colors.destructive,
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      SizedBox(
+                        width: 140,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'تسجيل الخروج',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.body.sm.copyWith(
+                                color: theme.colors.foreground,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              'إنهاء الجلسة الإدارية',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
         },
       ),
-      topbarActions: [
-        FButton.icon(
-          variant: FButtonVariant.ghost,
-          onPress: ThemeService.to.toggleTheme,
-          child: Icon(
-            ThemeService.to.isDarkMode ? FLucideIcons.sun : FLucideIcons.moon,
-          ),
-        ),
-      ],
+      topbarContext: const _PlatformTopbarContext(),
+      notifications: notificationsController.canViewNotifications
+          ? PlatformNotificationsButton(controller: notificationsController)
+          : null,
+      topbarActions: const [CustomThemeToggleButton()],
       profile: DashboardUserProfile(
         name: user?.userFullName ?? 'مستخدم المنصة',
         subtitle: user?.role?.roleName ?? 'حساب إداري',
         initials: user == null || user.userFullName.isEmpty
             ? null
             : user.userFullName.substring(0, 1),
+        avatarUrl: user?.userProfileLogo,
+        email: user?.userEmail,
+        phoneNumber: user?.userPhoneNumber,
+        accountStatus: user?.statusLabel,
+        isActive: user?.isActive,
+        twoFactorEnabled: user?.user2faEnabled,
       ),
+      onProfileLogout: isLoggingOut ? null : onLogout,
       breadcrumbs: const [
         DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
         DashboardBreadcrumb(label: 'لوحة التحكم'),
@@ -189,6 +322,103 @@ class PlatformDashboardShell extends StatelessWidget {
         icon: FLucideIcons.layoutDashboard,
       ),
       child: child,
+    );
+  }
+}
+
+class _PlatformBrandMark extends StatelessWidget {
+  const _PlatformBrandMark({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Container(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colors.executiveGoldAccent.withValues(alpha: 0.78),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.emeraldDeep.withValues(alpha: 0.16),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Image.asset(
+        'assets/images/brand_icon.png',
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => Icon(
+          FLucideIcons.network,
+          color: colors.primary,
+          size: size * 0.56,
+        ),
+      ),
+    );
+  }
+}
+
+class _PlatformTopbarContext extends StatelessWidget {
+  const _PlatformTopbarContext();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = FBuildContext(context).theme;
+    final colors = context.colors;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.skyAccent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colors.skyAccent.withValues(alpha: 0.24),
+            ),
+          ),
+          child: Icon(
+            FLucideIcons.shieldCheck,
+            size: 18,
+            color: colors.skyAccent,
+          ),
+        ),
+        const SizedBox(width: 11),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'مركز إدارة المنصة',
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.foreground,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'PLATFORM WORKSPACE',
+              style: theme.typography.body.xs.copyWith(
+                color: theme.colors.mutedForeground,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.0,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
