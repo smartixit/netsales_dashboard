@@ -255,7 +255,7 @@ class _PlatformNotificationPanel extends StatelessWidget {
                 Icon(
                   FLucideIcons.inbox,
                   size: 30,
-                  color: colors.mutedForeground,
+                  color: colors.onSurfaceVariant,
                 ),
                 const SizedBox(height: 8),
                 Text(
