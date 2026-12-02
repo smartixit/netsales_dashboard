@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/widgets/charts/src/theme/charts_theme.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/src/theme/dashboard_metrics_theme.dart';
 
-/// Adds the existing dashboard chart and KPI theme extensions to the
-/// application's Flutter Material theme.
+/// Adds the existing chart theme extension to the application's theme.
 ///
 /// Forui's [FThemeData.toApproximateMaterialTheme] returns the separate
 /// material_ui ThemeData type. Keep that bridge isolated in the Forui subtree;
@@ -21,29 +19,6 @@ abstract final class NetSalesDashboardThemeAdapter {
     final shadow = base.brightness == Brightness.dark
         ? Colors.black.withValues(alpha: 0.22)
         : Colors.black.withValues(alpha: 0.035);
-
-    final dashboardMetrics = DashboardMetricsTheme(
-      primary: colors.primary,
-      success: colors.success,
-      warning: colors.warning,
-      danger: colors.error,
-      info: colors.info,
-      neutral: muted,
-      cardBackground: colors.surfaceContainerLow,
-      cardBorder: outline,
-      mutedForeground: muted,
-      cardRadius: 14,
-      cardPadding: 18,
-      iconRadius: 9,
-      gridSpacing: 16,
-      cardShadows: [
-        BoxShadow(
-          color: shadow,
-          blurRadius: 18,
-          offset: const Offset(0, 5),
-        ),
-      ],
-    );
 
     final charts = ChartsTheme(
       primary: colors.primary,
@@ -82,7 +57,6 @@ abstract final class NetSalesDashboardThemeAdapter {
     return base.copyWith(
       extensions: [
         ...base.extensions.values,
-        dashboardMetrics,
         charts,
       ],
     );

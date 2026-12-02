@@ -1,5 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/core/routing/app_routes.dart';
+import 'package:netsales_dashboard/core/constants/app_permissions.dart';
+import 'package:netsales_dashboard/core/services/permission_service.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_review_controller.dart';
 import 'package:netsales_dashboard/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:netsales_dashboard/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales_dashboard/widgets/toasts/custom_snackbar.dart';
@@ -9,17 +14,23 @@ import 'package:netsales_dashboard/features/platform_dashboard/domain/usecases/g
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
 
 /// Coordinates the platform overview and rejects stale responses when the
 /// selected reporting period changes before an earlier request completes.
 class PlatformDashboardController extends GetxController {
-  PlatformDashboardController(this._getOverview, this._logoutUseCase);
+  PlatformDashboardController(
+    this._getOverview,
+    this._logoutUseCase,
+    this.networkReviewController,
+  );
 
   final GetPlatformDashboardOverviewUseCase _getOverview;
   final LogoutUseCase _logoutUseCase;
+  final PlatformNetworkReviewController networkReviewController;
+  final PermissionService _permissions = PermissionService.to;
 
   final Rxn<PlatformDashboardOverviewEntity> overview = Rxn();
   final Rx<PlatformDashboardPeriod> selectedPeriod =
@@ -28,6 +39,14 @@ class PlatformDashboardController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isRefreshing = false.obs;
   final RxBool isLoggingOut = false.obs;
+  final RxBool isNetworkReviewOpen = false.obs;
+  final RxBool showTrendDataTable = false.obs;
+  final ChartController trendChartController = ChartController();
+  final ChartController distributionChartController = ChartController();
+  final RxBool showDistributionDataTable = false.obs;
+  final GlobalKey trendChartBoundaryKey = GlobalKey();
+  final RxnString chartExportMessage = RxnString();
+  final RxnString chartExportError = RxnString();
   final RxnString errorMessage = RxnString();
 
   int _requestGeneration = 0;
@@ -90,19 +109,16 @@ class PlatformDashboardController extends GetxController {
     ),
   ];
 
-  List<DashboardMetricData> get entityMetricCards {
+  List<PlatformDashboardMetricViewData> get entityMetricCards {
     final metrics = overview.value?.metrics;
     if (metrics == null) return const [];
 
-    final result = <DashboardMetricData>[];
+    final result = <PlatformDashboardMetricViewData>[];
     if (metrics.networks != null) {
       result.add(
-        DashboardMetricData(
-          id: 'networks',
+        PlatformDashboardMetricViewData(
           title: 'الشبكات',
           value: metrics.networks!.total.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.primary,
           description:
               'النشطة: ${metrics.networks!.active} • قيد المراجعة: ${metrics.networks!.pending}',
         ),
@@ -110,12 +126,9 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.pos != null) {
       result.add(
-        DashboardMetricData(
-          id: 'pos',
+        PlatformDashboardMetricViewData(
           title: 'نقاط البيع',
           value: metrics.pos!.total.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.info,
           description:
               'النشطة: ${metrics.pos!.active} • قيد المراجعة: ${metrics.pos!.pending}',
         ),
@@ -123,12 +136,9 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.subscriptions != null) {
       result.add(
-        DashboardMetricData(
-          id: 'subscriptions',
+        PlatformDashboardMetricViewData(
           title: 'الاشتراكات',
           value: metrics.subscriptions!.total.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.success,
           description:
               'النشطة: ${metrics.subscriptions!.active} • تنتهي خلال 7 أيام: ${metrics.subscriptions!.expiringWithin7Days}',
         ),
@@ -136,12 +146,9 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.support != null) {
       result.add(
-        DashboardMetricData(
-          id: 'support',
+        PlatformDashboardMetricViewData(
           title: 'تذاكر الدعم',
           value: metrics.support!.totalTickets.toString(),
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.warning,
           description: 'رسائل غير مقروءة: ${metrics.support!.unreadMessages}',
         ),
       );
@@ -149,20 +156,17 @@ class PlatformDashboardController extends GetxController {
     return result;
   }
 
-  List<DashboardMetricData> get financialMetricCards {
+  List<PlatformDashboardMetricViewData> get financialMetricCards {
     final metrics = overview.value?.metrics;
     if (metrics == null) return const [];
 
-    final result = <DashboardMetricData>[];
+    final result = <PlatformDashboardMetricViewData>[];
     if (metrics.sales != null) {
       result.add(
-        DashboardMetricData(
-          id: 'sales',
+        PlatformDashboardMetricViewData(
           title: 'قيمة المبيعات',
           value: metrics.sales!.totalAmount,
           unit: 'ر.ي',
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.primary,
           description:
               'الفواتير: ${metrics.sales!.invoiceCount} • المحصل: ${metrics.sales!.paidAmount} ر.ي • المتبقي: ${metrics.sales!.outstandingAmount} ر.ي',
         ),
@@ -170,13 +174,10 @@ class PlatformDashboardController extends GetxController {
     }
     if (metrics.expenses != null) {
       result.add(
-        DashboardMetricData(
-          id: 'expenses',
+        PlatformDashboardMetricViewData(
           title: 'إجمالي المصروفات',
           value: metrics.expenses!.totalAmount,
           unit: 'ر.ي',
-          variant: DashboardMetricVariant.standard,
-          tone: DashboardMetricTone.danger,
           description: 'عدد المصروفات: ${metrics.expenses!.count}',
         ),
       );
@@ -206,6 +207,225 @@ class PlatformDashboardController extends GetxController {
     'pending_trial_redemptions' => 'طلبات تفعيل التجربة',
     _ => key,
   };
+
+
+
+  ChartDefinition get trendChartDefinition {
+    final charts = overview.value?.charts;
+    if (charts == null) {
+      return const ChartDefinition(
+        family: ChartFamily.cartesian,
+        type: ChartType.splineArea,
+        series: [],
+        state: ChartState.empty,
+        stateMessage: 'لا توجد بيانات للفترة المحددة.',
+      );
+    }
+
+    final series = <ChartSeries>[
+      if (charts.subscriptionTrend.isNotEmpty)
+        ChartSeries(
+          id: 'subscription-trend',
+          name: 'اشتراكات جديدة',
+          opacity: 0.24,
+          strokeWidth: 2.5,
+          data: charts.subscriptionTrend
+              .map(
+                (point) => ChartDataPoint(x: point.label, y: point.value),
+              )
+              .toList(growable: false),
+        ),
+      if (charts.operationalActivity.isNotEmpty)
+        ChartSeries(
+          id: 'platform-activity',
+          name: _permissions.canPlatform(AppPermissions.systemLogsView)
+              ? 'نشاط سجلات النظام'
+              : 'نشاط الدعم',
+          opacity: 0.18,
+          strokeWidth: 2.3,
+          data: charts.operationalActivity
+              .map(
+                (point) => ChartDataPoint(x: point.label, y: point.value),
+              )
+              .toList(growable: false),
+        ),
+    ];
+
+    return ChartDefinition(
+      family: ChartFamily.cartesian,
+      type: ChartType.splineArea,
+      series: series,
+      options: ChartOptions(
+        xAxis: const ChartAxisConfig(
+          kind: ChartAxisKind.category,
+          labelRotation: -35,
+        ),
+        yAxis: const ChartAxisConfig(
+          kind: ChartAxisKind.numeric,
+          minimum: 0,
+        ),
+        showLegend: series.length > 1,
+        showTooltip: true,
+        showMarkers: false,
+        enableTrackball: true,
+        enableZoom: true,
+        enablePinching: true,
+        enablePanning: true,
+        zoomMode: ChartZoomMode.horizontal,
+        animationDuration: 520,
+      ),
+      state: series.isEmpty ? ChartState.empty : ChartState.data,
+      stateMessage: 'لا توجد بيانات للفترة المحددة.',
+    );
+  }
+
+
+  ChartDefinition get providerDistributionDefinition {
+    final distribution = overview.value?.charts.providerDistribution ?? const [];
+    if (distribution.isEmpty) {
+      return const ChartDefinition(
+        family: ChartFamily.comparison,
+        type: ChartType.stackedColumn,
+        series: [],
+        state: ChartState.empty,
+        stateMessage: 'لا توجد بيانات لتوزيع الحالات.',
+      );
+    }
+
+    final entityKeys = distribution.map((item) => item.entity).toSet();
+    final statuses = distribution.map((item) => item.status).toSet();
+
+    return ChartDefinition(
+      family: ChartFamily.comparison,
+      type: ChartType.stackedColumn,
+      series: statuses.map((status) {
+        final statusRows = distribution
+            .where((item) => item.status == status)
+            .toList(growable: false);
+        return ChartSeries(
+          id: status,
+          name: statusRows.first.statusLabel,
+          data: entityKeys.map((entity) {
+            final value = statusRows
+                .where((item) => item.entity == entity)
+                .fold<int>(0, (total, item) => total + item.value);
+            return ChartDataPoint(
+              x: entity == 'network' ? 'الشبكات' : 'نقاط البيع',
+              y: value,
+            );
+          }).toList(growable: false),
+        );
+      }).toList(growable: false),
+      options: ChartOptions(
+        xAxis: const ChartAxisConfig(kind: ChartAxisKind.category),
+        yAxis: const ChartAxisConfig(
+          kind: ChartAxisKind.numeric,
+          minimum: 0,
+        ),
+        showLegend: statuses.length > 1,
+        showTooltip: true,
+        showDataLabels: false,
+        enableZoom: false,
+        animationDuration: 480,
+      ),
+      state: ChartState.data,
+    );
+  }
+
+  void toggleDistributionDataTable() {
+    showDistributionDataTable.toggle();
+  }
+
+
+  Future<void> exportTrendPng() async {
+    final result = await NetSalesChartsExportAdapter.savePng(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    );
+    chartExportError.value = result.isSuccess ? null : result.errorMessage;
+    chartExportMessage.value = result.isSuccess
+        ? 'تم حفظ المخطط بصيغة PNG.'
+        : null;
+  }
+
+  Future<void> exportTrendPdf() async {
+    final result = await NetSalesChartsExportAdapter.savePdf(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    );
+    chartExportError.value = result.isSuccess ? null : result.errorMessage;
+    chartExportMessage.value = result.isSuccess
+        ? 'تم حفظ المخطط بصيغة PDF.'
+        : null;
+  }
+
+  Future<void> exportTrendCsv() async {
+    final result = await NetSalesChartsExportAdapter.saveCsv(
+      series: trendChartDefinition.series,
+      title: 'platform-subscription-and-activity-trends',
+    );
+    chartExportError.value = result.isSuccess ? null : result.errorMessage;
+    chartExportMessage.value = result.isSuccess
+        ? 'تم تصدير بيانات المخطط بصيغة CSV.'
+        : null;
+  }
+
+  Future<void> shareTrendPng() async {
+    chartExportMessage.value = await NetSalesChartsExportAdapter.sharePng(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    )
+        ? 'تمت مشاركة صورة المخطط.'
+        : null;
+    chartExportError.value = chartExportMessage.value == null
+        ? 'تعذرت مشاركة صورة المخطط.'
+        : null;
+  }
+
+  Future<void> shareTrendPdf() async {
+    chartExportMessage.value = await NetSalesChartsExportAdapter.sharePdf(
+      boundaryKey: trendChartBoundaryKey,
+      title: 'platform-subscription-and-activity-trends',
+    )
+        ? 'تمت مشاركة ملف PDF.'
+        : null;
+    chartExportError.value = chartExportMessage.value == null
+        ? 'تعذرت مشاركة ملف PDF.'
+        : null;
+  }
+
+  Future<void> shareTrendCsv() async {
+    chartExportMessage.value = await NetSalesChartsExportAdapter.shareCsv(
+      series: trendChartDefinition.series,
+      title: 'platform-subscription-and-activity-trends',
+    )
+        ? 'تمت مشاركة بيانات المخطط.'
+        : null;
+    chartExportError.value = chartExportMessage.value == null
+        ? 'تعذرت مشاركة بيانات المخطط.'
+        : null;
+  }
+
+  void toggleTrendDataTable() {
+    showTrendDataTable.toggle();
+  }
+
+  bool get canReviewNetworks => _permissions.canPlatform(AppPermissions.networksView);
+
+  int get pendingNetworkCount =>
+      overview.value?.attention['pending_networks']?.count ?? 0;
+
+  void openNetworkReview() {
+    if (!canReviewNetworks) return;
+    isNetworkReviewOpen.value = true;
+    if (!networkReviewController.hasLoadedQueue.value) {
+      networkReviewController.loadPendingNetworks();
+    }
+  }
+
+  void closeNetworkReview() {
+    isNetworkReviewOpen.value = false;
+  }
 
   @override
   void onInit() {

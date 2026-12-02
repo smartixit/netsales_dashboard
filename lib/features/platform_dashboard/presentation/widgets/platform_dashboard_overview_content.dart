@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
@@ -8,9 +9,8 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/widg
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_distribution_section.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_metric_group.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_trend_chart.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/dashboard_metrics.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 
 class PlatformDashboardOverviewContent extends StatelessWidget {
   const PlatformDashboardOverviewContent({
@@ -26,11 +26,31 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.onPeriodChanged,
     required this.onRefresh,
     required this.activitySource,
+    required this.canReviewNetworks,
+    required this.pendingNetworkCount,
+    required this.onOpenNetworkReview,
+    required this.trendChartDefinition,
+    required this.trendChartController,
+    required this.showTrendDataTable,
+    required this.onToggleTrendDataTable,
+    required this.trendChartBoundaryKey,
+    required this.onExportTrendPng,
+    required this.onExportTrendPdf,
+    required this.onExportTrendCsv,
+    required this.onShareTrendPng,
+    required this.onShareTrendPdf,
+    required this.onShareTrendCsv,
+    required this.chartExportMessage,
+    required this.chartExportError,
+    required this.distributionDefinition,
+    required this.distributionChartController,
+    required this.showDistributionDataTable,
+    required this.onToggleDistributionDataTable,
   });
 
   final PlatformDashboardOverviewEntity? overview;
-  final List<DashboardMetricData> entityMetrics;
-  final List<DashboardMetricData> financialMetrics;
+  final List<PlatformDashboardMetricViewData> entityMetrics;
+  final List<PlatformDashboardMetricViewData> financialMetrics;
   final List<PlatformDashboardAttentionViewData> attention;
   final List<PlatformDashboardPeriodOption> periodOptions;
   final PlatformDashboardPeriod selectedPeriod;
@@ -39,50 +59,85 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final ValueChanged<PlatformDashboardPeriod> onPeriodChanged;
   final VoidCallback onRefresh;
   final NetSalesDataGridSource<PlatformRecentActivityEntity> activitySource;
+  final bool canReviewNetworks;
+  final int pendingNetworkCount;
+  final VoidCallback onOpenNetworkReview;
+  final ChartDefinition trendChartDefinition;
+  final ChartController trendChartController;
+  final bool showTrendDataTable;
+  final VoidCallback onToggleTrendDataTable;
+  final GlobalKey trendChartBoundaryKey;
+  final VoidCallback? onExportTrendPng;
+  final VoidCallback? onExportTrendPdf;
+  final VoidCallback? onExportTrendCsv;
+  final VoidCallback? onShareTrendPng;
+  final VoidCallback? onShareTrendPdf;
+  final VoidCallback? onShareTrendCsv;
+  final String? chartExportMessage;
+  final String? chartExportError;
+  final ChartDefinition distributionDefinition;
+  final ChartController distributionChartController;
+  final bool showDistributionDataTable;
+  final VoidCallback onToggleDistributionDataTable;
 
   @override
   Widget build(BuildContext context) {
-    final data = overview;
-    if (data == null) {
-      return const CustomStateView.empty(
-        title: 'لا توجد بيانات متاحة',
-        subtitle: 'لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.',
+    if (overview == null) {
+      return const ForuiAlert(
+        title: Text('لا توجد بيانات متاحة'),
+        subtitle: Text('لا تتوفر مؤشرات ضمن الصلاحيات الحالية لهذا الحساب.'),
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: periodOptions
-                .map(
-                  (option) => FButton(
-                    variant: selectedPeriod == option.period
-                        ? FButtonVariant.primary
-                        : FButtonVariant.outline,
-                    onPress: () => onPeriodChanged(option.period),
-                    child: Text(option.label),
-                  ),
-                )
-                .toList(growable: false),
-          ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (canReviewNetworks)
+              ForuiButton(
+                variant: ForuiButtonVariant.primary,
+                onPress: onOpenNetworkReview,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('مراجعة طلبات الشبكات'),
+                    if (pendingNetworkCount > 0) ...[
+                      const SizedBox(width: 8),
+                      ForuiBadge(
+                        variant: ForuiBadgeVariant.secondary,
+                        child: Text(pendingNetworkCount.toString()),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ...periodOptions.map(
+              (option) => ForuiButton(
+                variant: selectedPeriod == option.period
+                    ? ForuiButtonVariant.primary
+                    : ForuiButtonVariant.outline,
+                onPress: () => onPeriodChanged(option.period),
+                child: Text(option.label),
+              ),
+            ),
+          ],
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
-          CustomStateView.error(
-            title: 'تعذر تحديث البيانات',
-            subtitle: errorMessage,
-            presentation: CustomStatePresentation.banner,
-            onAction: onRefresh,
+          ForuiAlert(
+            variant: ForuiAlertVariant.destructive,
+            title: const Text('تعذر تحديث البيانات'),
+            subtitle: Text(errorMessage!),
           ),
         ],
         if (isRefreshing) ...[
           const SizedBox(height: 12),
-          const FProgress(),
+          const ForuiProgress(),
         ],
         if (entityMetrics.isNotEmpty) ...[
           const SizedBox(height: 22),
@@ -100,42 +155,74 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         ],
         if (entityMetrics.isEmpty && financialMetrics.isEmpty) ...[
           const SizedBox(height: 22),
-          const CustomStateView.empty(
-            title: 'لا توجد مؤشرات متاحة',
-            subtitle: 'لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.',
+          const ForuiAlert(
+            title: Text('لا توجد مؤشرات متاحة'),
+            subtitle: Text('لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.'),
           ),
         ],
         const SizedBox(height: 22),
-        PlatformDashboardTrendChart(overview: data),
-        if (data.charts.providerDistribution.isNotEmpty || attention.isNotEmpty) ...[
+        PlatformDashboardTrendChart(
+          definition: trendChartDefinition,
+          chartController: trendChartController,
+          showDataTable: showTrendDataTable,
+          onToggleDataTable: onToggleTrendDataTable,
+          chartBoundaryKey: trendChartBoundaryKey,
+          onExportPng: onExportTrendPng,
+          onExportPdf: onExportTrendPdf,
+          onExportCsv: onExportTrendCsv,
+          onSharePng: onShareTrendPng,
+          onSharePdf: onShareTrendPdf,
+          onShareCsv: onShareTrendCsv,
+          exportMessage: chartExportMessage,
+          exportError: chartExportError,
+        ),
+        if (distributionDefinition.hasData || attention.isNotEmpty) ...[
           const SizedBox(height: 22),
           LayoutBuilder(
             builder: (context, constraints) {
-              final distribution = PlatformDashboardDistributionSection(
-                distribution: data.charts.providerDistribution,
-              );
-              final followUp = PlatformDashboardAttentionSection(
-                groups: attention,
-              );
-
-              if (data.charts.providerDistribution.isEmpty) return followUp;
-              if (attention.isEmpty) return distribution;
+              if (!distributionDefinition.hasData) {
+                return PlatformDashboardAttentionSection(groups: attention);
+              }
+              if (attention.isEmpty) {
+                return PlatformDashboardDistributionSection(
+                  definition: distributionDefinition,
+                  chartController: distributionChartController,
+                  showDataTable: showDistributionDataTable,
+                  onToggleDataTable: onToggleDistributionDataTable,
+                );
+              }
               if (constraints.maxWidth < 960) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    followUp,
+                    PlatformDashboardAttentionSection(groups: attention),
                     const SizedBox(height: 16),
-                    distribution,
+                    PlatformDashboardDistributionSection(
+                      definition: distributionDefinition,
+                      chartController: distributionChartController,
+                      showDataTable: showDistributionDataTable,
+                      onToggleDataTable: onToggleDistributionDataTable,
+                    ),
                   ],
                 );
               }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 6, child: followUp),
+                  Expanded(
+                    flex: 6,
+                    child: PlatformDashboardAttentionSection(groups: attention),
+                  ),
                   const SizedBox(width: 16),
-                  Expanded(flex: 5, child: distribution),
+                  Expanded(
+                    flex: 5,
+                    child: PlatformDashboardDistributionSection(
+                      definition: distributionDefinition,
+                      chartController: distributionChartController,
+                      showDataTable: showDistributionDataTable,
+                      onToggleDataTable: onToggleDistributionDataTable,
+                    ),
+                  ),
                 ],
               );
             },
@@ -144,7 +231,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
         const SizedBox(height: 22),
         PlatformDashboardActivitySection(
           source: activitySource,
-          isEmpty: data.recentActivity.isEmpty,
+          isEmpty: overview!.recentActivity.isEmpty,
         ),
       ],
     );

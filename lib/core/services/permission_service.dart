@@ -6,7 +6,7 @@ import 'package:netsales_dashboard/core/enums/role_scope.dart';
 /// خدمة فحص الصلاحيات والأدوار (Enterprise RBAC & Capability Service)
 /// ============================================================================
 /// توفر استعلاماً لحظياً بزمن ثابت O(1) عن صلاحيات وأدوار المستخدم الحالي،
-/// مع الالتزام بنطاقات التشغيل؛ أدوار المنصة خارج تطبيق Flutter.
+/// مع فصل صلاحيات PLATFORM عن صلاحيات سياقات NETWORK وPOS.
 class PermissionService extends GetxService {
   PermissionService._();
 
@@ -33,6 +33,7 @@ class PermissionService extends GetxService {
   final RxSet<String> _workspacePermissions = <String>{}.obs;
   final RxString _workspaceRoleKey = ''.obs;
   bool _workspaceContextBound = false;
+  bool _platformContextBound = false;
   RoleScope _workspaceScope = RoleScope.unknown;
   int _workspaceTenantId = 0;
 
@@ -53,11 +54,13 @@ class PermissionService extends GetxService {
   void updateAccess({
     required String roleKey,
     required Iterable<String> permissions,
+    bool isPlatformContext = false,
   }) {
     _roleKey.value = roleKey;
     _permissions
       ..clear()
       ..addAll(permissions);
+    _platformContextBound = isPlatformContext;
     clearWorkspaceContext();
   }
 
@@ -70,6 +73,7 @@ class PermissionService extends GetxService {
     required String roleKey,
     required Iterable<String> permissions,
   }) {
+    _platformContextBound = false;
     _workspaceContextBound = true;
     _workspaceScope = scope;
     _workspaceTenantId = tenantId;
@@ -104,6 +108,17 @@ class PermissionService extends GetxService {
         _workspacePermissions.contains(permission);
   }
 
+  /// Checks server-issued permissions only while an authenticated PLATFORM
+  /// session is active. Workspace checks remain isolated in [can].
+  bool canPlatform(String permission) =>
+      _platformContextBound && _permissions.contains(permission);
+
+  bool canPlatformAny(Iterable<String> permissions) =>
+      _platformContextBound && permissions.any(_permissions.contains);
+
+  bool canPlatformAll(Iterable<String> permissions) =>
+      _platformContextBound && permissions.every(_permissions.contains);
+
   /// فحص امتلاك أي صلاحية من قائمة معطاة (OR)
   bool canAny(Iterable<String> permissions) {
     return hasWorkspaceContext &&
@@ -130,6 +145,7 @@ class PermissionService extends GetxService {
 
   /// مسح كافة الصلاحيات والأدوار (عند تسجيل الخروج)
   void clear() {
+    _platformContextBound = false;
     _roleKey.value = '';
     _permissions.clear();
     clearWorkspaceContext();

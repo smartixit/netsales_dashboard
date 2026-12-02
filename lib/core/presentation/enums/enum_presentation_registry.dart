@@ -19,6 +19,16 @@ import 'package:netsales_dashboard/core/enums/wallet_operation_type.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_interval.dart';
+import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_mode.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_scope.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_redemption_status.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_eligibility_reason.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales_dashboard/core/enums/billing_trial_start_trigger.dart';
 import 'package:netsales_dashboard/core/enums/billing_trial_entitlement_mode.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/enums/notification_type.dart';
@@ -1225,6 +1235,144 @@ class EnumPresentationRegistry {
         icon: Icons.support_agent_rounded,
       ),
     };
+  }
+
+  static EnumPresentation resolveBillingPlanVersionStatus(
+    BillingPlanVersionStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, status.label);
+    return EnumPresentation(
+      label: label,
+      tone: status.tone,
+      icon: switch (status) {
+        BillingPlanVersionStatus.published => Icons.verified_rounded,
+        BillingPlanVersionStatus.draft => Icons.edit_note_rounded,
+        BillingPlanVersionStatus.archived => Icons.archive_outlined,
+        BillingPlanVersionStatus.unknown => Icons.help_outline_rounded,
+      },
+      isKnown: status.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingInterval(
+    BillingInterval interval, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, interval.label),
+      tone: SemanticTone.neutral,
+      icon: Icons.schedule_rounded,
+      isKnown: interval.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialDurationUnit(
+    BillingTrialDurationUnit unit, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, unit.label),
+      tone: SemanticTone.neutral,
+      icon: Icons.hourglass_bottom_rounded,
+      isKnown: unit.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialStartTrigger(
+    BillingTrialStartTrigger trigger, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, trigger.label),
+      tone: SemanticTone.info,
+      icon: Icons.play_circle_outline_rounded,
+      isKnown: trigger.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialEndBehavior(
+    BillingTrialEndBehavior behavior, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, behavior.label),
+      tone: SemanticTone.info,
+      icon: Icons.event_available_rounded,
+      isKnown: behavior.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialEligibilityReason(
+    BillingTrialEligibilityReason reason, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, reason.label),
+      tone: reason == BillingTrialEligibilityReason.notAvailable
+          ? SemanticTone.warning
+          : reason == BillingTrialEligibilityReason.alreadyRedeemed
+              ? SemanticTone.neutral
+              : SemanticTone.neutral,
+      icon: Icons.info_outline_rounded,
+      isKnown: reason.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingPurchaseBlocker(
+    BillingPurchaseBlocker blocker, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, blocker.label),
+      tone: blocker.isKnown ? SemanticTone.warning : SemanticTone.neutral,
+      icon: Icons.block_rounded,
+      isKnown: blocker.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialRedemptionStatus(
+    BillingTrialRedemptionStatus status, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, status.label),
+      tone: status.tone,
+      icon: switch (status) {
+        BillingTrialRedemptionStatus.reserved => Icons.bookmark_outline_rounded,
+        BillingTrialRedemptionStatus.pendingApproval => Icons.pending_actions_rounded,
+        BillingTrialRedemptionStatus.active => Icons.play_circle_fill_rounded,
+        BillingTrialRedemptionStatus.completed => Icons.check_circle_outline_rounded,
+        BillingTrialRedemptionStatus.expired => Icons.timer_off_outlined,
+        BillingTrialRedemptionStatus.revoked => Icons.cancel_outlined,
+        BillingTrialRedemptionStatus.unknown => Icons.help_outline_rounded,
+      },
+      isKnown: status.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialEligibilityMode(
+    BillingTrialEligibilityMode mode, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, mode.label),
+      tone: SemanticTone.neutral,
+      icon: Icons.rule_folder_outlined,
+      isKnown: mode.isKnown,
+    );
+  }
+
+  static EnumPresentation resolveBillingTrialRedemptionScope(
+    BillingTrialRedemptionScope scope, {
+    String? serverLabel,
+  }) {
+    return EnumPresentation(
+      label: _effectiveLabel(serverLabel, scope.label),
+      tone: SemanticTone.neutral,
+      icon: Icons.hub_outlined,
+      isKnown: scope.isKnown,
+    );
   }
 
   // المساعدات الداخلية

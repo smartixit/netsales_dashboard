@@ -22,8 +22,6 @@ import 'package:netsales_dashboard/features/splash/presentation/bindings/splash_
 import 'package:netsales_dashboard/features/splash/presentation/screens/splash_screen.dart';
 import 'package:netsales_dashboard/widgets/charts/showcase/charts_showcase_binding.dart';
 import 'package:netsales_dashboard/widgets/charts/showcase/charts_showcase_screen.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/showcase/dashboard_metrics_showcase_binding.dart';
-import 'package:netsales_dashboard/widgets/dashboard_metrics/showcase/dashboard_metrics_showcase_screen.dart';
 import 'package:netsales_dashboard/widgets/data_grid/showcase/data_grid_showcase_binding.dart';
 import 'package:netsales_dashboard/widgets/data_grid/showcase/data_grid_showcase_screen.dart';
 import 'package:netsales_dashboard/widgets/feedback/states/custom_not_found_state.dart';
@@ -120,13 +118,6 @@ abstract final class AppPages {
       // binding:
     ),
 
-    // Developer-only visual verification; omitted from release builds.
-    if (kDebugMode)
-      GetPage<dynamic>(
-        name: AppRoutes.dashboardMetricsShowcase,
-        page: () => const DashboardMetricsShowcaseScreen(),
-        binding: DashboardMetricsShowcaseBinding(),
-      ),
     // Developer-only Syncfusion Charts showcase; omitted from release builds.
     if (kDebugMode)
       GetPage<dynamic>(

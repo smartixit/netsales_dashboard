@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:material_ui/material_ui.dart' as mui;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
@@ -217,7 +217,7 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
               ...mui.GlobalMaterialLocalizations.delegates,
               FormBuilderLocalizations.delegate,
-              FLocalizations.delegate,
+              ForuiLocalizations.delegate,
             ],
             textDirection: TextDirection.rtl,
             builder: (ctx, appChild) {
@@ -237,15 +237,15 @@ class MyApp extends StatelessWidget {
                     builder: (_) {
                       final foruiTheme =
                           Theme.brightnessOf(ctx) == Brightness.dark
-                          ? FThemes.dark
-                          : FThemes.light;
+                          ? NetSalesForuiThemes.dark
+                          : NetSalesForuiThemes.light;
                       return mui.Theme(
                         data: foruiTheme.toApproximateMaterialTheme(),
-                        child: FTheme(
+                        child: ForuiTheme(
                           data: foruiTheme,
                           textDirection: TextDirection.rtl,
-                          child: FToaster(
-                            child: FTooltipGroup(
+                          child: ForuiToaster(
+                            child: ForuiTooltipGroup(
                               child: CustomThemeSwitcher(
                                 child: appChild ?? const SizedBox.shrink(),
                               ),
