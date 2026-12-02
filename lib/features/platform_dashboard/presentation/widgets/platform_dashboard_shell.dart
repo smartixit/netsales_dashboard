@@ -6,6 +6,8 @@ import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_theme_toggle_button.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
+import 'package:netsales_dashboard/features/platform_notifications/presentation/controllers/platform_notification_controller.dart';
+import 'package:netsales_dashboard/features/platform_notifications/presentation/widgets/platform_notifications_button.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({
