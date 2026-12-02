@@ -155,7 +155,7 @@ class _ProfileSummary extends StatelessWidget {
       popoverBuilder: (context, controller) => _ProfileMenuPanel(
         profile: profile,
         onLogout: onLogout,
-        onDismiss: () => unawaited(controller.hide()),
+        onDismiss: controller.hide,
       ),
       builder: (context, controller, child) => FButton(
         variant: FButtonVariant.ghost,
@@ -279,7 +279,7 @@ class _ProfileMenuPanel extends StatelessWidget {
   });
 
   final DashboardUserProfile profile;
-  final VoidCallback onDismiss;
+  final Future<void> Function() onDismiss;
   final VoidCallback? onLogout;
 
   @override
@@ -473,9 +473,9 @@ class _ProfileMenuPanel extends StatelessWidget {
               const SizedBox(height: 11),
               FButton(
                 variant: FButtonVariant.ghost,
-                onPress: () {
-                  onDismiss();
-                  onLogout!.call();
+                onPress: () async {
+                  await onDismiss();
+                  onLogout?.call();
                 },
                 child: Container(
                   width: double.infinity,

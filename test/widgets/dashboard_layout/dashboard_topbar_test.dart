@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/models/dashboard_user_profile.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/widgets/dashboard_topbar.dart';
 
 void main() {
@@ -60,6 +62,70 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(logoutInvoked, isTrue);
+    });
+
+    testWidgets('quick navigation selects an enabled destination', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      String? selectedDestination;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ForuiTheme(
+            data: NetSalesForuiThemes.light,
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: SizedBox.expand(
+                child: DashboardShell(
+                  config: const DashboardLayoutConfig(
+                    mobileBreakpoint: 900,
+                  ),
+                  navigation: const DashboardNavigationSection(
+                    items: [
+                      DashboardNavigationItem(
+                        id: 'overview',
+                        label: 'لوحة التحكم',
+                        icon: FLucideIcons.layoutDashboard,
+                      ),
+                    ],
+                    groups: [
+                      DashboardNavigationGroup(
+                        id: 'entity-management',
+                        label: 'إدارة الكيانات',
+                        icon: FLucideIcons.layers3,
+                        items: [
+                          DashboardNavigationItem(
+                            id: 'networks-directory',
+                            label: 'الشبكات',
+                            icon: FLucideIcons.network,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  selectedNavigationId: 'overview',
+                  onNavigationSelected: (id) => selectedDestination = id,
+                  child: const Center(child: Text('محتوى الاختبار')),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(FLucideIcons.command));
+      await tester.pumpAndSettle();
+
+      expect(find.text('الشبكات'), findsOneWidget);
+
+      await tester.tap(find.text('الشبكات'));
+      await tester.pumpAndSettle();
+
+      expect(selectedDestination, 'networks-directory');
     });
   });
 }
