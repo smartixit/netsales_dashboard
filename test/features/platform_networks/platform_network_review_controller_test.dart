@@ -99,6 +99,31 @@ void main() {
 
       controller.onClose();
     });
+
+    test('preserves backend rejection message and supplied reason', () async {
+      permissions.updateAccess(
+        roleKey: 'SUPER_ADMIN',
+        permissions: const [
+          AppPermissions.networksView,
+          AppPermissions.networksReject,
+        ],
+        isPlatformContext: true,
+      );
+      final repository = _FakePlatformNetworkReviewRepository()
+        ..network = _network(9, 'شبكة مرفوضة');
+      final controller = createController(repository);
+
+      await controller.selectNetwork(9);
+      controller.rejectionReasonController.text = 'بيانات التسجيل غير مكتملة';
+      await controller.rejectSelectedNetwork();
+
+      expect(controller.selectedNetwork.value?.status, NetworkStatus.rejected);
+      expect(controller.operationMessage.value, 'تم رفض الشبكة من الباكيند.');
+      expect(repository.rejectedNetworkId, 9);
+      expect(repository.rejectionReason, 'بيانات التسجيل غير مكتملة');
+
+      controller.onClose();
+    });
   });
 }
 
@@ -136,6 +161,8 @@ class _FakePlatformNetworkReviewRepository
   final List<Future<PlatformNetworkReviewPageEntity>> pendingResponses = [];
   int pendingCalls = 0;
   int? approvedNetworkId;
+  int? rejectedNetworkId;
+  String? rejectionReason;
   PlatformNetworkReviewEntity? network;
 
   @override
@@ -178,11 +205,20 @@ class _FakePlatformNetworkReviewRepository
   Future<OperationResult<PlatformNetworkReviewEntity>> rejectNetwork({
     required int networkId,
     required String reason,
-  }) async =>
-      OperationResult<PlatformNetworkReviewEntity>(
-        data: _network(networkId, 'شبكة مرفوضة', status: NetworkStatus.rejected),
-        message: 'تم رفض الشبكة من الباكيند.',
-      );
+  }) async {
+    rejectedNetworkId = networkId;
+    rejectionReason = reason;
+    final rejected = _network(
+      networkId,
+      'شبكة مرفوضة',
+      status: NetworkStatus.rejected,
+    );
+    network = rejected;
+    return OperationResult<PlatformNetworkReviewEntity>(
+      data: rejected,
+      message: 'تم رفض الشبكة من الباكيند.',
+    );
+  }
 }
 
 class _NoopCommercialController implements PlatformNetworkCommercialController {
