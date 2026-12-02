@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_activity_formatter.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
@@ -130,7 +131,7 @@ class PlatformDashboardActivitySection extends StatelessWidget {
           'يعرض هذا القسم السجلات التي أعادها الخادم للفترة المحددة؛ البحث والفرز والتصفية هنا على السجلات المحمّلة فقط.',
           style: TextStyle(
             color: colors.onSurfaceVariant,
-            fontSize: 10,
+            fontSize: AppTypography.caption.fontSize,
             height: 1.5,
           ),
         ),
@@ -171,7 +172,7 @@ class _ActivitySummaryPill extends StatelessWidget {
             label,
             style: TextStyle(
               color: colors.onSurfaceVariant,
-              fontSize: 10,
+              fontSize: AppTypography.caption.fontSize,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -244,7 +245,7 @@ class _ActivityDetailInspector extends StatelessWidget {
                       'معرّف السجل #${activity.id}',
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
-                        fontSize: 10,
+                        fontSize: AppTypography.caption.fontSize,
                       ),
                     ),
                   ],
@@ -347,7 +348,7 @@ class _ActivityDetailItem extends StatelessWidget {
                     label,
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
-                      fontSize: 9,
+                      fontSize: AppTypography.caption.fontSize,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -357,7 +358,7 @@ class _ActivityDetailItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.onSurface,
-                      fontSize: 11,
+                      fontSize: AppTypography.caption.fontSize,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

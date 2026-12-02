@@ -55,8 +55,8 @@ class AppTypography {
   static const double sizeCurrencySymbol = 11.0;
 
   static const double sizeChip = 12.0;
-  static const double sizeBadge = 11.0;
-  static const double sizeCaption = 11.0;
+  static const double sizeBadge = 12.0;
+  static const double sizeCaption = 12.0;
 
   // ===========================================================================
   // 1. شاشات العرض الكبرى (Display - Hero & Big Stats)
@@ -309,7 +309,7 @@ class AppTypography {
     height: 1.2,
   );
 
-  /// شارات الحالة والوسوم الدلالية (11px, Bold)
+  /// شارات الحالة والوسوم الدلالية (12px, Bold)
   static TextStyle get badgeText => const TextStyle(
     fontFamily: fontFamily,
     fontSize: sizeBadge,
@@ -318,7 +318,7 @@ class AppTypography {
     height: 1.15,
   );
 
-  /// نصوص التواريخ والتوقيتات التوضيحية (11px, Medium)
+  /// نصوص التواريخ والتوقيتات التوضيحية (12px, Medium)
   static TextStyle get caption => const TextStyle(
     fontFamily: fontFamily,
     fontSize: sizeCaption,

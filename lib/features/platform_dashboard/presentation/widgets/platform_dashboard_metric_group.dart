@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 
 class PlatformDashboardMetricGroup extends StatelessWidget {
@@ -43,7 +44,7 @@ class PlatformDashboardMetricGroup extends StatelessWidget {
                       subtitle!,
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
-                        fontSize: 11,
+                        fontSize: AppTypography.caption.fontSize,
                       ),
                     ),
                   ],
@@ -54,7 +55,7 @@ class PlatformDashboardMetricGroup extends StatelessWidget {
               '${metrics.length} مؤشرات',
               style: TextStyle(
                 color: colors.onSurfaceVariant,
-                fontSize: 10,
+                fontSize: AppTypography.caption.fontSize,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -156,7 +157,7 @@ class _MetricCard extends StatelessWidget {
                     metric.unit!,
                     style: TextStyle(
                       color: accent,
-                      fontSize: 10,
+                      fontSize: AppTypography.caption.fontSize,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -197,7 +198,7 @@ class _MetricCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.onSurfaceVariant,
-              fontSize: 10,
+              fontSize: AppTypography.caption.fontSize,
               height: 1.45,
             ),
           ),

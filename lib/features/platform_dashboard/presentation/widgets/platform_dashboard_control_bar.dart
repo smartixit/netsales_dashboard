@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
@@ -73,7 +74,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppTypography.caption.fontSize,
                   height: 1.3,
                   color: colors.onSurfaceVariant,
                 ),
@@ -184,7 +185,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                     '  —  '
                     '${PlatformDashboardDateFormatter.format(periodEnd)}',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppTypography.caption.fontSize,
                       color: colors.onSurfaceVariant,
                     ),
                   ),
@@ -202,7 +203,7 @@ class PlatformDashboardControlBar extends StatelessWidget {
                   Text(
                     'آخر تحديث: ${PlatformDashboardDateFormatter.format(generatedAt)}',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppTypography.caption.fontSize,
                       color: colors.onSurfaceVariant,
                     ),
                   ),

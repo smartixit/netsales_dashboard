@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 import 'package:netsales_dashboard/widgets/charts/charting.dart';
 
@@ -134,7 +135,7 @@ class _SelectedDistributionPoint extends StatelessWidget {
               '${interaction.seriesName} • ${interaction.point.x ?? '—'}: ${interaction.point.y ?? '—'}',
               style: TextStyle(
                 color: colors.onSurface,
-                fontSize: 11,
+                fontSize: AppTypography.caption.fontSize,
                 fontWeight: FontWeight.w700,
               ),
             ),

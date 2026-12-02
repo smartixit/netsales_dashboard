@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_trend_metric.dart';
@@ -119,7 +120,7 @@ class PlatformDashboardTrendChart extends StatelessWidget {
                     'استكشف تطور المؤشرات عبر الفترة المحددة.',
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
-                      fontSize: 11,
+                      fontSize: AppTypography.caption.fontSize,
                     ),
                   ),
                 ],
@@ -141,7 +142,7 @@ class PlatformDashboardTrendChart extends StatelessWidget {
                       'تفاعلي',
                       style: TextStyle(
                         color: colors.primary,
-                        fontSize: 10,
+                        fontSize: AppTypography.caption.fontSize,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -384,7 +385,7 @@ class _TrendInsightCard extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
-                    fontSize: 9,
+                    fontSize: AppTypography.caption.fontSize,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -447,7 +448,7 @@ class _SelectedTrendPoint extends StatelessWidget {
               '$label  •  ${interaction.point.y ?? '—'} $unit',
               style: TextStyle(
                 color: colors.onSurface,
-                fontSize: 11,
+                fontSize: AppTypography.caption.fontSize,
                 fontWeight: FontWeight.w700,
               ),
             ),

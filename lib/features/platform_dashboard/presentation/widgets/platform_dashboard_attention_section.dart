@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
@@ -70,7 +71,7 @@ class PlatformDashboardAttentionSection extends StatelessWidget {
                       'العناصر التي تستدعي انتباه فريق إدارة المنصة',
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
-                        fontSize: 11,
+                        fontSize: AppTypography.caption.fontSize,
                       ),
                     ),
                   ],
@@ -95,7 +96,7 @@ class PlatformDashboardAttentionSection extends StatelessWidget {
                     color: activeGroups.isEmpty
                         ? colors.success
                         : colors.warning,
-                    fontSize: 10,
+                    fontSize: AppTypography.caption.fontSize,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -263,7 +264,7 @@ class _AttentionCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.onSurface,
-                fontSize: 11,
+                fontSize: AppTypography.caption.fontSize,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -274,7 +275,7 @@ class _AttentionCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.onSurfaceVariant,
-                fontSize: 10,
+                fontSize: AppTypography.caption.fontSize,
               ),
             ),
           ] else ...[
@@ -285,7 +286,7 @@ class _AttentionCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.onSurfaceVariant,
-                fontSize: 10,
+                fontSize: AppTypography.caption.fontSize,
                 height: 1.4,
               ),
             ),
@@ -296,7 +297,7 @@ class _AttentionCard extends StatelessWidget {
               PlatformDashboardDateFormatter.format(firstItemDate),
               style: TextStyle(
                 color: colors.onSurfaceVariant,
-                fontSize: 10,
+                fontSize: AppTypography.caption.fontSize,
               ),
             ),
           ],
