@@ -20,6 +20,7 @@ class DashboardShell extends StatelessWidget {
     this.sidebarHeader,
     this.sidebarFooter,
     this.topbarLeading,
+    this.topbarContext,
     this.search,
     this.notifications,
     this.topbarActions,
@@ -44,6 +45,7 @@ class DashboardShell extends StatelessWidget {
   final Widget? sidebarHeader;
   final Widget? sidebarFooter;
   final Widget? topbarLeading;
+  final Widget? topbarContext;
   final Widget? search;
   final Widget? notifications;
   final List<Widget>? topbarActions;
@@ -98,6 +100,7 @@ class DashboardShell extends StatelessWidget {
                                   : FLucideIcons.panelLeftClose,
                             ),
                           )),
+                contextInfo: topbarContext,
                 search: search,
                 notifications: notifications,
                 actions: topbarActions,

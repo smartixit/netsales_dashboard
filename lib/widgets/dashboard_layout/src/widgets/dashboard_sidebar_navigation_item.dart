@@ -27,24 +27,30 @@ class DashboardSidebarNavigationItem extends StatelessWidget {
     final navigationItem = FSidebarItem(
       style: FSidebarItemStyleDelta.delta(
         padding: EdgeInsetsGeometryDelta.value(
-          const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 10),
+          const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 7),
         ),
-        borderRadius: BorderRadius.circular(11),
-        iconSpacing: 11,
-        childrenSpacing: 5,
+        borderRadius: BorderRadius.circular(13),
+        iconSpacing: 12,
+        childrenSpacing: 8,
         childrenPadding: EdgeInsetsGeometryDelta.value(
-          const EdgeInsetsDirectional.only(start: 27, top: 5, end: 4),
+          const EdgeInsetsDirectional.only(start: 22, top: 7, end: 4),
         ),
       ),
       selected: selected,
       initiallyExpanded: selected,
-      icon: Icon(selected ? item.selectedIcon ?? item.icon : item.icon, size: 18),
+      icon: DashboardSidebarNavigationIcon(
+        icon: selected ? item.selectedIcon ?? item.icon : item.icon,
+        selected: selected,
+      ),
       label: collapsed
           ? const SizedBox.shrink()
           : Text(
               item.label,
               style: theme.typography.body.sm.copyWith(
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: selected
+                    ? theme.colors.foreground
+                    : theme.colors.mutedForeground,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
       onPress: item.enabled && item.children.isEmpty
@@ -67,6 +73,46 @@ class DashboardSidebarNavigationItem extends StatelessWidget {
     return Tooltip(
       message: item.tooltip ?? item.label,
       child: navigationItem,
+    );
+  }
+}
+
+class DashboardSidebarNavigationIcon extends StatelessWidget {
+  const DashboardSidebarNavigationIcon({
+    required this.icon,
+    required this.selected,
+    super.key,
+  });
+
+  final IconData icon;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOutCubic,
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selected ? theme.colors.secondary : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(
+          color: selected
+              ? theme.colors.primary.withValues(alpha: 0.18)
+              : const Color(0x00000000),
+        ),
+      ),
+      child: Icon(
+        icon,
+        size: 18,
+        color: selected
+            ? theme.colors.secondaryForeground
+            : theme.colors.mutedForeground,
+      ),
     );
   }
 }
