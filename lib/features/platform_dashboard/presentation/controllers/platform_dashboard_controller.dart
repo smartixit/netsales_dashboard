@@ -21,6 +21,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/mode
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
+import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 
 /// Coordinates the platform overview and rejects stale responses when the
 /// selected reporting period changes before an earlier request completes.
@@ -81,7 +82,8 @@ class PlatformDashboardController extends GetxController {
           activity: row,
           kind: PlatformDashboardActivityCellKind.activity,
         ),
-        width: 300,
+        minimumWidth: 300,
+        columnWidthMode: ColumnWidthMode.lastColumnFill,
       ),
       AppDataGridColumn(
         name: 'module',
