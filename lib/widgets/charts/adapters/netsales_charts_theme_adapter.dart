@@ -41,8 +41,8 @@ class NetSalesChartsThemeAdapter {
       cardRadius: AppRadius.card / radiusScale,
       cardPadding: AppSpacing.cardPadding / widthScale,
       cardElevation: AppElevation.level1(context),
-      axisLabelSize: AppTypography.bodySmall.fontSize,
-      titleSize: AppTypography.titleLarge.fontSize,
+      axisLabelSize: AppTypography.bodySmall.fontSize!,
+      titleSize: AppTypography.titleLarge.fontSize!,
       motionDuration: AppMotion.duration(context, AppMotion.fast),
     );
   }
