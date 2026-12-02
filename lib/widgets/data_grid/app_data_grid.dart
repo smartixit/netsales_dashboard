@@ -130,9 +130,11 @@ class AppDataGrid<T> extends StatelessWidget {
           return item != null && selectedItems.contains(item);
         })
         .toList(growable: false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         if (title != null ||
             subtitle != null ||
             searchController != null ||
@@ -246,7 +248,8 @@ class AppDataGrid<T> extends StatelessWidget {
               ),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 
