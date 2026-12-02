@@ -16,6 +16,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/mode
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_date_formatter.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/formatters/platform_dashboard_activity_formatter.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_activity_cell.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_trend_metric.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
@@ -76,6 +77,10 @@ class PlatformDashboardController extends GetxController {
         name: 'activity',
         label: 'العملية / الكيان',
         valueGetter: PlatformDashboardActivityFormatter.activityDisplayValue,
+        cellBuilder: (_, row, _) => PlatformDashboardActivityCell(
+          activity: row,
+          kind: PlatformDashboardActivityCellKind.activity,
+        ),
         width: 300,
       ),
       AppDataGridColumn(
@@ -83,6 +88,10 @@ class PlatformDashboardController extends GetxController {
         label: 'الوحدة',
         valueGetter: (row) =>
             PlatformDashboardActivityFormatter.moduleLabel(row.module),
+        cellBuilder: (_, row, _) => PlatformDashboardActivityCell(
+          activity: row,
+          kind: PlatformDashboardActivityCellKind.module,
+        ),
         width: 160,
       ),
       AppDataGridColumn(
@@ -90,6 +99,10 @@ class PlatformDashboardController extends GetxController {
         label: 'المنفّذ',
         valueGetter: (row) =>
             PlatformDashboardActivityFormatter.actorLabel(row.actorName),
+        cellBuilder: (_, row, _) => PlatformDashboardActivityCell(
+          activity: row,
+          kind: PlatformDashboardActivityCellKind.actor,
+        ),
         width: 165,
       ),
       AppDataGridColumn(
@@ -97,6 +110,10 @@ class PlatformDashboardController extends GetxController {
         label: 'المصدر',
         valueGetter: (row) =>
             PlatformDashboardActivityFormatter.sourceLabel(row.source),
+        cellBuilder: (_, row, _) => PlatformDashboardActivityCell(
+          activity: row,
+          kind: PlatformDashboardActivityCellKind.source,
+        ),
         width: 150,
       ),
       AppDataGridColumn(
@@ -105,6 +122,10 @@ class PlatformDashboardController extends GetxController {
         valueGetter: (row) => PlatformDashboardDateFormatter.format(
           row.occurredAt,
           fallback: 'غير مسجل',
+        ),
+        cellBuilder: (_, row, _) => PlatformDashboardActivityCell(
+          activity: row,
+          kind: PlatformDashboardActivityCellKind.timestamp,
         ),
         width: 180,
       ),
