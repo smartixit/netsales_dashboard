@@ -38,9 +38,9 @@ class PlatformNetworkReviewEntity {
   final String? logoUrl;
 
   String get locationLabel => [
-    if (governorate != null) governorate!,
-    if (directorate != null) directorate!,
-    if (address != null) address!,
+    ?governorate,
+    ?directorate,
+    ?address,
   ].join(' · ');
 }
 
