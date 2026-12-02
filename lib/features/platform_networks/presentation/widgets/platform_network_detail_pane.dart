@@ -72,7 +72,7 @@ class PlatformNetworkDetailPane extends StatelessWidget {
                     SemanticTone.danger => ForuiBadgeVariant.destructive,
                     _ => ForuiBadgeVariant.secondary,
                   },
-                  child: Text(statusPresentation!.label),
+                  child: Text(statusPresentation.label),
                 ),
             ],
           ),
