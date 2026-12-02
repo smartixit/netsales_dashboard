@@ -34,6 +34,7 @@ abstract final class AppRoutes {
   /// مسار التوجيه المركزي العام بعد تسجيل الدخول (يتولى حارس WorkspaceGuard توجيهه)
   static const String dashboard = '/dashboard';
   static const String platformDashboard = '/platform-dashboard';
+  static const String platformNetworks = '/platform/networks';
 
   /// مساحة عمل مزود شبكة الإنترنت المعتمد (Network Workspace)
   static const String networkWorkspace = '/network-workspace';

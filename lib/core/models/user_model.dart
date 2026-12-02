@@ -139,6 +139,10 @@ class UserModel {
 
     final genRole =
         json['role_key']?.toString() ?? userMap['role_key']?.toString();
+    final rawRole = userMap['role'];
+    final role = rawRole is Map
+        ? RoleModel.fromJson(Map<String, dynamic>.from(rawRole))
+        : null;
 
     return UserModel(
       userId: userMap['user_id'] as int? ?? 0,
@@ -152,15 +156,13 @@ class UserModel {
       status: userMap['status']?.toString() ?? 'ACTIVE',
       statusLabel: userMap['status_label']?.toString(),
       lastLoginAt: userMap['last_login_at']?.toString(),
-      role: userMap['role'] is Map
-          ? RoleModel.fromJson(
-              Map<String, dynamic>.from(userMap['role'] as Map),
-            )
-          : null,
+      role: role,
       rawIsSuperAdmin: isSuper,
       generalRoleKey: genRole,
       roleScope: RoleScope.fromWire(
-        json['role_scope']?.toString() ?? userMap['role_scope']?.toString(),
+        json['role_scope']?.toString() ??
+            userMap['role_scope']?.toString() ??
+            role?.scope.wireValue,
       ),
       workspaceMemberships: List.unmodifiable(memberships),
     );
