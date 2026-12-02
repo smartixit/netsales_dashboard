@@ -146,8 +146,8 @@ class PlatformNetworkDirectoryController extends GetxController {
       PlatformNetworkDirectoryCallbacks(
         onSearchChanged: onSearchChanged,
         onRetry: () => unawaited(loadNetworks()),
-        onPreviousPage: () => unawaited(loadPreviousPage()),
-        onNextPage: () => unawaited(loadNextPage()),
+        onPreviousPage: loadPreviousPage,
+        onNextPage: loadNextPage,
         onNetworkCellTap: handleNetworkCellTap,
         onBack: backToDirectory,
         onSelectRelationship: (relationship) =>

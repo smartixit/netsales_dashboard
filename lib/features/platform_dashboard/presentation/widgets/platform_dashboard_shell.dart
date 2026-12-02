@@ -183,7 +183,7 @@ class PlatformDashboardShell extends StatelessWidget {
         DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
         DashboardBreadcrumb(label: 'لوحة التحكم'),
       ],
-      pageHeader: const DashboardPageHeaderData(
+      pageHeader: DashboardPageHeaderData(
         title: pageTitle,
         description: pageDescription,
         icon: FLucideIcons.layoutDashboard,

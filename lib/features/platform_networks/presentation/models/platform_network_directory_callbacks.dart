@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart' show TextEditingValue;
 import 'package:flutter/widgets.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
@@ -20,8 +19,8 @@ class PlatformNetworkDirectoryCallbacks {
 
   final ValueChanged<TextEditingValue> onSearchChanged;
   final VoidCallback onRetry;
-  final VoidCallback onPreviousPage;
-  final VoidCallback onNextPage;
+  final Future<void> Function() onPreviousPage;
+  final Future<void> Function() onNextPage;
   final DataGridCellTapCallback onNetworkCellTap;
   final VoidCallback onBack;
   final ValueChanged<PlatformNetworkRelationshipEntity> onSelectRelationship;
