@@ -168,19 +168,18 @@ class _ProfileSummary extends StatelessWidget {
             unawaited(controller.toggle());
           },
           builder: (context, states, child) => AnimatedContainer(
+            key: const ValueKey<String>('platform-account-trigger-surface'),
             duration: const Duration(milliseconds: 110),
             curve: Curves.easeOut,
             padding: const EdgeInsetsDirectional.fromSTEB(8, 5, 10, 5),
             decoration: BoxDecoration(
               color: states.contains(FTappableVariant.pressed)
-                  ? colors.skyAccent.withValues(alpha: 0.09)
+                  ? colors.surfaceContainerHigh
                   : states.contains(FTappableVariant.hovered)
-                      ? colors.skyAccent.withValues(alpha: 0.045)
+                      ? colors.surfaceContainer
                       : colors.surfaceContainerLow,
               border: Border.all(
-                color: states.contains(FTappableVariant.hovered)
-                    ? colors.skyAccent.withValues(alpha: 0.28)
-                    : theme.colors.border.withValues(alpha: 0.9),
+                color: theme.colors.border.withValues(alpha: 0.92),
               ),
               borderRadius: BorderRadius.circular(15),
             ),
@@ -240,7 +239,7 @@ class _ProfileTrigger extends StatelessWidget {
           Icon(
             FLucideIcons.chevronDown,
             size: 16,
-            color: colors.skyAccent,
+            color: theme.colors.mutedForeground,
           ),
         ],
     );

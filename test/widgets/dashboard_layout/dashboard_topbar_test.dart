@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_lucide/forui_lucide.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/models/dashboard_user_profile.dart';
@@ -59,6 +60,16 @@ void main() {
       );
       await tester.pump();
       expect(tester.getSize(accountTrigger), triggerSizeBeforeHover);
+      final hoverSurface = tester.widget<AnimatedContainer>(
+        find.byKey(
+          const ValueKey<String>('platform-account-trigger-surface'),
+        ),
+      );
+      final hoverDecoration = hoverSurface.decoration! as BoxDecoration;
+      expect(
+        hoverDecoration.color,
+        AppColors.lightColors.surfaceContainer,
+      );
 
       await tester.tap(find.text('مسؤول المنصة'));
       await tester.pumpAndSettle();
