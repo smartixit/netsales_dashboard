@@ -325,7 +325,7 @@ class PlatformNetworkCommercialController extends GetxController {
     }
   }
 
-  Future<void> refresh() async {
+  Future<void> reload() async {
     final networkId = _networkId;
     if (networkId == null) return;
     await load(networkId, force: true);
