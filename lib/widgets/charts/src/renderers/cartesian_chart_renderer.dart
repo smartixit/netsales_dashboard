@@ -167,7 +167,10 @@ class CartesianChartRenderer extends StatelessWidget {
   }) {
     final title = AxisTitle(
       text: config.title ?? '',
-      textStyle: TextStyle(color: theme.mutedText, fontSize: 11),
+      textStyle: TextStyle(
+        color: theme.mutedText,
+        fontSize: theme.axisLabelSize,
+      ),
     );
     final labelStyle = TextStyle(
       color: theme.mutedText,
@@ -304,7 +307,10 @@ class CartesianChartRenderer extends StatelessWidget {
           };
     final labels = DataLabelSettings(
       isVisible: definition.options.showDataLabels,
-      textStyle: TextStyle(color: theme.text, fontSize: 10),
+      textStyle: TextStyle(
+        color: theme.text,
+        fontSize: theme.axisLabelSize,
+      ),
     );
     final trendlines = _buildTrendlines(series, type, theme);
     final marker = MarkerSettings(

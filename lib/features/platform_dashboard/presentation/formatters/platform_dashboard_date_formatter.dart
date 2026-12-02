@@ -6,19 +6,30 @@ abstract final class PlatformDashboardDateFormatter {
   static final RegExp _isoDateTime = RegExp(
     r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})',
   );
+  static final RegExp _isoDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
   static String format(String? value, {String fallback = '—'}) {
     if (value == null || value.trim().isEmpty) return fallback;
 
-    final match = _isoDateTime.firstMatch(value);
-    if (match == null) return value;
+    final dateTimeMatch = _isoDateTime.firstMatch(value);
+    if (dateTimeMatch != null) {
+      final year = dateTimeMatch.group(1)!;
+      final month = dateTimeMatch.group(2)!;
+      final day = dateTimeMatch.group(3)!;
+      final hour = dateTimeMatch.group(4)!;
+      final minute = dateTimeMatch.group(5)!;
+      return day + '/' + month + '/' + year + ' ' + hour + ':' + minute;
+    }
 
-    final year = match.group(1)!;
-    final month = match.group(2)!;
-    final day = match.group(3)!;
-    final hour = match.group(4)!;
-    final minute = match.group(5)!;
+    final dateMatch = _isoDate.firstMatch(value);
+    if (dateMatch != null) {
+      return dateMatch.group(3)! +
+          '/' +
+          dateMatch.group(2)! +
+          '/' +
+          dateMatch.group(1)!;
+    }
 
-    return '$day/$month/$year $hour:$minute';
+    return value;
   }
 }
