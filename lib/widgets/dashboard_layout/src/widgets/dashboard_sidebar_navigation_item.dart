@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
 
 import '../models/dashboard_navigation_item.dart';
 
@@ -90,28 +91,36 @@ class DashboardSidebarNavigationIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final colors = context.colors;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
+      duration: const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
       width: 34,
       height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: selected ? theme.colors.secondary : const Color(0x00000000),
+        color: selected ? colors.primary : const Color(0x00000000),
         borderRadius: BorderRadius.circular(11),
         border: Border.all(
           color: selected
-              ? theme.colors.primary.withValues(alpha: 0.18)
+              ? colors.executiveGoldAccent.withValues(alpha: 0.42)
               : const Color(0x00000000),
         ),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: colors.primary.withValues(alpha: 0.22),
+                  blurRadius: 11,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : const [],
       ),
       child: Icon(
         icon,
         size: 18,
-        color: selected
-            ? theme.colors.secondaryForeground
-            : theme.colors.mutedForeground,
+        color: selected ? colors.onPrimary : theme.colors.mutedForeground,
       ),
     );
   }

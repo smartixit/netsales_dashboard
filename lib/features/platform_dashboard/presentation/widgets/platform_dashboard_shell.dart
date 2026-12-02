@@ -5,7 +5,6 @@ import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_theme_toggle_button.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
-import 'package:netsales_dashboard/widgets/images/custom_brand_logo.dart';
 
 class PlatformDashboardShell extends StatelessWidget {
   const PlatformDashboardShell({
@@ -93,69 +92,36 @@ class PlatformDashboardShell extends StatelessWidget {
         builder: (context, constraints) {
           final colors = context.colors;
           if (constraints.maxWidth < 150) {
-            return Container(
-              width: 46,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(
-                  color: colors.executiveGoldAccent.withValues(alpha: 0.34),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.emeraldDeep.withValues(alpha: 0.14),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: const CustomBrandLogo.sm(),
-            );
+            return Center(child: _PlatformBrandMark(size: 46));
           }
 
           return Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
-                  color: colors.emeraldDeep.withValues(alpha: 0.22),
-                  blurRadius: 22,
+                  color: colors.emeraldDeep.withValues(alpha: 0.24),
+                  blurRadius: 24,
                   offset: const Offset(0, 9),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(18),
               child: Container(
                 decoration: BoxDecoration(
                   gradient: colors.executiveHeroGradient,
                   border: Border.all(
-                    color: colors.executiveGoldAccent.withValues(alpha: 0.25),
+                    color: colors.executiveGoldAccent.withValues(alpha: 0.32),
                   ),
                 ),
                 child: Stack(
                   children: [
                     PositionedDirectional(
-                      top: -36,
-                      end: -24,
-                      child: Container(
-                        width: 112,
-                        height: 112,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFFFFFFFF).withValues(
-                            alpha: 0.055,
-                          ),
-                        ),
-                      ),
-                    ),
-                    PositionedDirectional(
                       top: 0,
-                      end: 14,
+                      end: 13,
                       child: Container(
-                        width: 30,
+                        width: 48,
                         height: 2,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -167,30 +133,30 @@ class PlatformDashboardShell extends StatelessWidget {
                         ),
                       ),
                     ),
+                    PositionedDirectional(
+                      bottom: -42,
+                      end: -36,
+                      child: Container(
+                        width: 116,
+                        height: 116,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFFFFFFF).withValues(
+                            alpha: 0.045,
+                          ),
+                        ),
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
-                        10,
                         11,
                         12,
-                        11,
+                        13,
+                        12,
                       ),
                       child: Row(
                         children: [
-                          Container(
-                            width: 46,
-                            height: 46,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFFFFF),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: colors.executiveGoldAccent.withValues(
-                                  alpha: 0.42,
-                                ),
-                              ),
-                            ),
-                            child: const CustomBrandLogo.sm(),
-                          ),
+                          const _PlatformBrandMark(size: 50),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -199,20 +165,23 @@ class PlatformDashboardShell extends StatelessWidget {
                               children: [
                                 Text(
                                   'NetSales',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: theme.typography.body.md.copyWith(
                                     color: const Color(0xFFFFFFFF),
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.25,
+                                    letterSpacing: -0.3,
                                   ),
                                 ),
-                                const SizedBox(height: 3),
+                                const SizedBox(height: 5),
                                 Text(
-                                  'إدارة المنصة',
+                                  'PLATFORM CONSOLE',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: theme.typography.body.xs.copyWith(
-                                    color: const Color(0xFFFFFFFF).withValues(
-                                      alpha: 0.76,
-                                    ),
-                                    fontWeight: FontWeight.w500,
+                                    color: colors.executiveGoldAccent,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.95,
                                   ),
                                 ),
                               ],
@@ -233,7 +202,7 @@ class PlatformDashboardShell extends StatelessWidget {
           final divider = Container(
             height: 1,
             width: constraints.maxWidth,
-            color: theme.colors.border.withValues(alpha: 0.72),
+            color: theme.colors.border.withValues(alpha: 0.82),
           );
 
           if (constraints.maxWidth < 150) {
@@ -274,7 +243,7 @@ class PlatformDashboardShell extends StatelessWidget {
                           borderRadius: BorderRadius.circular(11),
                           border: Border.all(
                             color: theme.colors.destructive.withValues(
-                              alpha: 0.12,
+                              alpha: 0.14,
                             ),
                           ),
                         ),
@@ -328,7 +297,14 @@ class PlatformDashboardShell extends StatelessWidget {
         initials: user == null || user.userFullName.isEmpty
             ? null
             : user.userFullName.substring(0, 1),
+        avatarUrl: user?.userProfileLogo,
+        email: user?.userEmail,
+        phoneNumber: user?.userPhoneNumber,
+        accountStatus: user?.statusLabel,
+        isActive: user?.isActive,
+        twoFactorEnabled: user?.user2faEnabled,
       ),
+      onProfileLogout: isLoggingOut ? null : onLogout,
       breadcrumbs: const [
         DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
         DashboardBreadcrumb(label: 'لوحة التحكم'),
@@ -343,31 +319,72 @@ class PlatformDashboardShell extends StatelessWidget {
   }
 }
 
+class _PlatformBrandMark extends StatelessWidget {
+  const _PlatformBrandMark({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Container(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colors.executiveGoldAccent.withValues(alpha: 0.78),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.emeraldDeep.withValues(alpha: 0.16),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Image.asset(
+        'assets/images/brand_icon.png',
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => Icon(
+          FLucideIcons.network,
+          color: colors.primary,
+          size: size * 0.56,
+        ),
+      ),
+    );
+  }
+}
+
 class _PlatformTopbarContext extends StatelessWidget {
   const _PlatformTopbarContext();
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final colors = context.colors;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: 38,
+          height: 38,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: theme.colors.secondary,
+            color: colors.skyAccent.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: theme.colors.primary.withValues(alpha: 0.16),
+              color: colors.skyAccent.withValues(alpha: 0.24),
             ),
           ),
           child: Icon(
             FLucideIcons.shieldCheck,
             size: 18,
-            color: theme.colors.secondaryForeground,
+            color: colors.skyAccent,
           ),
         ),
         const SizedBox(width: 11),
@@ -380,7 +397,7 @@ class _PlatformTopbarContext extends StatelessWidget {
               'مركز إدارة المنصة',
               style: theme.typography.body.sm.copyWith(
                 color: theme.colors.foreground,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 2),
@@ -389,7 +406,7 @@ class _PlatformTopbarContext extends StatelessWidget {
               style: theme.typography.body.xs.copyWith(
                 color: theme.colors.mutedForeground,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 1.1,
+                letterSpacing: 1.0,
               ),
             ),
           ],

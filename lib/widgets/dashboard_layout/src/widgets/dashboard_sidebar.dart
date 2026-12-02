@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
 
 import '../models/dashboard_navigation_item.dart';
 import 'dashboard_sidebar_navigation_item.dart';
@@ -35,6 +36,7 @@ class DashboardSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final colors = context.colors;
     final itemStyle = FSidebarItemStyleDelta.delta(
       padding: EdgeInsetsGeometryDelta.value(
         const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 7),
@@ -55,9 +57,9 @@ class DashboardSidebar extends StatelessWidget {
           child: Text(
             'مساحات المنصة',
             style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.35,
+              color: colors.skyAccent,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.25,
             ),
           ),
         ),
@@ -140,10 +142,10 @@ class DashboardSidebar extends StatelessWidget {
         ),
         decoration: DecorationDelta.value(
           BoxDecoration(
-            color: theme.colors.background,
+            color: colors.surface,
             border: BorderDirectional(
               end: BorderSide(
-                color: theme.colors.border.withValues(alpha: 0.72),
+                color: theme.colors.border.withValues(alpha: 0.86),
                 width: 1,
               ),
             ),

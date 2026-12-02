@@ -24,6 +24,14 @@ class DashboardNavigationItem {
 
   bool get hasChildren => children.isNotEmpty;
 
+  /// Returns this item and all descendants in their declared navigation order.
+  Iterable<DashboardNavigationItem> get flattenedItems sync* {
+    yield this;
+    for (final child in children) {
+      yield* child.flattenedItems;
+    }
+  }
+
   /// Returns whether this item or one of its descendants matches [targetId].
   bool containsId(String targetId) =>
       id == targetId || children.any((child) => child.containsId(targetId));
