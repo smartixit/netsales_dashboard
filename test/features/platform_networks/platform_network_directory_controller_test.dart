@@ -61,6 +61,26 @@ void main() {
       controller.onClose();
     });
 
+    test('keeps server labels for unknown future network statuses', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+      controller.selectedNetwork.value = _network(
+        32,
+        'شبكة بحالة مستقبلية',
+        status: 'FUTURE_STATUS',
+        statusLabel: 'حالة مستقبلية',
+      );
+
+      final presentation = controller.viewData.networkStatusPresentation;
+
+      expect(presentation.label, 'حالة مستقبلية');
+      expect(presentation.tone, SemanticTone.neutral);
+      expect(presentation.isKnown, isFalse);
+
+      controller.onClose();
+    });
+
     test('resets pagination cursors when search or status filters change', () {
       final controller = createController(
         _FakePlatformNetworkDirectoryRepository(),
@@ -187,13 +207,17 @@ void main() {
   });
 }
 
-PlatformNetworkDirectoryEntity _network(int id, String name) =>
-    PlatformNetworkDirectoryEntity(
+PlatformNetworkDirectoryEntity _network(
+  int id,
+  String name, {
+  String status = 'ACTIVE',
+  String statusLabel = 'نشطة',
+}) => PlatformNetworkDirectoryEntity(
       id: id,
       name: name,
       networkUuid: 'network-$id',
-      status: 'ACTIVE',
-      statusLabel: 'نشطة',
+      status: status,
+      statusLabel: statusLabel,
       holderName: null,
       phoneNumber: null,
       email: null,
