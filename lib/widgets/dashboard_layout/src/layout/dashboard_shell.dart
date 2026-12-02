@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart' hide FLucideIcons;
 import 'package:forui_lucide/forui_lucide.dart';
