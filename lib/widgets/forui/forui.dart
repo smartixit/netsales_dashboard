@@ -31,7 +31,7 @@ typedef ForuiResizableRegion = f.FResizableRegion;
 typedef ForuiScaffold = f.FScaffold;
 
 // Form controls
-typedef ForuiAutocomplete = f.FAutocomplete;
+typedef ForuiAutocomplete<T> = f.FAutocomplete<T>;
 typedef ForuiButton = f.FButton;
 typedef ForuiCheckbox = f.FCheckbox;
 typedef ForuiDateField = f.FDateField;
