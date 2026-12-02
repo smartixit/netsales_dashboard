@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
@@ -49,6 +51,29 @@ void main() {
     controller.onClose();
   });
 
+
+  test('does not double-decrement after a concurrent refresh reconciles a read', () async {
+    final repository = _FakePlatformNotificationRepository();
+    final markReadCompleter = Completer<void>();
+    repository.markReadCompleter = markReadCompleter;
+    final controller = _createController(repository);
+    await controller.refresh();
+
+    final markRead = controller.markNotificationAsRead(41);
+    await Future<void>.delayed(Duration.zero);
+    await controller.refresh();
+
+    expect(controller.unreadCount.value, 1);
+    expect(controller.notifications.first.isRead, isTrue);
+
+    markReadCompleter.complete();
+    await markRead;
+
+    expect(controller.unreadCount.value, 1);
+
+    controller.onClose();
+  });
+
   test('marks the visible notifications as read after the bulk operation', () async {
     final repository = _FakePlatformNotificationRepository();
     final controller = _createController(repository);
@@ -78,6 +103,7 @@ PlatformNotificationController _createController(
 class _FakePlatformNotificationRepository
     implements PlatformNotificationRepository {
   final List<int> markedReadIds = [];
+  Completer<void>? markReadCompleter;
   int markAllReadCalls = 0;
 
   final List<PlatformNotificationEntity> _notifications = [
@@ -119,6 +145,7 @@ class _FakePlatformNotificationRepository
         readAt: DateTime(2026, 12, 2),
       );
     }
+    await markReadCompleter?.future;
   }
 
   @override

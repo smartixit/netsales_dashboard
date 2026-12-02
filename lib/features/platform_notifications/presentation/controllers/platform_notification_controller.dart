@@ -113,11 +113,12 @@ class PlatformNotificationController extends GetxController {
       );
       if (isClosed || currentIndex < 0) return;
 
+      final wasUnread = !notifications[currentIndex].isRead;
       notifications[currentIndex] = notifications[currentIndex].copyWith(
         isRead: true,
         readAt: DateTime.now(),
       );
-      if (unreadCount.value > 0) unreadCount.value--;
+      if (wasUnread && unreadCount.value > 0) unreadCount.value--;
     } catch (error) {
       if (!isClosed) {
         operationError.value = AppException.sanitizeMessage(
