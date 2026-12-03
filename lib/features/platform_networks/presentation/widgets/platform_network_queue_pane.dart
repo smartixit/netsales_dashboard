@@ -16,7 +16,6 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagina
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/data_grid/widgets/app_data_grid_column_chooser.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
-import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 
 class PlatformNetworkQueuePane extends StatelessWidget {

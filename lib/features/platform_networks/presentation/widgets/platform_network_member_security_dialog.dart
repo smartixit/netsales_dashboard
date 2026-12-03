@@ -266,7 +266,6 @@ class _SecuritySectionTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final tabs = <({String key, String label, IconData icon, bool visible})>[
       (
         key: 'sessions',
@@ -341,7 +340,7 @@ class _SessionsSection extends StatelessWidget {
       return ListView.separated(
         padding: EdgeInsets.all(AppSpacing.lg),
         itemCount: sessions.length,
-        separatorBuilder: (_, __) => SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) => _SessionTile(
           session: sessions[index],
           controller: controller,
@@ -471,7 +470,7 @@ class _DevicesSection extends StatelessWidget {
       return ListView.separated(
         padding: EdgeInsets.all(AppSpacing.lg),
         itemCount: devices.length,
-        separatorBuilder: (_, __) => SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) => _DeviceTile(
           device: devices[index],
           controller: controller,

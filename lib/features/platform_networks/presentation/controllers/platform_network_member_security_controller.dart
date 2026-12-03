@@ -132,6 +132,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     }
   }
 
+  @override
   Future<void> refresh() async {
     final member = selectedMember.value;
     if (member == null || isLoading.value || isProcessing.value) return;
