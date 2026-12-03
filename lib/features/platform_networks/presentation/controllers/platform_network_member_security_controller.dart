@@ -40,8 +40,9 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       _permissions.canPlatform(AppPermissions.authViewSessions);
   bool get canViewDevices =>
       _permissions.canPlatform(AppPermissions.authViewDevices);
-  bool get canViewUserBans => canViewSessions;
-  bool get canViewAnySecurity => canViewSessions || canViewDevices;
+  bool get canViewUserBans => canViewSessions || canUnbanUser;
+  bool get canViewAnySecurity =>
+      canViewSessions || canViewDevices || canViewUserBans;
   bool get canManageSecurity =>
       canViewAnySecurity ||
       canBanUser ||
@@ -60,7 +61,10 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   bool get canTerminateSession =>
       _permissions.canPlatform(AppPermissions.authTerminateSession);
 
-  Future<void> load(PlatformNetworkMemberEntity member) async {
+  Future<void> load(
+    PlatformNetworkMemberEntity member, {
+    bool preserveOperationFeedback = false,
+  }) async {
     if (isClosed) return;
 
     final generation = ++_requestGeneration;
@@ -69,8 +73,17 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     devices.clear();
     userBans.clear();
     errorMessage.value = null;
-    operationError.value = null;
-    operationMessage.value = null;
+    if (!preserveOperationFeedback) {
+      operationError.value = null;
+      operationMessage.value = null;
+    }
+    if (!canViewSessions && canViewDevices) {
+      selectedSection.value = 'devices';
+    } else if (!canViewSessions && canViewUserBans) {
+      selectedSection.value = 'bans';
+    } else if (canViewSessions) {
+      selectedSection.value = 'sessions';
+    }
     isLoading.value = canViewAnySecurity;
     if (!canViewAnySecurity) return;
 
@@ -160,9 +173,13 @@ class PlatformNetworkMemberSecurityController extends GetxController {
               banEndAtDraft.value?.isAfter(DateTime.now()) == true));
 
   void selectSection(String value) {
-    if (const {'sessions', 'devices', 'bans'}.contains(value)) {
-      selectedSection.value = value;
-    }
+    final allowed = switch (value) {
+      'sessions' => canViewSessions,
+      'devices' => canViewDevices,
+      'bans' => canViewUserBans || canViewDevices,
+      _ => false,
+    };
+    if (allowed && !isProcessing.value) selectedSection.value = value;
   }
 
   Future<void> terminateSession(PlatformSecuritySessionEntity session) async {
@@ -265,7 +282,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       final result = await operation();
       if (isClosed || selectedMember.value?.userId != member.userId) return;
       operationMessage.value = result.message;
-      await load(member);
+      await load(member, preserveOperationFeedback: true);
     } catch (error) {
       if (!isClosed) {
         operationError.value = AppException.sanitizeMessage(
