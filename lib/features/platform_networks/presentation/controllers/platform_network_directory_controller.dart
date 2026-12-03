@@ -468,6 +468,11 @@ class PlatformNetworkDirectoryController extends GetxController {
           await loadEvents();
         }
         break;
+      case PlatformNetworkDetailTab.members:
+        if (canViewNetworkMembers && members.isEmpty) {
+          await loadMembers();
+        }
+        break;
     }
   }
 
