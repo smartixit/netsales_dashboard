@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
@@ -576,19 +576,28 @@ class _NetworkStatusFilters extends StatelessWidget {
                           return;
                         }
                         final position = scrollController.position;
-                        if (!position.hasContentDimensions) return;
-                        final delta = event.scrollDelta.dy != 0
-                            ? event.scrollDelta.dy
-                            : event.scrollDelta.dx;
-                        final target = (position.pixels + delta)
-                            .clamp(
-                              position.minScrollExtent,
-                              position.maxScrollExtent,
-                            )
-                            .toDouble();
-                        if (target != position.pixels) {
-                          scrollController.jumpTo(target);
+                        if (!position.hasContentDimensions ||
+                            position.maxScrollExtent <=
+                                position.minScrollExtent) {
+                          return;
                         }
+                        GestureBinding.instance.pointerSignalResolver.register(
+                          event,
+                          (_) {
+                            final delta = event.scrollDelta.dy != 0
+                                ? event.scrollDelta.dy
+                                : event.scrollDelta.dx;
+                            final target = (position.pixels + delta)
+                                .clamp(
+                                  position.minScrollExtent,
+                                  position.maxScrollExtent,
+                                )
+                                .toDouble();
+                            if (target != position.pixels) {
+                              scrollController.jumpTo(target);
+                            }
+                          },
+                        );
                       },
                       child: ScrollConfiguration(
                         behavior: const MaterialScrollBehavior().copyWith(
@@ -603,33 +612,33 @@ class _NetworkStatusFilters extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                           physics: const ClampingScrollPhysics(),
                           child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _NetworkStatusChoice(
-                          label: 'الكل',
-                          isSelected: selected == null,
-                          onSelected: () => onChanged(null),
-                        ),
-                        SizedBox(width: AppSpacing.xs),
-                        ...statuses.map((status) {
-                          final presentation =
-                              EnumPresentationRegistry.resolveNetworkStatus(
-                            status,
-                          );
-                          return Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              end: AppSpacing.xs,
-                            ),
-                            child: _NetworkStatusChoice(
-                              label: presentation.label,
-                              icon: presentation.icon,
-                              isSelected: selected == status.wireValue,
-                              onSelected: () =>
-                                  onChanged(status.wireValue),
-                            ),
-                          );
-                        }),
-                      ],
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _NetworkStatusChoice(
+                                label: 'الكل',
+                                isSelected: selected == null,
+                                onSelected: () => onChanged(null),
+                              ),
+                              SizedBox(width: AppSpacing.xs),
+                              ...statuses.map((status) {
+                                final presentation =
+                                    EnumPresentationRegistry.resolveNetworkStatus(
+                                  status,
+                                );
+                                return Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: AppSpacing.xs,
+                                  ),
+                                  child: _NetworkStatusChoice(
+                                    label: presentation.label,
+                                    icon: presentation.icon,
+                                    isSelected: selected == status.wireValue,
+                                    onSelected: () =>
+                                        onChanged(status.wireValue),
+                                  ),
+                                );
+                              }),
+                            ],
                           ),
                         ),
                       ),
