@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show TextEditingValue;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_agreement_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
@@ -46,6 +47,48 @@ void main() {
   }
 
   group('PlatformNetworkDirectoryController', () {
+    test('exposes only safe lifecycle transitions for each network state', () {
+      permissions.updateAccess(
+        roleKey: AppRoles.superAdmin,
+        permissions: const [
+          AppPermissions.networksView,
+          AppPermissions.networksPlatformSetStatus,
+        ],
+        isPlatformContext: true,
+      );
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      expect(
+        controller.statusTransitionsFor('ACTIVE'),
+        [NetworkStatus.inactive, NetworkStatus.banned],
+      );
+      expect(
+        controller.statusTransitionsFor('INACTIVE'),
+        [NetworkStatus.active, NetworkStatus.banned],
+      );
+      expect(
+        controller.statusTransitionsFor('BANNED'),
+        [NetworkStatus.inactive],
+      );
+      expect(controller.statusTransitionsFor('PENDING'), isEmpty);
+      expect(controller.statusTransitionsFor('REJECTED'), isEmpty);
+      expect(controller.statusTransitionsFor('FUTURE_STATE'), isEmpty);
+
+      controller.onClose();
+    });
+
+    test('does not expose lifecycle transitions without platform permission', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      expect(controller.statusTransitionsFor('ACTIVE'), isEmpty);
+
+      controller.onClose();
+    });
+
     test('uses the central network-status presentation with the server label', () {
       final controller = createController(
         _FakePlatformNetworkDirectoryRepository(),
