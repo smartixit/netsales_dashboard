@@ -30,7 +30,7 @@ class PlatformNetworkDirectoryGridSource
             child: CustomCachedImage.logo(
               url: item.logoUrl,
               size: 40,
-              fallbackText: item.name.isEmpty ? 'N' : item.name.characters.first,
+              fallbackText: item.name.isEmpty ? 'N' : item.name.substring(0, 1),
               fallbackTextStyle: AppTypography.titleMedium.copyWith(
                 color: context.colors.primary,
               ),
