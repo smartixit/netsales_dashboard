@@ -20,7 +20,7 @@ void main() {
     () {
       PlatformNetworkDirectoryBinding().dependencies();
 
-        expect(Get.isRegistered<ManagePlatformNetworkUseCase>(), isTrue);
+      expect(Get.isRegistered<ManagePlatformNetworkUseCase>(), isTrue);
       expect(Get.isRegistered<ManagePlatformNetworkUseCase?>(), isFalse);
 
       final controller = Get.find<PlatformNetworkDirectoryController>();
