@@ -112,27 +112,26 @@ class PlatformNetworkReviewController extends GetxController {
     SortColumnDetails? next,
     SortColumnDetails? previous,
   ) {
+    final updatedSorts = PlatformNetworkGridQueryMapper.updateSorts(
+      current: _sorts,
+      next: next,
+      previous: previous,
+    );
     _sorts
       ..clear()
-      ..addAll(
-        PlatformNetworkGridQueryMapper.updateSorts(
-          current: _sorts,
-          next: next,
-          previous: previous,
-        ),
-      );
+      ..addAll(updatedSorts);
     _reloadQueueFromFirstPage();
   }
 
   void onGridFilterRequested(DataGridFilterChangeDetails details) {
-    _columnFilters
-      ..clear()
-      ..addAll(
+    final updatedFilters =
         PlatformNetworkGridQueryMapper.replaceColumnFilters(
           current: _columnFilters,
           details: details,
-        ),
-      );
+        );
+    _columnFilters
+      ..clear()
+      ..addAll(updatedFilters);
     _reloadQueueFromFirstPage();
   }
 
