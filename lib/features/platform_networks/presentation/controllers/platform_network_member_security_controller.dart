@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:flutter/widgets.dart';
+import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
@@ -26,6 +28,10 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   final RxnString errorMessage = RxnString();
   final RxnString operationMessage = RxnString();
   final RxnString operationError = RxnString();
+  final RxString selectedSection = 'sessions'.obs;
+  final RxString banTypeDraft = 'PERMANENT'.obs;
+  final Rxn<DateTime> banEndAtDraft = Rxn<DateTime>();
+  final TextEditingController banReasonController = TextEditingController();
 
   int _requestGeneration = 0;
 
@@ -35,6 +41,13 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       _permissions.canPlatform(AppPermissions.authViewDevices);
   bool get canViewUserBans => canViewSessions;
   bool get canViewAnySecurity => canViewSessions || canViewDevices;
+  bool get canManageSecurity =>
+      canViewAnySecurity ||
+      canBanUser ||
+      canBanDevice ||
+      canUnbanUser ||
+      canUnbanDevice ||
+      canTerminateSession;
   bool get canBanUser =>
       _permissions.canPlatform(AppPermissions.authBanUser);
   bool get canBanDevice =>
@@ -47,7 +60,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       _permissions.canPlatform(AppPermissions.authTerminateSession);
 
   Future<void> load(PlatformNetworkMemberEntity member) async {
-    if (!canViewAnySecurity || isClosed) return;
+    if (isClosed) return;
 
     final generation = ++_requestGeneration;
     selectedMember.value = member;
@@ -57,7 +70,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     errorMessage.value = null;
     operationError.value = null;
     operationMessage.value = null;
-    isLoading.value = true;
+    isLoading.value = canViewAnySecurity;
+    if (!canViewAnySecurity) return;
 
     try {
       final results = await Future.wait<dynamic>([
@@ -108,8 +122,45 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     await load(member);
   }
 
+  void beginBanDraft() {
+    banReasonController.clear();
+    banTypeDraft.value = 'PERMANENT';
+    banEndAtDraft.value = null;
+  }
+
+  void setBanTypeDraft(String value) {
+    if (value != 'PERMANENT' && value != 'TEMPORARY') return;
+    banTypeDraft.value = value;
+    if (value == 'PERMANENT') banEndAtDraft.value = null;
+  }
+
+  void setBanEndAtDraft(DateTime? value) {
+    banEndAtDraft.value = value;
+  }
+
+  String? get banEndAtDraftValue {
+    final value = banEndAtDraft.value;
+    if (value == null) return null;
+    final month = value.month.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    return '${value.year}-$month-$day';
+  }
+
+  bool get isBanDraftValid =>
+      banReasonController.text.trim().length >= 3 &&
+      banReasonController.text.trim().length <= 255 &&
+      (banTypeDraft.value == 'PERMANENT' ||
+          (banTypeDraft.value == 'TEMPORARY' &&
+              banEndAtDraft.value?.isAfter(DateTime.now()) == true));
+
+  void selectSection(String value) {
+    if (const {'sessions', 'devices', 'bans'}.contains(value)) {
+      selectedSection.value = value;
+    }
+  }
+
   Future<void> terminateSession(PlatformSecuritySessionEntity session) async {
-    if (!canTerminateSession || isProcessing.value) return;
+    if (!canTerminateSession || session.isCurrent || isProcessing.value) return;
     await _runOperation(
       () => _manageSecurity.terminateSession(session.id),
     );
@@ -187,14 +238,16 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   bool _validBanInput(String type, String reason, String? endAt) {
     if (type != 'PERMANENT' && type != 'TEMPORARY') return false;
     if (reason.trim().length < 3 || reason.trim().length > 255) return false;
-    if (type == 'TEMPORARY' && (endAt == null || endAt.trim().isEmpty)) {
+    if (type == 'TEMPORARY' &&
+        (endAt == null ||
+            DateTime.tryParse(endAt)?.isAfter(DateTime.now()) != true)) {
       return false;
     }
     return true;
   }
 
   Future<void> _runOperation(
-    Future<dynamic> Function() operation,
+    Future<OperationResult<void>> Function() operation,
   ) async {
     final member = selectedMember.value;
     if (member == null || isProcessing.value) return;
@@ -228,6 +281,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     errorMessage.value = null;
     operationMessage.value = null;
     operationError.value = null;
+    selectedSection.value = 'sessions';
+    beginBanDraft();
     isLoading.value = false;
     isProcessing.value = false;
   }
@@ -235,6 +290,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   @override
   void onClose() {
     _requestGeneration++;
+    banReasonController.dispose();
     super.onClose();
   }
 }
