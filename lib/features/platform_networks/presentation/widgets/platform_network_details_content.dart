@@ -73,61 +73,83 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               ),
             ],
             SizedBox(height: AppSpacing.lg),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final profile = _NetworkProfilePanel(
-                  network: network,
-                  statusPresentation: data.networkStatusPresentation,
-                );
-                final relationships = _NetworkRelationshipsPanel(
-                  data: data,
-                  callbacks: callbacks,
-                );
-
-                if (constraints.maxWidth >= 1080) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 5, child: profile),
-                      SizedBox(width: AppSpacing.lg),
-                      Expanded(flex: 7, child: relationships),
-                    ],
-                  );
-                }
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    profile,
-                    SizedBox(height: AppSpacing.lg),
-                    relationships,
-                  ],
-                );
-              },
+            _NetworkDossierNavigation(
+              data: data,
+              callbacks: callbacks,
             ),
-            if (data.canViewNetworkMembers) ...[
-              SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
+            if (data.selectedTab == PlatformNetworkDetailTab.overview)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final profile = _NetworkProfilePanel(
+                        network: network,
+                        statusPresentation: data.networkStatusPresentation,
+                      );
+                      final relationships = _NetworkRelationshipsPanel(
+                        data: data,
+                        callbacks: callbacks,
+                      );
+                      if (constraints.maxWidth >= 1080) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 5, child: profile),
+                            SizedBox(width: AppSpacing.lg),
+                            Expanded(flex: 7, child: relationships),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          profile,
+                          SizedBox(height: AppSpacing.lg),
+                          relationships,
+                        ],
+                      );
+                    },
+                  ),
+                  if (network.rejectionReason?.isNotEmpty == true) ...[
+                    SizedBox(height: AppSpacing.lg),
+                    ForuiAlert(
+                      variant: ForuiAlertVariant.destructive,
+                      title: const Text('سبب الرفض المسجل'),
+                      subtitle: Text(network.rejectionReason!),
+                    ),
+                  ],
+                ],
+              ),
+            if (data.selectedTab == PlatformNetworkDetailTab.relationships)
+              _NetworkRelationshipsPanel(
+                data: data,
+                callbacks: callbacks,
+              ),
+            if (data.selectedTab == PlatformNetworkDetailTab.members &&
+                data.canViewNetworkMembers)
               PlatformNetworkMembersPanel(
                 data: data,
                 callbacks: callbacks,
               ),
-            ],
-            if (network.rejectionReason?.isNotEmpty == true) ...[
-              SizedBox(height: AppSpacing.lg),
-              ForuiAlert(
-                variant: ForuiAlertVariant.destructive,
-                title: const Text('سبب الرفض المسجل'),
-                subtitle: Text(network.rejectionReason!),
-              ),
-            ],
-            if (data.selectedRelationship != null) ...[
-              SizedBox(height: AppSpacing.lg),
+            if ((data.selectedTab == PlatformNetworkDetailTab.agreements ||
+                    data.selectedTab == PlatformNetworkDetailTab.events) &&
+                data.selectedRelationship != null)
               PlatformNetworkRelationshipHistory(
                 data: data,
                 callbacks: callbacks,
                 relationshipName: data.selectedRelationship!.posName,
               ),
-            ],
+            if ((data.selectedTab == PlatformNetworkDetailTab.agreements ||
+                    data.selectedTab == PlatformNetworkDetailTab.events) &&
+                data.selectedRelationship == null)
+              const ForuiAlert(
+                title: Text('اختر نقطة بيع أولاً'),
+                subtitle: Text(
+                  'انتقل إلى تبويب العلاقات وحدد نقطة البيع لعرض الاتفاقيات وسجل الأحداث الخاص بها.',
+                ),
+              ),
             SizedBox(height: AppSpacing.md),
             Text(
               'ملحوظة: يعرض هذا الملف بيانات الشبكة وروابط نقاط البيع وسجلات العلاقة كما وردت من الخادم. لا تُعد هذه الصفحة بديلاً عن إدارة العضويات أو الالتزامات التجارية.',
@@ -137,6 +159,83 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NetworkDossierNavigation extends StatelessWidget {
+  const _NetworkDossierNavigation({
+    required this.data,
+    required this.callbacks,
+  });
+
+  final PlatformNetworkDirectoryViewData data;
+  final PlatformNetworkDirectoryCallbacks callbacks;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final tabs = <({PlatformNetworkDetailTab value, String label, IconData icon})>[
+      (
+        value: PlatformNetworkDetailTab.overview,
+        label: 'نظرة عامة',
+        icon: Icons.dashboard_outlined,
+      ),
+      (
+        value: PlatformNetworkDetailTab.relationships,
+        label: 'نقاط البيع',
+        icon: Icons.account_tree_outlined,
+      ),
+      if (data.canViewAgreements)
+        (
+          value: PlatformNetworkDetailTab.agreements,
+          label: 'الاتفاقيات',
+          icon: Icons.description_outlined,
+        ),
+      if (data.canViewEvents)
+        (
+          value: PlatformNetworkDetailTab.events,
+          label: 'سجل الأحداث',
+          icon: Icons.history_rounded,
+        ),
+      if (data.canViewNetworkMembers)
+        (
+          value: PlatformNetworkDetailTab.members,
+          label: 'المستخدمون',
+          icon: Icons.groups_2_outlined,
+        ),
+    ];
+
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: AppRadius.xlRadius,
+        border: Border.all(color: colors.outlineVariant),
+        boxShadow: AppElevation.level1(context),
+      ),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: tabs.map((tab) {
+          final selected = data.selectedTab == tab.value;
+          return ForuiButton(
+            size: .sm,
+            variant: selected
+                ? ForuiButtonVariant.primary
+                : ForuiButtonVariant.ghost,
+            onPress: () => callbacks.onDetailTabChanged(tab.value),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(tab.icon, size: 16),
+                SizedBox(width: AppSpacing.xs),
+                Text(tab.label),
+              ],
+            ),
+          );
+        }).toList(growable: false),
       ),
     );
   }
