@@ -68,17 +68,8 @@ class PlatformNetworkDirectoryGridSource
       name: 'network',
       label: 'الشبكة',
       valueGetter: (item) => item.name,
-      cellBuilder: (context, item, value) => MouseRegion(
-        cursor: onOpenRequested == null
-            ? MouseCursor.defer
-            : SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onOpenRequested == null
-              ? null
-              : () => onOpenRequested!.call(item),
-          child: Row(
-            children: [
+      cellBuilder: (context, item, value) => Row(
+        children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(11),
             child: CustomCachedImage.logo(
@@ -106,7 +97,9 @@ class PlatformNetworkDirectoryGridSource
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  item.networkUuid.isEmpty ? 'معرف الشبكة غير متاح' : item.networkUuid,
+                  item.networkUuid.isEmpty
+                      ? 'معرف الشبكة غير متاح'
+                      : item.networkUuid,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
@@ -116,9 +109,7 @@ class PlatformNetworkDirectoryGridSource
               ],
             ),
           ),
-            ],
-          ),
-        ),
+        ],
       ),
       width: 260,
       allowSorting: true,
@@ -175,8 +166,74 @@ class PlatformNetworkDirectoryGridSource
     ),
   ];
 
+  AppDataGridColumn<PlatformNetworkDirectoryEntity> get _networkIdentityColumn =>
+      AppDataGridColumn<PlatformNetworkDirectoryEntity>(
+        name: 'network',
+        label: 'الشبكة',
+        valueGetter: (item) => item.name,
+        cellBuilder: (context, item, value) => MouseRegion(
+          cursor: onOpenRequested == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpenRequested == null
+                ? null
+                : () => onOpenRequested!.call(item),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
+                  child: CustomCachedImage.logo(
+                    url: item.logoUrl,
+                    size: 40,
+                    fallbackText:
+                        item.name.isEmpty ? 'N' : item.name.substring(0, 1),
+                    fallbackTextStyle: AppTypography.titleMedium.copyWith(
+                      color: context.colors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: context.colors.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        item.networkUuid.isEmpty
+                            ? 'معرف الشبكة غير متاح'
+                            : item.networkUuid,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        width: 260,
+        allowSorting: true,
+        allowFiltering: true,
+      );
+
   List<AppDataGridColumn<PlatformNetworkDirectoryEntity>> _buildColumns() => [
-    ..._baseColumns,
+    _networkIdentityColumn,
+    ..._baseColumns.where((column) => column.name != 'network'),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'actions',
       label: 'إدارة مباشرة',
