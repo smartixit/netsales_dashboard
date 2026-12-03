@@ -252,9 +252,15 @@ class PlatformNetworkDirectoryGridSource
           )
         else
           PlatformNetworkRowActionsMenu(
-            onOpen: () => onOpenRequested?.call(item),
-            onEdit: () async => onEditRequested?.call(item),
-            onDelete: () async => onDeleteRequested?.call(item),
+            onOpen: onOpenRequested == null
+                ? null
+                : () => onOpenRequested!.call(item),
+            onEdit: onEditRequested == null
+                ? null
+                : () async => onEditRequested!.call(item),
+            onDelete: onDeleteRequested == null
+                ? null
+                : () async => onDeleteRequested!.call(item),
             canEdit: onEditRequested != null,
             canDelete: onDeleteRequested != null,
             canRestore: false,
