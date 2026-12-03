@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
-import 'package:flutter/widgets.dart' show TextEditingController;
+import 'package:flutter/widgets.dart' show ScrollController, TextEditingController;
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
