@@ -263,6 +263,11 @@ class PlatformNetworkDirectoryController extends GetxController {
         onSortRequested: onGridSortRequested,
         onFilterRequested: onGridFilterRequested,
         onSelectionChanged: onGridSelectionChanged,
+        onClearSelection: clearSelectedNetworks,
+        onBulkStatusRequested: (status, reason) =>
+            unawaited(bulkUpdateSelectedNetworkStatus(status, reason)),
+        onBulkDeleteRequested: () => unawaited(bulkDeleteSelectedNetworks()),
+        onBulkRestoreRequested: () => unawaited(bulkRestoreSelectedNetworks()),
         onClearFilters: clearFilters,
         onRefresh: refresh,
         onRetry: () => unawaited(loadNetworks()),
@@ -337,7 +342,100 @@ class PlatformNetworkDirectoryController extends GetxController {
     List<PlatformNetworkDirectoryEntity> selected,
     List<PlatformNetworkDirectoryEntity> deselected,
   ) {
-    selectedNetworks.assignAll(selected);
+    final removedIds = deselected.map((network) => network.id).toSet();
+    selectedNetworks.removeWhere((network) => removedIds.contains(network.id));
+    final selectedIds = selectedNetworks.map((network) => network.id).toSet();
+    for (final network in selected) {
+      if (selectedIds.add(network.id)) selectedNetworks.add(network);
+    }
+  }
+
+  void clearSelectedNetworks() => selectedNetworks.clear();
+
+  List<NetworkStatus> get commonBulkStatusTransitions {
+    if (selectedNetworks.isEmpty || !canChangeNetworkStatus || isTrashView.value) {
+      return const [];
+    }
+    return NetworkStatus.values.where((target) {
+      if (!target.isKnown) return false;
+      return selectedNetworks.every(
+        (network) => statusTransitionsFor(network.status).contains(target),
+      );
+    }).toList(growable: false);
+  }
+
+  Future<void> bulkUpdateSelectedNetworkStatus(
+    NetworkStatus target,
+    String reason,
+  ) async {
+    final useCase = _manageNetwork;
+    final selected = selectedNetworks.toList(growable: false);
+    if (useCase == null ||
+        !canChangeNetworkStatus ||
+        selected.isEmpty ||
+        isTrashView.value ||
+        reason.trim().length < 3 ||
+        !selected.every(
+          (network) => statusTransitionsFor(network.status).contains(target),
+        ) ||
+        isProcessingManagement.value) {
+      return;
+    }
+    final ids = selected.map((network) => network.id).toList(growable: false);
+    await _runManagementOperation(() async {
+      final result = await useCase.bulkSetNetworkStatus(
+        networkIds: ids,
+        status: target.wireValue,
+        reason: reason.trim(),
+      );
+      selectedNetworks.clear();
+      membersOperationMessage.value = result.message;
+      await loadNetworks(cursor: _currentCursor);
+    });
+  }
+
+  Future<void> bulkDeleteSelectedNetworks() async {
+    final useCase = _manageNetwork;
+    final selected = selectedNetworks.toList(growable: false);
+    if (useCase == null ||
+        !canDeleteNetwork ||
+        isTrashView.value ||
+        selected.isEmpty ||
+        isProcessingManagement.value) {
+      return;
+    }
+    final ids = selected.map((network) => network.id).toList(growable: false);
+    await _runManagementOperation(() async {
+      final result = await useCase.bulkDeleteNetworks(ids);
+      selectedNetworks.clear();
+      membersOperationMessage.value = result.message;
+      await loadNetworks(cursor: _currentCursor);
+      if (networks.isEmpty && _currentCursor != null) {
+        await loadNetworks();
+      }
+    });
+  }
+
+  Future<void> bulkRestoreSelectedNetworks() async {
+    final useCase = _manageNetwork;
+    final selected = selectedNetworks.toList(growable: false);
+    if (useCase == null ||
+        !canRestoreNetwork ||
+        !isTrashView.value ||
+        selected.isEmpty ||
+        isProcessingManagement.value) {
+      return;
+    }
+    final ids = selected.map((network) => network.id).toList(growable: false);
+    await _runManagementOperation(() async {
+      final result = await useCase.bulkRestoreNetworks(ids);
+      selectedNetworks.clear();
+      membersOperationMessage.value = result.message;
+      await loadTrashedNetworks(cursor: _currentCursor);
+      if (networks.isEmpty && _currentCursor != null) {
+        await loadTrashedNetworks();
+      }
+    });
   }
 
   void onGridSortRequested(
