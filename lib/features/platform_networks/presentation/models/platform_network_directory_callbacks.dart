@@ -10,6 +10,9 @@ class PlatformNetworkDirectoryCallbacks {
   const PlatformNetworkDirectoryCallbacks({
     required this.onSearchChanged,
     required this.onStatusChanged,
+    required this.onSortRequested,
+    required this.onFilterRequested,
+    required this.onSelectionChanged,
     required this.onClearFilters,
     required this.onRefresh,
     required this.onRetry,
@@ -49,6 +52,15 @@ class PlatformNetworkDirectoryCallbacks {
 
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<String?> onStatusChanged;
+  final void Function(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) onSortRequested;
+  final ValueChanged<DataGridFilterChangeDetails> onFilterRequested;
+  final void Function(
+    List<PlatformNetworkDirectoryEntity> selected,
+    List<PlatformNetworkDirectoryEntity> deselected,
+  ) onSelectionChanged;
   final VoidCallback onClearFilters;
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
