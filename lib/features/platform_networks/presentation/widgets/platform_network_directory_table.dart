@@ -12,6 +12,7 @@ import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
@@ -164,27 +165,8 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           ? _statusLabel(data.statusFilter)
                           : data.searchInput.text,
                       noResultsAction: callbacks.onClearFilters,
-                      features: const AppDataGridFeatures(
-                        dataMode: AppDataGridDataMode.local,
-                        allowSorting: true,
-                        allowMultiColumnSorting: true,
-                        allowTriStateSorting: true,
-                        allowFiltering: true,
-                        allowSelection: false,
-                        allowMultiSelection: false,
-                        allowColumnResizing: true,
-                        allowColumnDragging: true,
-                        allowEditing: false,
-                        allowGrouping: false,
-                        allowPullToRefresh: false,
-                        allowSwiping: false,
-                        highlightRowOnHover: true,
-                        rowHeight: 70,
-                        headerRowHeight: 50,
-                        showSortNumbers: true,
-                        showColumnHeaderIconOnHover: true,
-                        isScrollbarAlwaysShown: true,
-                      ),
+                      features: platformNetworkDirectoryGridFeatures,
+
                       pagination: AppDataGridPagination.cursorBased(
                         hasPrevious: data.previousCursor != null,
                         hasNext: data.nextCursor != null,
