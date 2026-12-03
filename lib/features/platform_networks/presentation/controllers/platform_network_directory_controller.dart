@@ -490,6 +490,10 @@ class PlatformNetworkDirectoryController extends GetxController {
   }
 
   void handleNetworkCellTap(DataGridCellTapDetails details) {
+    // The direct-management cell contains interactive popover triggers.
+    // Do not let the grid's row-navigation handler consume those taps.
+    if (details.column.columnName == 'actions') return;
+
     final dataRowIndex = details.rowColumnIndex.rowIndex - 1;
     if (dataRowIndex < 0 || dataRowIndex >= gridSource.rows.length) return;
 
