@@ -15,6 +15,8 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onRetry,
     required this.onPreviousPage,
     required this.onNextPage,
+    required this.onColumnVisibilityChanged,
+    required this.onColumnsReordered,
     required this.onNetworkCellTap,
     required this.onOpenNetwork,
     required this.onBack,
@@ -52,6 +54,8 @@ class PlatformNetworkDirectoryCallbacks {
   final VoidCallback onRetry;
   final Future<void> Function() onPreviousPage;
   final Future<void> Function() onNextPage;
+  final ValueChanged<String> onColumnVisibilityChanged;
+  final VoidCallback onColumnsReordered;
   final DataGridCellTapCallback onNetworkCellTap;
   final ValueChanged<PlatformNetworkDirectoryEntity> onOpenNetwork;
   final VoidCallback onBack;
