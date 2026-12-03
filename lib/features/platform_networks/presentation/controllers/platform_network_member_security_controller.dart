@@ -59,6 +59,13 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       _permissions.canPlatform(AppPermissions.authUnbanDevice);
   bool get canTerminateSession =>
       _permissions.canPlatform(AppPermissions.authTerminateSession);
+  bool get canBanSelectedUser {
+    final member = selectedMember.value;
+    return canBanUser &&
+        member?.userStatus == 'ACTIVE' &&
+        !userBans.any((ban) => ban.isActive) &&
+        !isProcessing.value;
+  }
 
   Future<void> load(
     PlatformNetworkMemberEntity member, {
@@ -204,10 +211,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   }) async {
     final member = selectedMember.value;
     if (member == null ||
-        member.userStatus == 'BANNED' ||
-        userBans.any((ban) => ban.isActive) ||
-        !canBanUser ||
-        isProcessing.value ||
+        !canBanSelectedUser ||
         !_validBanInput(banType, reason, endAt)) {
       return;
     }
