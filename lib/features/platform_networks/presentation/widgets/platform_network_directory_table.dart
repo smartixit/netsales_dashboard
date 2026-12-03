@@ -140,13 +140,20 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           ? 'ابحث في الشبكات المحذوفة…'
                           : 'ابحث باسم الشبكة أو المالك أو الهاتف أو البريد…',
                       onSearchChanged: callbacks.onSearchChanged,
-                      onClearSearch: callbacks.onClearFilters,
+                      onClearSearch: () => callbacks.onSearchChanged(''),
                       headerActions: [
                         if (!data.isTrashView)
                           _NetworkStatusFilters(
                             selected: data.statusFilter,
                             onChanged: callbacks.onStatusChanged,
                             scrollController: data.statusFilterScrollController,
+                          ),
+                        if (hasFilters)
+                          CustomButton.icon(
+                            icon: Icons.filter_alt_off_rounded,
+                            tooltip: 'مسح جميع الفلاتر',
+                            size: AppButtonSize.small,
+                            onPressed: callbacks.onClearFilters,
                           ),
                         CustomButton.icon(
                           icon: Icons.refresh_rounded,
