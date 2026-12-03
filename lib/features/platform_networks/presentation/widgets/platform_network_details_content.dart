@@ -67,7 +67,8 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               network: network,
               statusPresentation: data.networkStatusPresentation,
             ),
-            if (data.canChangeNetworkStatus ||
+            if ((data.canChangeNetworkStatus &&
+                    data.gridSource.availableTransitionsFor(network).isNotEmpty) ||
                 data.canEditNetwork ||
                 data.canDeleteNetwork) ...[
               SizedBox(height: AppSpacing.md),
@@ -276,46 +277,48 @@ class _NetworkDossierCommandBar extends StatelessWidget {
             ],
           );
 
-          final heading = Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.10),
-                  borderRadius: AppRadius.mdRadius,
+          final heading = SizedBox(
+            width: compact ? constraints.maxWidth : 280,
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.10),
+                    borderRadius: AppRadius.mdRadius,
+                  ),
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 17,
+                    color: colors.primary,
+                  ),
                 ),
-                child: Icon(
-                  Icons.tune_rounded,
-                  size: 17,
-                  color: colors.primary,
-                ),
-              ),
-              SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'إدارة الشبكة',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w800,
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'إدارة الشبكة',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'إجراءات دورة الحياة المتاحة حسب صلاحياتك',
-                      style: AppTypography.caption.copyWith(
-                        color: colors.onSurfaceVariant,
+                      Text(
+                        'إجراءات دورة الحياة المتاحة حسب صلاحياتك',
+                        style: AppTypography.caption.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
 
           if (compact) {
