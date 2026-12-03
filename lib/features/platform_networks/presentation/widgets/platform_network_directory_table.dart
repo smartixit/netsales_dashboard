@@ -17,6 +17,7 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagina
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
+import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_edit_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
 
@@ -76,7 +77,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-
             if (data.membersOperationMessage != null) ...[
               SizedBox(height: AppSpacing.md),
               ForuiAlert(
@@ -100,92 +100,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                 subtitle: Text(data.errorMessage!),
               ),
             ],
-            SizedBox(height: AppSpacing.xl),
-            ForuiCard(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.md),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final searchField = ForuiTextFormField(
-                      control: ForuiTextFieldControl.lifted(
-                        value: data.searchInput,
-                        onChange: callbacks.onSearchChanged,
-                      ),
-                      hint: 'بحث باسم الشبكة أو المالك أو الهاتف أو البريد',
-                    );
-
-                    final actions = Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Tooltip(
-                          message: 'تحديث الدليل',
-                          child: ForuiButton(
-                            size: .sm,
-                            variant: ForuiButtonVariant.outline,
-                            onPress: data.isLoading ? null : callbacks.onRefresh,
-                            child: const Icon(Icons.refresh_rounded, size: 17),
-                          ),
-                        ),
-                        if (hasFilters) ...[
-                          SizedBox(width: AppSpacing.xs),
-                          Tooltip(
-                            message: 'مسح جميع المرشحات',
-                            child: ForuiButton(
-                              size: .sm,
-                              variant: ForuiButtonVariant.ghost,
-                              onPress: callbacks.onClearFilters,
-                              child: const Icon(
-                                Icons.filter_alt_off_rounded,
-                                size: 17,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    );
-
-                    if (data.isTrashView || constraints.maxWidth < 1080) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: searchField),
-                              SizedBox(width: AppSpacing.sm),
-                              actions,
-                            ],
-                          ),
-                          if (!data.isTrashView) ...[
-                            SizedBox(height: AppSpacing.md),
-                            _NetworkStatusFilters(
-                              selected: data.statusFilter,
-                              onChanged: callbacks.onStatusChanged,
-                            ),
-                          ],
-                        ],
-                      );
-                    }
-
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(flex: 4, child: searchField),
-                        SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          flex: 7,
-                          child: _NetworkStatusFilters(
-                            selected: data.statusFilter,
-                            onChanged: callbacks.onStatusChanged,
-                          ),
-                        ),
-                        SizedBox(width: AppSpacing.sm),
-                        actions,
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
             SizedBox(height: AppSpacing.lg),
             Container(
               decoration: BoxDecoration(
@@ -198,42 +112,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.lg,
-                      AppSpacing.md,
-                      AppSpacing.lg,
-                      AppSpacing.md,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                data.isTrashView ? 'سلة المحذوفات' : 'سجل الكيانات',
-                                style: AppTypography.headlineSmall.copyWith(
-                                  color: colors.onSurface,
-                                ),
-                              ),
-                              SizedBox(height: AppSpacing.xxs),
-                              Text(
-                                data.isTrashView
-                                    ? 'استعد الشبكة لإعادتها إلى الدليل النشط؛ لا يؤدي ذلك إلى تغيير حالتها التشغيلية.'
-                                    : 'تظهر تفاصيل الشبكة وعلاقاتها التشغيلية عند فتح السجل.',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _PageCountBadge(count: data.currentPageCount),
-                      ],
-                    ),
-                  ),
-                  Divider(height: 1, color: colors.outlineVariant),
                   if (showGridRefreshState)
                     Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
@@ -244,7 +122,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       ),
                       child: const CustomStateView.loading(
                         presentation: CustomStatePresentation.banner,
-                        title: 'جارٍ تطبيق البحث والمرشحات على الخادم…',
+                        title: 'جارٍ تحديث نتائج الدليل وفق معايير البحث والحالة…',
                         icon: Icons.sync_rounded,
                         showLoadingSkeleton: false,
                       ),
@@ -253,6 +131,46 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                     height: gridHeight - (showGridRefreshState ? 48 : 0),
                     child: AppDataGrid<PlatformNetworkDirectoryEntity>(
                       source: data.gridSource,
+                      title: data.isTrashView ? 'سلة الشبكات المحذوفة' : 'دليل الشبكات',
+                      subtitle: data.isTrashView
+                          ? 'استعد الشبكات المحذوفة مؤقتاً دون تغيير حالتها التشغيلية.'
+                          : 'سجل المنصة المركزي؛ افتح أي صف للوصول إلى ملف الشبكة وإجراءاتها.',
+                      searchController: data.searchController,
+                      searchHint: data.isTrashView
+                          ? 'ابحث في الشبكات المحذوفة…'
+                          : 'ابحث باسم الشبكة أو المالك أو الهاتف أو البريد…',
+                      onSearchChanged: callbacks.onSearchChanged,
+                      onClearSearch: callbacks.onClearFilters,
+                      headerActions: [
+                        if (!data.isTrashView)
+                          _NetworkStatusFilters(
+                            selected: data.statusFilter,
+                            onChanged: callbacks.onStatusChanged,
+                          ),
+                        CustomButton.icon(
+                          icon: Icons.refresh_rounded,
+                          tooltip: 'تحديث الدليل',
+                          size: AppButtonSize.small,
+                          onPressed: data.isLoading
+                              ? null
+                              : () => callbacks.onRefresh(),
+                        ),
+                        if (data.canViewTrash)
+                          CustomButton.icon(
+                            icon: data.isTrashView
+                                ? Icons.folder_open_rounded
+                                : Icons.delete_sweep_outlined,
+                            tooltip: data.isTrashView
+                                ? 'العودة إلى دليل الشبكات'
+                                : 'فتح سلة المحذوفات',
+                            size: AppButtonSize.small,
+                            onPressed: data.isLoading
+                                ? null
+                                : data.isTrashView
+                                    ? callbacks.onExitTrash
+                                    : callbacks.onOpenTrash,
+                          ),
+                      ],
                       viewState: data.isLoading && data.isEmpty
                           ? AppDataGridViewState.loading
                           : data.errorMessage != null && data.isEmpty
@@ -265,7 +183,9 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       errorMessage: data.errorMessage ??
                           'تعذر تحميل سجل الشبكات. أعد المحاولة.',
                       onRetry: callbacks.onRetry,
-                      emptyTitle: data.isTrashView ? 'سلة المحذوفات فارغة' : 'لا توجد شبكات مسجلة',
+                      emptyTitle: data.isTrashView
+                          ? 'سلة المحذوفات فارغة'
+                          : 'لا توجد شبكات مسجلة',
                       emptyMessage: data.isTrashView
                           ? 'لن تظهر هنا إلا الشبكات التي نُقلت إلى الحذف المؤقت.'
                           : 'سيظهر سجل الشبكات هنا عند توفر كيانات مسجلة في المنصة.',
@@ -283,14 +203,15 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         allowSelection: false,
                         allowMultiSelection: false,
                         allowColumnResizing: true,
-                        allowColumnDragging: true,
+                        allowColumnDragging: false,
                         allowEditing: false,
                         allowGrouping: false,
                         allowPullToRefresh: false,
                         allowSwiping: false,
                         highlightRowOnHover: true,
-                        rowHeight: 72,
-                        headerRowHeight: 54,
+                        rowHeight: 70,
+                        headerRowHeight: 50,
+                        showSortNumbers: false,
                       ),
                       pagination: AppDataGridPagination.cursorBased(
                         hasPrevious: data.previousCursor != null,
@@ -300,43 +221,56 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         onNext: callbacks.onNextPage,
                         pageLabel: 'تصفح سجل الشبكات',
                       ),
-                      onCellTap: data.isTrashView ? null : callbacks.onNetworkCellTap,
+                      onCellTap:
+                          data.isTrashView ? null : callbacks.onNetworkCellTap,
                       mobileItemBuilder: (context, network) =>
                           _NetworkMobileTile(
                             network: network,
-                            onTap: data.isTrashView ? () {} : () => callbacks.onOpenNetwork(network),
+                            onTap: data.isTrashView
+                                ? () {}
+                                : () => callbacks.onOpenNetwork(network),
                             actions: data.isTrashView
                                 ? PlatformNetworkRowActionsMenu(
-                                    onRestore: () async =>
-                                        data.gridSource.onRestoreRequested?.call(network),
+                                    onRestore: () async => data
+                                        .gridSource
+                                        .onRestoreRequested
+                                        ?.call(network),
                                     canEdit: false,
                                     canDelete: false,
-                                    canRestore: data.gridSource.onRestoreRequested != null,
+                                    canRestore: data.gridSource
+                                        .onRestoreRequested != null,
                                   )
                                 : Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       PlatformNetworkStatusActionMenu(
                                         network: network,
-                                        availableStatuses:
-                                            data.gridSource.onStatusRequested == null
-                                                ? const []
-                                                : data.gridSource.availableTransitionsFor(network),
-                                        onStatusChanged: (status, reason) =>
-                                            data.gridSource.onStatusRequested?.call(
-                                              network,
-                                              status,
-                                              reason,
-                                            ),
+                                        availableStatuses: data.gridSource
+                                                    .onStatusRequested ==
+                                                null
+                                            ? const []
+                                            : data.gridSource
+                                                .availableTransitionsFor(network),
+                                        onStatusChanged: (status, reason) => data
+                                            .gridSource
+                                            .onStatusRequested
+                                            ?.call(network, status, reason),
                                       ),
                                       PlatformNetworkRowActionsMenu(
-                                        onOpen: () => callbacks.onOpenNetwork(network),
-                                        onEdit: () async =>
-                                            data.gridSource.onEditRequested?.call(network),
-                                        onDelete: () async =>
-                                            data.gridSource.onDeleteRequested?.call(network),
-                                        canEdit: data.gridSource.onEditRequested != null,
-                                        canDelete: data.gridSource.onDeleteRequested != null,
+                                        onOpen: () =>
+                                            callbacks.onOpenNetwork(network),
+                                        onEdit: () async => data
+                                            .gridSource
+                                            .onEditRequested
+                                            ?.call(network),
+                                        onDelete: () async => data
+                                            .gridSource
+                                            .onDeleteRequested
+                                            ?.call(network),
+                                        canEdit: data.gridSource
+                                            .onEditRequested != null,
+                                        canDelete: data.gridSource
+                                            .onDeleteRequested != null,
                                         canRestore: false,
                                       ),
                                     ],
@@ -344,6 +278,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           ),
                     ),
                   ),
+                  Divider(height: 1, color: colors.outlineVariant),
                   Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.lg,
@@ -361,7 +296,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: Text(
-                            'النقر على أي صف يفتح ملف الشبكة، بما في ذلك بيانات القرار والارتباطات والاتفاقيات والأحداث المتاحة لصلاحيات حسابك.',
+                            'النقر على أي صف يفتح ملف الشبكة؛ وتبقى إجراءات الحالة والتعديل والحذف مرتبطة بصلاحياتك.',
                             style: AppTypography.caption.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
@@ -405,91 +340,154 @@ class _NetworkStatusFilters extends StatelessWidget {
         .where((status) => status.isKnown)
         .toList(growable: false);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'الحالة التشغيلية',
-          style: AppTypography.labelSmall.copyWith(
-            color: colors.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const ClampingScrollPhysics(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ForuiButton(
-                size: .sm,
-                variant: selected == null
-                    ? ForuiButtonVariant.primary
-                    : ForuiButtonVariant.outline,
-                onPress: () => onChanged(null),
-                child: const Text('الكل'),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth.clamp(220.0, 520.0).toDouble()
+            : 520.0;
+
+        return SizedBox(
+          width: width,
+          child: Container(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.sm,
+              AppSpacing.xs,
+              AppSpacing.sm,
+              AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow,
+              borderRadius: AppRadius.fullRadius,
+              border: Border.all(
+                color: colors.outlineVariant.withValues(alpha: 0.7),
               ),
-              SizedBox(width: AppSpacing.xs),
-              ...statuses.map((status) {
-                final presentation =
-                    EnumPresentationRegistry.resolveNetworkStatus(status);
-                final active = selected == status.wireValue;
-                return Padding(
-                  padding: EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                  child: ForuiButton(
-                    size: .sm,
-                    variant: active
-                        ? ForuiButtonVariant.primary
-                        : ForuiButtonVariant.outline,
-                    onPress: () => onChanged(status.wireValue),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.filter_alt_outlined,
+                  size: 15,
+                  color: colors.primary,
+                ),
+                SizedBox(width: AppSpacing.xs),
+                Text(
+                  'الحالة',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Container(
+                  width: 1,
+                  height: 20,
+                  color: colors.outlineVariant,
+                ),
+                SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const ClampingScrollPhysics(),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(presentation.icon, size: 13),
+                        _NetworkStatusChoice(
+                          label: 'الكل',
+                          isSelected: selected == null,
+                          onSelected: () => onChanged(null),
+                        ),
                         SizedBox(width: AppSpacing.xs),
-                        Text(presentation.label),
+                        ...statuses.map((status) {
+                          final presentation =
+                              EnumPresentationRegistry.resolveNetworkStatus(
+                            status,
+                          );
+                          return Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: AppSpacing.xs,
+                            ),
+                            child: _NetworkStatusChoice(
+                              label: presentation.label,
+                              icon: presentation.icon,
+                              isSelected: selected == status.wireValue,
+                              onSelected: () =>
+                                  onChanged(status.wireValue),
+                            ),
+                          );
+                        }),
                       ],
                     ),
                   ),
-                );
-              }),
-            ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
-class _PageCountBadge extends StatelessWidget {
-  const _PageCountBadge({required this.count});
+class _NetworkStatusChoice extends StatelessWidget {
+  const _NetworkStatusChoice({
+    required this.label,
+    required this.isSelected,
+    required this.onSelected,
+    this.icon,
+  });
 
-  final int count;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onSelected;
+  final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: EdgeInsetsDirectional.fromSTEB(
-      AppSpacing.md,
-      AppSpacing.xs,
-      AppSpacing.md,
-      AppSpacing.xs,
-    ),
-    decoration: BoxDecoration(
-      color: context.colors.primary.withValues(alpha: 0.09),
-      borderRadius: AppRadius.fullRadius,
-      border: Border.all(
-        color: context.colors.primary.withValues(alpha: 0.22),
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return ChoiceChip(
+      selected: isSelected,
+      onSelected: (_) => onSelected(),
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.xs,
+        0,
+        AppSpacing.xs,
+        0,
       ),
-    ),
-    child: Text(
-      '$count سجل ظاهر',
-      style: AppTypography.labelSmall.copyWith(
-        color: context.colors.primary,
+      labelPadding: EdgeInsetsDirectional.fromSTEB(
+        icon == null ? 2 : 0,
+        0,
+        2,
+        0,
       ),
-    ),
-  );
+      avatar: icon == null
+          ? null
+          : Icon(
+              icon,
+              size: 13,
+              color: isSelected
+                  ? colors.onPrimaryContainer
+                  : colors.onSurfaceVariant,
+            ),
+      label: Text(label),
+      labelStyle: AppTypography.labelSmall.copyWith(
+        color: isSelected ? colors.onPrimaryContainer : colors.onSurface,
+        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+      ),
+      selectedColor: colors.primaryContainer,
+      backgroundColor: colors.surfaceContainerLowest,
+      side: BorderSide(
+        color: isSelected
+            ? colors.primary.withValues(alpha: 0.45)
+            : colors.outlineVariant.withValues(alpha: 0.7),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.fullRadius,
+      ),
+    );
+  }
 }
 
 class _NetworkMobileTile extends StatelessWidget {
