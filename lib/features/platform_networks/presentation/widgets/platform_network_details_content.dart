@@ -8,6 +8,8 @@ import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_edit_dialog.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
@@ -64,6 +66,16 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               network: network,
               statusPresentation: data.networkStatusPresentation,
             ),
+            if (data.canChangeNetworkStatus ||
+                data.canEditNetwork ||
+                data.canDeleteNetwork) ...[
+              SizedBox(height: AppSpacing.md),
+              _NetworkDossierCommandBar(
+                data: data,
+                callbacks: callbacks,
+                network: network,
+              ),
+            ],
             if (data.detailErrorMessage != null) ...[
               SizedBox(height: AppSpacing.md),
               ForuiAlert(
@@ -159,6 +171,174 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NetworkDossierCommandBar extends StatelessWidget {
+  const _NetworkDossierCommandBar({
+    required this.data,
+    required this.callbacks,
+    required this.network,
+  });
+
+  final PlatformNetworkDirectoryViewData data;
+  final PlatformNetworkDirectoryCallbacks callbacks;
+  final PlatformNetworkDirectoryEntity network;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final availableStatuses = data.canChangeNetworkStatus
+        ? data.gridSource.availableTransitionsFor(network)
+        : const <NetworkStatus>[];
+
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            colors.surfaceContainerLow,
+            colors.surface,
+          ],
+        ),
+        borderRadius: AppRadius.xlRadius,
+        border: Border.all(color: colors.outlineVariant),
+        boxShadow: AppElevation.level1(context),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 680;
+          final actions = Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (data.canChangeNetworkStatus)
+                PlatformNetworkStatusActionMenu(
+                  network: network,
+                  availableStatuses: availableStatuses,
+                  showStatusBadge: false,
+                  triggerLabel: 'تغيير الحالة',
+                  onStatusChanged: (status, reason) =>
+                      callbacks.onNetworkStatusRequested(
+                    network,
+                    status,
+                    reason,
+                  ),
+                ),
+              if (data.canEditNetwork)
+                ForuiButton(
+                  size: .sm,
+                  variant: ForuiButtonVariant.outline,
+                  onPress: () async {
+                    final fields = await showPlatformNetworkEditDialog(
+                      context,
+                      network,
+                    );
+                    if (context.mounted && fields != null) {
+                      callbacks.onNetworkEditRequested(network, fields);
+                    }
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.edit_outlined, size: 15),
+                      SizedBox(width: 6),
+                      Text('تعديل البيانات'),
+                    ],
+                  ),
+                ),
+              if (data.canDeleteNetwork)
+                PlatformNetworkRowActionsMenu(
+                  onDelete: () async {
+                    final confirmed =
+                        await showPlatformNetworkDeleteConfirmation(
+                      context: context,
+                    );
+                    if (context.mounted && confirmed) {
+                      callbacks.onNetworkDeleteRequested(network);
+                    }
+                  },
+                  canEdit: false,
+                  canDelete: true,
+                  canRestore: false,
+                ),
+            ],
+          );
+
+          final heading = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.10),
+                  borderRadius: AppRadius.mdRadius,
+                ),
+                child: Icon(
+                  Icons.tune_rounded,
+                  size: 17,
+                  color: colors.primary,
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'إدارة الشبكة',
+                      style: AppTypography.labelLarge.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'إجراءات دورة الحياة المتاحة حسب صلاحياتك',
+                      style: AppTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                heading,
+                SizedBox(height: AppSpacing.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: actions,
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: heading),
+              SizedBox(width: AppSpacing.md),
+              actions,
+            ],
+          );
+        },
       ),
     );
   }
