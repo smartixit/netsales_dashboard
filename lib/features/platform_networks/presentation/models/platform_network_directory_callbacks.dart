@@ -13,6 +13,10 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onSortRequested,
     required this.onFilterRequested,
     required this.onSelectionChanged,
+    required this.onClearSelection,
+    required this.onBulkStatusRequested,
+    required this.onBulkDeleteRequested,
+    required this.onBulkRestoreRequested,
     required this.onClearFilters,
     required this.onRefresh,
     required this.onRetry,
@@ -61,6 +65,11 @@ class PlatformNetworkDirectoryCallbacks {
     List<PlatformNetworkDirectoryEntity> selected,
     List<PlatformNetworkDirectoryEntity> deselected,
   ) onSelectionChanged;
+  final VoidCallback onClearSelection;
+  final void Function(NetworkStatus status, String reason)
+      onBulkStatusRequested;
+  final VoidCallback onBulkDeleteRequested;
+  final VoidCallback onBulkRestoreRequested;
   final VoidCallback onClearFilters;
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
