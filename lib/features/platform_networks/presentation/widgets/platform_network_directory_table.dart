@@ -152,14 +152,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                             children: [
                               Expanded(child: searchField),
                               SizedBox(width: AppSpacing.sm),
-                              if (data.isLoading &&
-                                  data.currentPageCount > 0) ...[
-                                const SizedBox.square(
-                                  dimension: 18,
-                                  child: ForuiCircularProgress(),
-                                ),
-                                SizedBox(width: AppSpacing.xs),
-                              ],
                               actions,
                             ],
                           ),
@@ -187,13 +179,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: AppSpacing.sm),
-                        if (data.isLoading && data.currentPageCount > 0) ...[
-                          const SizedBox.square(
-                            dimension: 18,
-                            child: ForuiCircularProgress(),
-                          ),
-                          SizedBox(width: AppSpacing.xs),
-                        ],
                         actions,
                       ],
                     );
