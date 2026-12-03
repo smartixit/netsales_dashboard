@@ -13,6 +13,9 @@ enum PlatformNetworkDetailTab { overview, relationships, agreements, events, mem
 class PlatformNetworkDirectoryViewData {
   const PlatformNetworkDirectoryViewData({
     required this.section,
+    required this.isTrashView,
+    required this.canViewTrash,
+    required this.canRestoreNetwork,
     required this.selectedTab,
     required this.selectedNetwork,
     required this.networkStatusPresentation,
@@ -69,6 +72,9 @@ class PlatformNetworkDirectoryViewData {
   });
 
   final PlatformNetworkDirectorySection section;
+  final bool isTrashView;
+  final bool canViewTrash;
+  final bool canRestoreNetwork;
   final PlatformNetworkDetailTab selectedTab;
   final PlatformNetworkDirectoryEntity? selectedNetwork;
   final EnumPresentation networkStatusPresentation;
