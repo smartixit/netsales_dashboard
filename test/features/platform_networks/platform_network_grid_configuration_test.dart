@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_directory_grid_source.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_review_grid_source.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
 
@@ -42,6 +43,21 @@ void main() {
 
       source.disposeColumnLayoutNotifier();
     });
+  });
+
+  test('both platform network grids expose sort and filter icons on hover', () {
+    for (final features in [
+      platformNetworkDirectoryGridFeatures,
+      platformNetworkReviewGridFeatures,
+    ]) {
+      expect(features.allowSorting, isTrue);
+      expect(features.allowMultiColumnSorting, isTrue);
+      expect(features.allowFiltering, isTrue);
+      expect(features.showColumnHeaderIconOnHover, isTrue);
+      expect(features.allowColumnResizing, isTrue);
+      expect(features.allowColumnDragging, isTrue);
+      expect(features.showSortNumbers, isTrue);
+    }
   });
 
   group('NetSalesDataGridSource column resizing', () {
