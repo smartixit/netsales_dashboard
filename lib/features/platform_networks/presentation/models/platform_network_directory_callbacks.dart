@@ -15,6 +15,9 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onNetworkCellTap,
     required this.onOpenNetwork,
     required this.onBack,
+    required this.onRetryRelationships,
+    required this.onRetryAgreements,
+    required this.onRetryEvents,
     required this.onSelectRelationship,
     required this.onLoadMoreRelationships,
     required this.onHistoryTabChanged,
@@ -32,6 +35,9 @@ class PlatformNetworkDirectoryCallbacks {
   final DataGridCellTapCallback onNetworkCellTap;
   final ValueChanged<PlatformNetworkDirectoryEntity> onOpenNetwork;
   final VoidCallback onBack;
+  final VoidCallback onRetryRelationships;
+  final VoidCallback onRetryAgreements;
+  final VoidCallback onRetryEvents;
   final ValueChanged<PlatformNetworkRelationshipEntity> onSelectRelationship;
   final VoidCallback onLoadMoreRelationships;
   final ValueChanged<int> onHistoryTabChanged;
