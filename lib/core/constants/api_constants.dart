@@ -88,6 +88,20 @@ abstract final class ApiConstants {
   static const String networks = '/networks';
   static const String networksTrashed = '/networks/trashed';
   static String network(int id) => '/networks/$id';
+  static String platformNetwork(int id) => '/platform/networks/$id';
+  static String platformNetworkStatus(int id) => '/platform/networks/$id/status';
+  static String platformNetworkRestore(int id) => '/platform/networks/$id/restore';
+  static String platformNetworkMembers(int id) =>
+      '/platform/networks/$id/members';
+  static String platformNetworkMemberRoles(int id) =>
+      '/platform/networks/$id/members/assignable-roles';
+  static String platformNetworkMemberRole(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId/role';
+  static String platformNetworkMemberStatus(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId/status';
+  static String platformNetworkMember(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId';
+
   static const String platformBillingAccounts = '/platform/billing/accounts';
   static const String platformBillingCurrencies = '/platform/billing/currencies';
   static const String platformBillingPlans = '/platform/billing/plans';
