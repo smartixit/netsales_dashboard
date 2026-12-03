@@ -137,7 +137,12 @@ class PlatformNetworkDirectoryController extends GetxController {
       _permissionService.canPlatform(AppPermissions.networkMembersPlatformDelete);
   bool get canViewMemberSecurity =>
       _permissionService.canPlatform(AppPermissions.authViewSessions) ||
-      _permissionService.canPlatform(AppPermissions.authViewDevices);
+      _permissionService.canPlatform(AppPermissions.authViewDevices) ||
+      _permissionService.canPlatform(AppPermissions.authBanUser) ||
+      _permissionService.canPlatform(AppPermissions.authBanDevice) ||
+      _permissionService.canPlatform(AppPermissions.authUnbanUser) ||
+      _permissionService.canPlatform(AppPermissions.authUnbanDevice) ||
+      _permissionService.canPlatform(AppPermissions.authTerminateSession);
 
   List<NetworkStatus> statusTransitionsFor(String rawStatus) {
     if (!canChangeNetworkStatus) return const [];
