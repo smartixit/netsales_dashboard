@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_row_actions.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -14,11 +15,17 @@ class PlatformNetworkDirectoryGridSource
   PlatformNetworkDirectoryGridSource()
     : super(
         items: const <PlatformNetworkDirectoryEntity>[],
-        columns: _columns,
-      );
+        columns: _baseColumns,
+      ) {
+    updateColumns(_buildColumns());
+  }
+
+  void Function(PlatformNetworkDirectoryEntity, NetworkStatus)? onStatusRequested;
+  void Function(PlatformNetworkDirectoryEntity)? onEditRequested;
+  void Function(PlatformNetworkDirectoryEntity)? onDeleteRequested;
 
   static final List<AppDataGridColumn<PlatformNetworkDirectoryEntity>>
-  _columns = [
+  _baseColumns = [
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'network',
       label: 'الشبكة',
@@ -116,6 +123,24 @@ class PlatformNetworkDirectoryGridSource
       width: 170,
       allowSorting: false,
       allowFiltering: false,
+    ),
+  ];
+
+  List<AppDataGridColumn<PlatformNetworkDirectoryEntity>> _buildColumns() => [
+    ..._baseColumns,
+    AppDataGridColumn<PlatformNetworkDirectoryEntity>(
+      name: 'actions',
+      label: 'إدارة مباشرة',
+      valueGetter: (item) => item.id,
+      width: 205,
+      allowSorting: false,
+      allowFiltering: false,
+      cellBuilder: (context, item, value) => PlatformNetworkRowActions(
+        network: item,
+        onStatusRequested: onStatusRequested,
+        onEditRequested: onEditRequested,
+        onDeleteRequested: onDeleteRequested,
+      ),
     ),
   ];
 }
