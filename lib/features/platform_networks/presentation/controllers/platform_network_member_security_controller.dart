@@ -31,6 +31,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   final RxString selectedSection = 'sessions'.obs;
   final RxString banTypeDraft = 'PERMANENT'.obs;
   final Rxn<DateTime> banEndAtDraft = Rxn<DateTime>();
+  final RxString banReasonDraft = ''.obs;
   final TextEditingController banReasonController = TextEditingController();
 
   int _requestGeneration = 0;
@@ -124,8 +125,13 @@ class PlatformNetworkMemberSecurityController extends GetxController {
 
   void beginBanDraft() {
     banReasonController.clear();
+    banReasonDraft.value = '';
     banTypeDraft.value = 'PERMANENT';
     banEndAtDraft.value = null;
+  }
+
+  void setBanReasonDraft(String value) {
+    banReasonDraft.value = value;
   }
 
   void setBanTypeDraft(String value) {
@@ -147,8 +153,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   }
 
   bool get isBanDraftValid =>
-      banReasonController.text.trim().length >= 3 &&
-      banReasonController.text.trim().length <= 255 &&
+      banReasonDraft.value.trim().length >= 3 &&
+      banReasonDraft.value.trim().length <= 255 &&
       (banTypeDraft.value == 'PERMANENT' ||
           (banTypeDraft.value == 'TEMPORARY' &&
               banEndAtDraft.value?.isAfter(DateTime.now()) == true));
