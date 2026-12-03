@@ -905,8 +905,8 @@ class _GridPaginationBar extends StatelessWidget {
             children: [
               CustomButton.icon(
                 icon: Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_right_rounded
-                    : Icons.chevron_right_rounded,
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_left_rounded,
                 tooltip: 'السابق',
                 size: AppButtonSize.small,
                 enabled:
