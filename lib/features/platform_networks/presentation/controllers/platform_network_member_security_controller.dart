@@ -132,8 +132,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     }
   }
 
-  @override
-  Future<void> refresh() async {
+  Future<void> reloadSecurityProfile() async {
     final member = selectedMember.value;
     if (member == null || isLoading.value || isProcessing.value) return;
     await load(member);
@@ -179,7 +178,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     final allowed = switch (value) {
       'sessions' => canViewSessions,
       'devices' => canViewDevices,
-      'bans' => canViewUserBans || canViewDevices,
+      'bans' => canViewUserBans || canViewDevices || canBanUser || canUnbanUser,
       _ => false,
     };
     if (allowed && !isProcessing.value) selectedSection.value = value;
