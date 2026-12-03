@@ -4,6 +4,7 @@ import 'package:netsales_dashboard/features/platform_networks/presentation/contr
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_directory_content.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_breadcrumbs.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_shell.dart';
 
 class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryController> {
@@ -15,6 +16,14 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
 
     return Obx(() {
       final viewData = controller.viewData;
+      final isNetworkDetails =
+          viewData.section == PlatformNetworkDirectorySection.details;
+      final breadcrumbs = buildPlatformDashboardBreadcrumbs(
+        selectedNavigationId: 'networks-directory',
+        isNetworkDetails: isNetworkDetails,
+        isTrashView: viewData.isTrashView,
+        networkName: viewData.selectedNetwork?.name,
+      );
 
       return PlatformDashboardShell(
         sidebarCollapsed: dashboard.sidebarCollapsed.value,
@@ -30,6 +39,10 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
         onNetworkReviewSelected: dashboard.navigateToNetworkReview,
         onLogout: dashboard.logout,
         isLoggingOut: dashboard.isLoggingOut.value,
+        breadcrumbs: breadcrumbs,
+        onBreadcrumbTap: (id) {
+          if (id == 'networks-directory') controller.backToDirectory();
+        },
         child: PlatformNetworkDirectoryContent(
           data: viewData,
           callbacks: controller.viewCallbacks,
