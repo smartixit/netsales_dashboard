@@ -121,11 +121,19 @@ class PlatformNetworkReviewController extends GetxController {
     }
   }
 
+  void updateSearchQuery(String value) {
+    searchQuery.value = value;
+  }
+
   Future<void> selectNetwork(int networkId) async {
     if (!canView) return;
 
     final generation = ++_detailGeneration;
     isDetailLoading.value = true;
+    selectedNetwork.value = null;
+    commercialController.clear();
+    rejectionReasonController.clear();
+    rejectionReason.value = '';
     operationError.value = null;
     operationMessage.value = null;
 
@@ -133,14 +141,9 @@ class PlatformNetworkReviewController extends GetxController {
       final network = await _getNetwork.execute(networkId);
       if (isClosed || generation != _detailGeneration) return;
       selectedNetwork.value = network;
-      rejectionReasonController.clear();
-      rejectionReason.value = '';
       if (network.status == NetworkStatus.active && canViewBilling) {
         unawaited(commercialController.load(network.id));
-      } else {
-        commercialController.clear();
       }
-      rejectionReason.value = '';
     } catch (error) {
       if (isClosed || generation != _detailGeneration) return;
       operationError.value = AppException.sanitizeMessage(
