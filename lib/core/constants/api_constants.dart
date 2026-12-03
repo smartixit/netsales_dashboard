@@ -76,9 +76,12 @@ abstract final class ApiConstants {
       '/security/users/$userId/sessions';
   static String securityUserDevices(int userId) =>
       '/security/users/$userId/devices';
-  static const String securityBanUser = '/security/bans/users';
-  static const String securityBanDevice = '/security/bans/devices';
-  static String securityUnban(int banId) => '/security/bans/$banId/unban';
+  static String securityUserBans(int userId) =>
+      '/security/users/$userId/bans';
+  static const String securityBanUser = '/security/ban-user';
+  static const String securityBanDevice = '/security/ban-device';
+  static String securityUnbanUser(int banId) => '/security/bans/$banId';
+  static String securityUnbanDevice(int banId) => '/security/device-bans/$banId';
   static String securityTerminateSession(int sessionId) =>
       '/security/sessions/$sessionId/terminate';
 
