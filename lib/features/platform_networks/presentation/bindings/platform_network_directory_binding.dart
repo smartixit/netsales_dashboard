@@ -51,7 +51,7 @@ class PlatformNetworkDirectoryBinding extends Bindings {
         Get.find(),
         Get.find(),
         Get.find(),
-        Get.find(),
+        Get.find<ManagePlatformNetworkUseCase>(),
       ),
     );
   }
