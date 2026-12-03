@@ -111,7 +111,7 @@ void main() {
       controller.onClose();
     });
 
-    test('allows optional column visibility changes but protects identity and actions', () {
+    test('allows optional column visibility changes but protects identity and status actions', () {
       final controller = createController(
         _FakePlatformNetworkDirectoryRepository(),
       );
@@ -127,7 +127,7 @@ void main() {
       controller
         ..toggleColumnVisibility('owner')
         ..toggleColumnVisibility('network')
-        ..toggleColumnVisibility('actions');
+        ..toggleColumnVisibility('status');
 
       expect(
         controller.gridSource.columns
@@ -143,9 +143,13 @@ void main() {
       );
       expect(
         controller.gridSource.columns
-            .singleWhere((column) => column.name == 'actions')
+            .singleWhere((column) => column.name == 'status')
             .visible,
         isTrue,
+      );
+      expect(
+        controller.gridSource.columns.any((column) => column.name == 'actions'),
+        isFalse,
       );
 
       controller.onClose();
