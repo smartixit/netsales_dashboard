@@ -30,7 +30,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     this._getNetworks,
     this._getRelationships,
     this._getAgreements,
-    this._getEvents,
+    this._getEvents
     [this._manageNetwork],
   );
 
@@ -328,6 +328,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     }
   }
 
+  @override
   Future<void> refresh() async {
     if (isLoading.value || isClosed) return;
     if (isTrashView.value) {
