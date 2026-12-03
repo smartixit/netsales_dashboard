@@ -180,6 +180,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   PlatformNetworkDirectoryViewData get viewData =>
       PlatformNetworkDirectoryViewData(
         section: section.value,
+        selectedTab: tab.value,
         selectedNetwork: selectedNetwork.value,
         networkStatusPresentation: _selectedNetworkStatusPresentation,
         searchInput: searchInput.value,
@@ -247,6 +248,7 @@ class PlatformNetworkDirectoryController extends GetxController {
         onNetworkCellTap: handleNetworkCellTap,
         onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
+        onDetailTabChanged: (value) => unawaited(selectTab(value)),
         onRetryRelationships: () => unawaited(loadRelationships()),
         onRetryAgreements: () => unawaited(loadAgreements()),
         onRetryEvents: () => unawaited(loadEvents()),
