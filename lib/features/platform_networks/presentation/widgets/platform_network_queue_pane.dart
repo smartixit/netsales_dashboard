@@ -11,7 +11,6 @@ import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
-import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/data_grid/widgets/app_data_grid_column_chooser.dart';
@@ -139,7 +138,6 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               noResultsQuery: searchQuery,
               noResultsAction: () => onSearchChanged(''),
               features: platformNetworkReviewGridFeatures,
-
               selectedItems: selectedItems,
               selectedCount: selectedItems.length,
               onSelectionChanged: (selected, deselected) {
