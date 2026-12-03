@@ -258,6 +258,8 @@ class PlatformNetworkDirectoryController extends GetxController {
         onRetry: () => unawaited(loadNetworks()),
         onPreviousPage: loadPreviousPage,
         onNextPage: loadNextPage,
+        onColumnVisibilityChanged: toggleColumnVisibility,
+        onColumnsReordered: commitGridColumnLayout,
         onNetworkCellTap: handleNetworkCellTap,
         onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
@@ -299,6 +301,27 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   late final PlatformNetworkDirectoryGridSource gridSource =
       PlatformNetworkDirectoryGridSource();
+
+  void toggleColumnVisibility(String name) {
+    final columns = gridSource.columns;
+    final index = columns.indexWhere((column) => column.name == name);
+    if (index < 0) return;
+
+    final target = columns[index];
+    final visibleCount = columns.where((column) => column.visible).length;
+    if (target.visible && visibleCount <= 1) return;
+
+    gridSource.updateColumns([
+      for (final column in columns)
+        if (column.name == name)
+          column.copyWith(visible: !column.visible)
+        else
+          column,
+    ]);
+    gridSource.commitColumnLayout();
+  }
+
+  void commitGridColumnLayout() => gridSource.commitColumnLayout();
 
   Future<void> loadNetworks({String? cursor}) async {
     if (isTrashView.value) return loadTrashedNetworks(cursor: cursor);
