@@ -1053,6 +1053,8 @@ class PlatformNetworkDirectoryController extends GetxController {
     _membersRequestGeneration++;
     _membersSearchDebounce?.cancel();
     searchController.dispose();
+    gridSource.disposeColumnLayoutNotifier();
+    statusFilterScrollController.dispose();
     super.onClose();
   }
 }
