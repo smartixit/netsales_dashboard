@@ -22,6 +22,7 @@ import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_edit_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_bulk_actions_bar.dart';
 
 class PlatformNetworkDirectoryTable extends StatelessWidget {
   const PlatformNetworkDirectoryTable({
@@ -101,6 +102,28 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                 subtitle: Text(data.errorMessage!),
               ),
             ],
+            if (data.selectedNetworks.isNotEmpty)
+              PlatformNetworkBulkActionsBar(
+                selectedCount: data.selectedNetworks.length,
+                isTrashView: data.isTrashView,
+                isProcessing: data.isProcessingManagement,
+                availableStatuses: data.isTrashView
+                    ? const []
+                    : NetworkStatus.values.where((target) {
+                        return target.isKnown &&
+                            data.selectedNetworks.every(
+                              (network) => data.gridSource
+                                  .availableTransitionsFor(network)
+                                  .contains(target),
+                            );
+                      }).toList(growable: false),
+                canDelete: data.canDeleteNetwork,
+                canRestore: data.canRestoreNetwork,
+                onClearSelection: callbacks.onClearSelection,
+                onBulkStatusRequested: callbacks.onBulkStatusRequested,
+                onBulkDeleteRequested: callbacks.onBulkDeleteRequested,
+                onBulkRestoreRequested: callbacks.onBulkRestoreRequested,
+              ),
             SizedBox(height: AppSpacing.lg),
             Container(
               decoration: BoxDecoration(
