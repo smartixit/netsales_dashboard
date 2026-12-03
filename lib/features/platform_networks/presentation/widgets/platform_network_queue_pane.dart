@@ -155,7 +155,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 rowHeight: 70,
                 headerRowHeight: 50,
                 showSortNumbers: true,
-                showColumnHeaderIconOnHover: false,
+                showColumnHeaderIconOnHover: true,
                 isScrollbarAlwaysShown: true,
               ),
               selectedItems: selectedItems,
