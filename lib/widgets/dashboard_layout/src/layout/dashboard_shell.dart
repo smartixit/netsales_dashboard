@@ -449,12 +449,15 @@ class _BreadcrumbRow extends StatelessWidget {
         if (breadcrumbs[index].enabled &&
             breadcrumbs[index].id != null &&
             onTap != null)
-          FButton(
-            variant: FButtonVariant.ghost,
-            onPress: () => onTap!(breadcrumbs[index].id!),
-            child: _BreadcrumbLabel(
-              breadcrumb: breadcrumbs[index],
-              isCurrent: index == breadcrumbs.length - 1,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTap!(breadcrumbs[index].id!),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+              child: _BreadcrumbLabel(
+                breadcrumb: breadcrumbs[index],
+                isCurrent: index == breadcrumbs.length - 1,
+              ),
             ),
           )
         else
