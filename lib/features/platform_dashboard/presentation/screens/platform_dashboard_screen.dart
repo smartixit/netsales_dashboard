@@ -11,6 +11,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/mode
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_directory_content.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
 
 class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   const PlatformDashboardScreen({super.key});
@@ -18,6 +19,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
   @override
   Widget build(BuildContext context) {
     final dialogs = Get.find<PlatformNetworkReviewDialogCoordinator>();
+    final memberSecurityController =
+        Get.find<PlatformNetworkMemberSecurityController>();
 
     return Obx(() {
       final isDirectoryOpen = controller.isNetworkDirectoryOpen.value;
@@ -197,6 +200,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
             ? PlatformNetworkDirectoryContent(
                 data: directoryData!,
                 callbacks: controller.networkDirectoryController.viewCallbacks,
+                memberSecurityController: memberSecurityController,
               )
             : controller.overview.value == null &&
                 controller.isLoading.value
