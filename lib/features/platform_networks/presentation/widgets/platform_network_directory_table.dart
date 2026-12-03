@@ -190,9 +190,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         onNext: callbacks.onNextPage,
                         pageLabel: 'تصفح سجل الشبكات',
                       ),
-                      onCellTap: data.isTrashView
-                          ? null
-                          : callbacks.onNetworkCellTap,
                       mobileItemBuilder: (context, network) =>
                           _NetworkMobileTile(
                             network: network,
