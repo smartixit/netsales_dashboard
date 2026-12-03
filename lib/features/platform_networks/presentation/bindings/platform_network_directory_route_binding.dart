@@ -11,5 +11,6 @@ class PlatformNetworkDirectoryRouteBinding extends Bindings {
       PlatformDashboardBinding().dependencies();
     }
     PlatformNetworkDirectoryBinding().dependencies();
+    Get.find<PlatformDashboardController>().navigateToNetworkDirectory();
   }
 }
