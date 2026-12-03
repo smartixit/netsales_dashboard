@@ -68,6 +68,7 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   Timer? _searchDebounce;
   int _requestGeneration = 0;
+  String? _currentCursor;
   int _relationshipsRequestGeneration = 0;
   int _agreementsRequestGeneration = 0;
   int _eventsRequestGeneration = 0;
@@ -168,6 +169,9 @@ class PlatformNetworkDirectoryController extends GetxController {
         onNetworkCellTap: handleNetworkCellTap,
         onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
+        onRetryRelationships: () => unawaited(loadRelationships()),
+        onRetryAgreements: () => unawaited(loadAgreements()),
+        onRetryEvents: () => unawaited(loadEvents()),
         onSelectRelationship: (relationship) =>
             unawaited(selectRelationship(relationship)),
         onLoadMoreRelationships: () =>
@@ -200,6 +204,7 @@ class PlatformNetworkDirectoryController extends GetxController {
       gridSource.replaceRows(page.items);
       nextCursor.value = page.nextCursor;
       previousCursor.value = page.previousCursor;
+      _currentCursor = cursor;
     } catch (error) {
       if (!isClosed && generation == _requestGeneration) {
         errorMessage.value = AppException.sanitizeMessage(
@@ -216,7 +221,7 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   Future<void> refresh() async {
     if (isLoading.value || isClosed) return;
-    await loadNetworks();
+    await loadNetworks(cursor: _currentCursor);
   }
 
   void clearFilters() {
@@ -227,6 +232,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     status.value = null;
     nextCursor.value = null;
     previousCursor.value = null;
+    _currentCursor = null;
     _requestGeneration++;
     unawaited(loadNetworks());
   }
@@ -238,6 +244,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     search.value = value.text;
     nextCursor.value = null;
     previousCursor.value = null;
+    _currentCursor = null;
     _requestGeneration++;
     _searchDebounce?.cancel();
     _searchDebounce = Timer(
@@ -288,6 +295,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     status.value = value;
     nextCursor.value = null;
     previousCursor.value = null;
+    _currentCursor = null;
     _requestGeneration++;
     _searchDebounce?.cancel();
     _searchDebounce = null;
