@@ -168,9 +168,12 @@ void main() {
       await tester.tap(trigger);
       await tester.pumpAndSettle();
 
-      expect(find.text('الشبكات'), findsOneWidget);
+      final networkDestination = find.byKey(
+        const ValueKey<String>('quick-navigation-item-networks-directory'),
+      );
+      expect(networkDestination, findsOneWidget);
 
-      await tester.tap(find.text('الشبكات'));
+      await tester.tap(networkDestination);
       await tester.pumpAndSettle();
 
       expect(selectedDestination, 'networks-directory');
