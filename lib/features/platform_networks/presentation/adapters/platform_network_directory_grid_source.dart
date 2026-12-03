@@ -37,12 +37,24 @@ class PlatformNetworkDirectoryGridSource
     required void Function(PlatformNetworkDirectoryEntity)? onRestore,
     required bool trashView,
   }) {
+    final actionVisibilityChanged =
+        (onOpenRequested == null) != (onOpen == null) ||
+        (onStatusRequested == null) != (onStatus == null) ||
+        (onEditRequested == null) != (onEdit == null) ||
+        (onDeleteRequested == null) != (onDelete == null) ||
+        (onRestoreRequested == null) != (onRestore == null) ||
+        isTrashView != trashView;
+
     onOpenRequested = onOpen;
     onStatusRequested = onStatus;
     onEditRequested = onEdit;
     onDeleteRequested = onDelete;
     onRestoreRequested = onRestore;
     isTrashView = trashView;
+
+    // Permissions and trash mode can be hydrated after the grid has built its
+    // row widgets. Refresh those rows when the visible actions actually change.
+    if (actionVisibilityChanged) notifyDataSourceListeners();
   }
 
   List<NetworkStatus> availableTransitionsFor(
