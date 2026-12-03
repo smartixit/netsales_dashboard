@@ -124,6 +124,11 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         ),
                       ],
                       onColumnsReordered: callbacks.onColumnsReordered,
+                      onSortRequested: callbacks.onSortRequested,
+                      onFilterRequested: callbacks.onFilterRequested,
+                      selectedItems: data.selectedNetworks,
+                      selectedCount: data.selectedNetworks.length,
+                      onSelectionChanged: callbacks.onSelectionChanged,
                       viewState: data.isLoading
                           ? AppDataGridViewState.loading
                           : data.errorMessage != null && data.isEmpty
