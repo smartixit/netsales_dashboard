@@ -50,6 +50,14 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _NetworkDirectoryHero(data: data),
+            if (data.errorMessage != null && !data.isEmpty) ...[
+              SizedBox(height: AppSpacing.md),
+              ForuiAlert(
+                variant: ForuiAlertVariant.destructive,
+                title: const Text('تعذر تحديث نتائج الدليل'),
+                subtitle: Text(data.errorMessage!),
+              ),
+            ],
             SizedBox(height: AppSpacing.xl),
             ForuiCard(
               child: Padding(
