@@ -1,13 +1,14 @@
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 
 const platformNetworkDirectoryGridFeatures = AppDataGridFeatures(
-  dataMode: AppDataGridDataMode.local,
+  dataMode: AppDataGridDataMode.remote,
   allowSorting: true,
   allowMultiColumnSorting: true,
   allowTriStateSorting: true,
   allowFiltering: true,
-  allowSelection: false,
-  allowMultiSelection: false,
+  allowSelection: true,
+  allowMultiSelection: true,
+  showCheckboxColumn: true,
   allowColumnResizing: true,
   allowColumnDragging: true,
   allowEditing: false,
@@ -23,7 +24,7 @@ const platformNetworkDirectoryGridFeatures = AppDataGridFeatures(
 );
 
 const platformNetworkReviewGridFeatures = AppDataGridFeatures(
-  dataMode: AppDataGridDataMode.local,
+  dataMode: AppDataGridDataMode.remote,
   allowSorting: true,
   allowMultiColumnSorting: true,
   allowTriStateSorting: true,
