@@ -42,6 +42,7 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
             : viewData.isTrashView
                 ? 'إدارة الشبكات المحذوفة مؤقتاً واستعادتها دون تغيير حالتها التشغيلية'
                 : 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة',
+        showPageHeader: !isNetworkDetails,
         pageHeaderEyebrow: isNetworkDetails
             ? 'PLATFORM NETWORK DOSSIER'
             : viewData.isTrashView
