@@ -182,7 +182,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         rowHeight: 70,
                         headerRowHeight: 50,
                         showSortNumbers: true,
-                        showColumnHeaderIconOnHover: false,
+                        showColumnHeaderIconOnHover: true,
                         isScrollbarAlwaysShown: true,
                       ),
                       pagination: AppDataGridPagination.cursorBased(
