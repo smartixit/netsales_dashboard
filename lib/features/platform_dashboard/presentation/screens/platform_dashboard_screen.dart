@@ -212,6 +212,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                   )
                 : isReviewOpen
                     ? PlatformNetworkReviewWorkbench(
+                        source: controller.networkReviewController.gridSource,
                         networks: controller.networkReviewController.pendingNetworks
                             .toList(growable: false),
                         selectedNetwork: controller.networkReviewController
