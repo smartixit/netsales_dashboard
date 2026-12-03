@@ -21,6 +21,12 @@ class PlatformDashboardShell extends StatelessWidget {
     required this.pageTitle,
     required this.pageDescription,
     required this.showNetworkManagement,
+    this.breadcrumbs = const [],
+    this.onBreadcrumbTap,
+    this.pageHeaderEyebrow = 'PLATFORM CONSOLE',
+    this.pageHeaderIcon,
+    this.pageHeaderMetrics = const [],
+    this.pageHeaderActions = const [],
     this.isLoggingOut = false,
     this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
@@ -35,6 +41,12 @@ class PlatformDashboardShell extends StatelessWidget {
   final String pageTitle;
   final String pageDescription;
   final bool showNetworkManagement;
+  final List<DashboardBreadcrumb> breadcrumbs;
+  final ValueChanged<String>? onBreadcrumbTap;
+  final String pageHeaderEyebrow;
+  final IconData? pageHeaderIcon;
+  final List<DashboardPageHeaderMetric> pageHeaderMetrics;
+  final List<Widget> pageHeaderActions;
   final bool isLoggingOut;
   final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
@@ -44,6 +56,11 @@ class PlatformDashboardShell extends StatelessWidget {
     final user = SessionService.to.currentUser;
     final notificationsController = Get.find<PlatformNotificationController>();
     final theme = FBuildContext(context).theme;
+    final effectiveHeaderIcon = pageHeaderIcon ?? switch (selectedNavigationId) {
+      'networks-directory' => FLucideIcons.network,
+      'network-review' => FLucideIcons.clipboardCheck,
+      _ => FLucideIcons.layoutDashboard,
+    };
 
     return DashboardShell(
       config: const DashboardLayoutConfig(
@@ -312,14 +329,15 @@ class PlatformDashboardShell extends StatelessWidget {
         twoFactorEnabled: user?.user2faEnabled,
       ),
       onProfileLogout: isLoggingOut ? null : onLogout,
-      breadcrumbs: const [
-        DashboardBreadcrumb(label: 'الرئيسية', id: 'overview'),
-        DashboardBreadcrumb(label: 'لوحة التحكم'),
-      ],
+      breadcrumbs: breadcrumbs,
+      onBreadcrumbTap: onBreadcrumbTap,
       pageHeader: DashboardPageHeaderData(
         title: pageTitle,
         description: pageDescription,
-        icon: FLucideIcons.layoutDashboard,
+        eyebrow: pageHeaderEyebrow,
+        icon: effectiveHeaderIcon,
+        metrics: pageHeaderMetrics,
+        actions: pageHeaderActions,
       ),
       child: child,
     );
