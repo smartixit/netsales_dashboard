@@ -14,7 +14,6 @@ import 'package:netsales_dashboard/features/platform_networks/presentation/model
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
-import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/data_grid/widgets/app_data_grid_column_chooser.dart';
@@ -166,7 +165,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           : data.searchInput.text,
                       noResultsAction: callbacks.onClearFilters,
                       features: platformNetworkDirectoryGridFeatures,
-
                       pagination: AppDataGridPagination.cursorBased(
                         hasPrevious: data.previousCursor != null,
                         hasNext: data.nextCursor != null,
