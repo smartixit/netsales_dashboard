@@ -13,24 +13,18 @@ class _GridRecord {
 
 void main() {
   group('Platform network data-grid configuration', () {
-    test('directory business columns support sorting and filtering', () {
+    test('directory row actions live in the network and status columns', () {
       final source = PlatformNetworkDirectoryGridSource();
-      final businessColumns =
-          source.columns.where((column) => column.name != 'actions');
 
-      expect(businessColumns, isNotEmpty);
-      expect(businessColumns.every((column) => column.allowSorting), isTrue);
-      expect(businessColumns.every((column) => column.allowFiltering), isTrue);
+      expect(source.columns, isNotEmpty);
+      expect(source.columns.any((column) => column.name == 'actions'), isFalse);
+      expect(source.columns.first.name, 'network');
       expect(
-        source.columns.singleWhere((column) => column.name == 'actions')
-            .allowSorting,
-        isFalse,
+        source.columns.singleWhere((column) => column.name == 'status').width,
+        205,
       );
-      expect(
-        source.columns.singleWhere((column) => column.name == 'actions')
-            .allowFiltering,
-        isFalse,
-      );
+      expect(source.columns.every((column) => column.allowSorting), isTrue);
+      expect(source.columns.every((column) => column.allowFiltering), isTrue);
       source.disposeColumnLayoutNotifier();
     });
 
