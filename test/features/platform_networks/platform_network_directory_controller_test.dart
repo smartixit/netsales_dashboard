@@ -110,6 +110,46 @@ void main() {
       controller.onClose();
     });
 
+    test('allows optional column visibility changes but protects identity and actions', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      controller.toggleColumnVisibility('owner');
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'owner')
+            .visible,
+        isFalse,
+      );
+
+      controller
+        ..toggleColumnVisibility('owner')
+        ..toggleColumnVisibility('network')
+        ..toggleColumnVisibility('actions');
+
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'owner')
+            .visible,
+        isTrue,
+      );
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'network')
+            .visible,
+        isTrue,
+      );
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'actions')
+            .visible,
+        isTrue,
+      );
+
+      controller.onClose();
+    });
+
     test('uses the central network-status presentation with the server label', () {
       final controller = createController(
         _FakePlatformNetworkDirectoryRepository(),
