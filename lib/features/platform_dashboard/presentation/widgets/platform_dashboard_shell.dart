@@ -24,6 +24,7 @@ class PlatformDashboardShell extends StatelessWidget {
     this.breadcrumbs = const [],
     this.onBreadcrumbTap,
     this.pageHeaderEyebrow = 'PLATFORM CONSOLE',
+    this.showPageHeader = true,
     this.pageHeaderIcon,
     this.pageHeaderMetrics = const [],
     this.pageHeaderActions = const [],
@@ -44,6 +45,7 @@ class PlatformDashboardShell extends StatelessWidget {
   final List<DashboardBreadcrumb> breadcrumbs;
   final ValueChanged<String>? onBreadcrumbTap;
   final String pageHeaderEyebrow;
+  final bool showPageHeader;
   final IconData? pageHeaderIcon;
   final List<DashboardPageHeaderMetric> pageHeaderMetrics;
   final List<Widget> pageHeaderActions;
@@ -331,14 +333,16 @@ class PlatformDashboardShell extends StatelessWidget {
       onProfileLogout: isLoggingOut ? null : onLogout,
       breadcrumbs: breadcrumbs,
       onBreadcrumbTap: onBreadcrumbTap,
-      pageHeader: DashboardPageHeaderData(
-        title: pageTitle,
-        description: pageDescription,
-        eyebrow: pageHeaderEyebrow,
-        icon: effectiveHeaderIcon,
-        metrics: pageHeaderMetrics,
-        actions: pageHeaderActions,
-      ),
+      pageHeader: showPageHeader
+          ? DashboardPageHeaderData(
+              title: pageTitle,
+              description: pageDescription,
+              eyebrow: pageHeaderEyebrow,
+              icon: effectiveHeaderIcon,
+              metrics: pageHeaderMetrics,
+              actions: pageHeaderActions,
+            )
+          : null,
       child: child,
     );
   }
