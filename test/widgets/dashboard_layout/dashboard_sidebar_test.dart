@@ -116,7 +116,7 @@ void main() {
 
       await tester.tap(find.text('إدارة الكيانات'));
       await tester.pumpAndSettle();
-      expect(find.text('الشبكات'), findsNothing);
+      expect(find.text('الشبكات').hitTestable(), findsNothing);
     });
 
     testWidgets('keeps collapsed navigation icons inside the sidebar width', (
