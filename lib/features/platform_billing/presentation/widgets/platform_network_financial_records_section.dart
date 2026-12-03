@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/enums/billing_status.dart';
@@ -23,16 +24,7 @@ class PlatformNetworkFinancialRecordsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Listenable.merge([
-        controller.financialRecords,
-        controller.financialRecordType,
-        controller.financialRecordsNextCursor,
-        controller.isLoadingFinancialRecords,
-        controller.isLoadingMoreFinancialRecords,
-        controller.financialRecordsError,
-      ]),
-      builder: (context, _) {
+    return Obx(() {
         final colors = context.colors;
         final records = controller.financialRecords;
         final isLoading = controller.isLoadingFinancialRecords.value;
@@ -239,8 +231,7 @@ class PlatformNetworkFinancialRecordsSection extends StatelessWidget {
             ],
           ),
         );
-      },
-    );
+    });
   }
 
   String _emptyTitle(PlatformBillingRecordType type) => switch (type) {
@@ -274,7 +265,6 @@ class _RecordTypeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return ForuiButton(
       size: .sm,
       variant: selected ? ForuiButtonVariant.primary : ForuiButtonVariant.outline,
@@ -301,7 +291,9 @@ class _FinancialRecordTile extends StatelessWidget {
     final colors = context.colors;
     final presentation = EnumPresentationRegistry.resolveBillingStatus(
       BillingStatus.fromWire(record.status),
-      serverLabel: record.statusLabel,
+      serverLabel: record.statusLabel == record.status
+          ? null
+          : record.statusLabel,
     );
     final typeIcon = switch (record.type) {
       PlatformBillingRecordType.invoices => Icons.receipt_long_outlined,
