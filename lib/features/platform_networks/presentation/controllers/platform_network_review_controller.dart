@@ -6,6 +6,7 @@ import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
+import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
@@ -77,7 +78,7 @@ class PlatformNetworkReviewController extends GetxController {
         _currentCursor = null;
         loadPendingNetworks();
       },
-      time: const Duration(milliseconds: 350),
+      time: AppMotion.searchDebounce,
     );
   }
 
@@ -119,10 +120,6 @@ class PlatformNetworkReviewController extends GetxController {
         isNavigatingCursor.value = false;
       }
     }
-  }
-
-  void updateSearchQuery(String value) {
-    searchQuery.value = value;
   }
 
   Future<void> selectNetwork(int networkId) async {
