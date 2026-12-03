@@ -493,7 +493,7 @@ class _NetworkDirectoryHero extends StatelessWidget {
                     ),
                     SizedBox(height: AppSpacing.sm),
                     Text(
-                      'شبكات المنصة',
+                      data.isTrashView ? 'سلة شبكات المنصة' : 'شبكات المنصة',
                       style: AppTypography.displaySmall.copyWith(
                         color: Colors.white,
                       ),
@@ -502,7 +502,9 @@ class _NetworkDirectoryHero extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 620),
                       child: Text(
-                        'مساحة موحدة لاستكشاف مزودي الشبكات، مراجعة ملفاتهم، وفهم روابط نقاط البيع وسجل الاتفاقيات والأحداث.',
+                        data.isTrashView
+                            ? 'إدارة الشبكات المحذوفة مؤقتاً واستعادتها إلى الدليل دون تجاوز حالة الإيقاف أو الحظر المسجلة.'
+                            : 'مساحة موحدة لاستكشاف مزودي الشبكات، مراجعة ملفاتهم، وفهم روابط نقاط البيع وسجل الاتفاقيات والأحداث.',
                         style: AppTypography.bodyLarge.copyWith(
                           color: Colors.white.withValues(alpha: 0.82),
                         ),
@@ -516,20 +518,26 @@ class _NetworkDirectoryHero extends StatelessWidget {
                   runSpacing: AppSpacing.sm,
                   children: [
                     _HeroMetric(
-                      label: 'المعروض في الصفحة',
+                      label: data.isTrashView
+                          ? 'محذوفة في الصفحة'
+                          : 'المعروض في الصفحة',
                       value: data.currentPageCount.toString(),
-                      icon: Icons.dns_rounded,
+                      icon: data.isTrashView
+                          ? Icons.delete_sweep_outlined
+                          : Icons.dns_rounded,
                     ),
-                    _HeroMetric(
-                      label: 'نشطة في الصفحة',
-                      value: data.activeOnPage.toString(),
-                      icon: Icons.verified_rounded,
-                    ),
-                    _HeroMetric(
-                      label: 'قيد المراجعة',
-                      value: data.pendingOnPage.toString(),
-                      icon: Icons.pending_actions_rounded,
-                    ),
+                    if (!data.isTrashView) ...[
+                      _HeroMetric(
+                        label: 'نشطة في الصفحة',
+                        value: data.activeOnPage.toString(),
+                        icon: Icons.verified_rounded,
+                      ),
+                      _HeroMetric(
+                        label: 'قيد المراجعة',
+                        value: data.pendingOnPage.toString(),
+                        icon: Icons.pending_actions_rounded,
+                      ),
+                    ],
                   ],
                 );
 
