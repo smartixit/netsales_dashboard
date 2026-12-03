@@ -113,8 +113,10 @@ class PlatformNetworkRowActions extends StatelessWidget {
               switch (action) {
                 case _NetworkRowAction.edit:
                   onEditRequested?.call(network);
+                  break;
                 case _NetworkRowAction.delete:
                   onDeleteRequested?.call(network);
+                  break;
               }
             },
             itemBuilder: (context) => [
