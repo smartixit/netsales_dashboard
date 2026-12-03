@@ -353,6 +353,7 @@ class _QuickNavigationItem extends StatelessWidget {
       child: SizedBox(
         width: 270,
         child: FTappable.static(
+          key: ValueKey<String>('quick-navigation-item-${item.id}'),
           semanticsLabel: item.label,
           semanticsHint: 'الانتقال إلى ${item.label}',
           onPress: onPressed,
