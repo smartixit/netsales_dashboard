@@ -15,6 +15,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
     required this.searchQuery,
     required this.searchController,
     required this.onSearchChanged,
+    required this.onToggleColumnVisibility,
+    required this.onColumnsReordered,
     required this.isQueueLoading,
     required this.isDetailLoading,
     required this.isProcessing,
@@ -44,6 +46,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   final String searchQuery;
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onToggleColumnVisibility;
+  final VoidCallback onColumnsReordered;
   final bool isQueueLoading;
   final bool isDetailLoading;
   final bool isProcessing;
@@ -74,6 +78,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
       searchQuery: searchQuery,
       searchController: searchController,
       onSearchChanged: onSearchChanged,
+      onToggleColumnVisibility: onToggleColumnVisibility,
+      onColumnsReordered: onColumnsReordered,
       isLoading: isQueueLoading,
       errorMessage: queueError,
       nextCursor: nextCursor,
