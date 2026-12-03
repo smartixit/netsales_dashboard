@@ -28,6 +28,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
     required this.onSearchChanged,
     required this.onToggleColumnVisibility,
     required this.onColumnsReordered,
+    required this.onSortRequested,
+    required this.onFilterRequested,
     required this.isLoading,
     required this.errorMessage,
     required this.nextCursor,
@@ -47,6 +49,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<String> onToggleColumnVisibility;
   final VoidCallback onColumnsReordered;
+  final AppDataGridSortRequested onSortRequested;
+  final ValueChanged<DataGridFilterChangeDetails> onFilterRequested;
   final bool isLoading;
   final String? errorMessage;
   final String? nextCursor;
@@ -112,6 +116,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 ),
               ],
               onColumnsReordered: onColumnsReordered,
+              onSortRequested: onSortRequested,
+              onFilterRequested: onFilterRequested,
               viewState: viewState,
               errorTitle: 'تعذر تحميل قائمة الانتظار',
               errorMessage: errorMessage ?? 'تعذر تحميل طلبات الشبكات.',
