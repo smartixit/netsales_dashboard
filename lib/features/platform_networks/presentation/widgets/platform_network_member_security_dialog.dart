@@ -150,7 +150,10 @@ class PlatformNetworkMemberSecurityDialog extends StatelessWidget {
   Widget _sectionContent(BuildContext context) {
     final section = controller.selectedSection.value;
     if (!controller.canViewAnySecurity) {
-      return _NoReadAccessPanel(controller: controller);
+      return _NoReadAccessPanel(
+        controller: controller,
+        onRefreshMembers: onRefreshMembers,
+      );
     }
 
     return AnimatedSwitcher(
@@ -605,7 +608,9 @@ class _BansSection extends StatelessWidget {
       return ListView(
         padding: EdgeInsets.all(AppSpacing.lg),
         children: [
-          if (controller.canBanUser)
+          if (controller.canBanUser &&
+              controller.selectedMember.value?.userStatus != 'BANNED' &&
+              !userBans.any((ban) => ban.isActive))
             Container(
               margin: EdgeInsets.only(bottom: AppSpacing.md),
               padding: EdgeInsets.all(AppSpacing.md),
@@ -991,9 +996,13 @@ String _formatDate(DateTime value) {
 }
 
 class _NoReadAccessPanel extends StatelessWidget {
-  const _NoReadAccessPanel({required this.controller});
+  const _NoReadAccessPanel({
+    required this.controller,
+    required this.onRefreshMembers,
+  });
 
   final PlatformNetworkMemberSecurityController controller;
+  final Future<void> Function() onRefreshMembers;
 
   @override
   Widget build(BuildContext context) {
@@ -1032,12 +1041,16 @@ class _NoReadAccessPanel extends StatelessWidget {
                     context,
                     controller,
                     title: 'حظر حساب المستخدم',
-                    onConfirm: (type, reason, endAt) =>
-                        controller.banSelectedUser(
-                      banType: type,
-                      reason: reason,
-                      endAt: endAt,
-                    ),
+                    onConfirm: (type, reason, endAt) async {
+                      await controller.banSelectedUser(
+                        banType: type,
+                        reason: reason,
+                        endAt: endAt,
+                      );
+                      if (controller.operationMessage.value != null) {
+                        await onRefreshMembers();
+                      }
+                    },
                   ),
                 ),
               ),
