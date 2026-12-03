@@ -284,7 +284,6 @@ class PlatformNetworkDirectoryController extends GetxController {
         onNextPage: loadNextPage,
         onColumnVisibilityChanged: toggleColumnVisibility,
         onColumnsReordered: commitGridColumnLayout,
-        onNetworkCellTap: handleNetworkCellTap,
         onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
         onOpenTrash: openTrash,
@@ -663,21 +662,6 @@ class PlatformNetworkDirectoryController extends GetxController {
       AppMotion.searchDebounce,
       () => unawaited(loadNetworks()),
     );
-  }
-
-  void handleNetworkCellTap(DataGridCellTapDetails details) {
-    // The direct-management cell contains interactive popover triggers.
-    // Do not let the grid's row-navigation handler consume those taps.
-    if (details.column.columnName == 'actions') return;
-
-    final visibleRowIndex = details.rowColumnIndex.rowIndex - 1;
-    final visibleRows = gridSource.effectiveRows;
-    if (visibleRowIndex < 0 || visibleRowIndex >= visibleRows.length) return;
-
-    // Syncfusion reports the displayed row index, which may differ from the
-    // source order after local sorting or filtering.
-    final network = gridSource.itemForRow(visibleRows[visibleRowIndex]);
-    if (network != null) unawaited(openNetwork(network));
   }
 
   void selectHistoryTab(int index) {
