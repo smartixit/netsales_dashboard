@@ -102,6 +102,13 @@ abstract final class ApiConstants {
   static String platformNetworkMember(int networkId, int userId) =>
       '/platform/networks/$networkId/members/$userId';
 
+  static const String platformNetworksBatchStatus =
+      '/platform/networks/batch-status';
+  static const String platformNetworksBatchDelete =
+      '/platform/networks/batch-delete';
+  static const String platformNetworksBatchRestore =
+      '/platform/networks/batch-restore';
+
   static const String platformBillingAccounts = '/platform/billing/accounts';
   static const String platformBillingCurrencies = '/platform/billing/currencies';
   static const String platformBillingPlans = '/platform/billing/plans';
