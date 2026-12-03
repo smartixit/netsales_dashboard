@@ -108,13 +108,32 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               ],
             ),
             SizedBox(height: AppSpacing.md),
-            ForuiTextFormField(
-              control: ForuiTextFieldControl.lifted(
-                value: TextEditingValue(text: searchQuery),
-                onChange: onSearchChanged,
-              ),
-              label: const Text('البحث في الطلبات'),
-              hint: 'اسم الشبكة أو المالك أو الاتصال',
+            Row(
+              children: [
+                Expanded(
+                  child: ForuiTextFormField(
+                    control: ForuiTextFieldControl.lifted(
+                      value: TextEditingValue(
+                        text: searchQuery,
+                        selection: TextSelection.collapsed(
+                          offset: searchQuery.length,
+                        ),
+                      ),
+                      onChange: onSearchChanged,
+                    ),
+                    label: const Text('البحث في الطلبات'),
+                    hint: 'اسم الشبكة أو المالك أو الاتصال',
+                  ),
+                ),
+                if (searchQuery.isNotEmpty) ...[
+                  SizedBox(width: AppSpacing.xs),
+                  ForuiButton(
+                    variant: ForuiButtonVariant.ghost,
+                    onPress: () => onSearchChanged(const TextEditingValue()),
+                    child: const Icon(Icons.close_rounded, size: 17),
+                  ),
+                ],
+              ],
             ),
             if (errorMessage != null) ...[
               SizedBox(height: AppSpacing.sm),
