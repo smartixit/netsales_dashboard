@@ -34,3 +34,16 @@ The current platform permission matrix and tenant policies do not authorize plat
 - Added/updated model and controller tests for decision metadata mapping, filter reset, latest-detail selection, and stale response protection.
 - Flutter analyze, widget tests, Windows build, and interactive visual QA must be confirmed by repository CI and a Windows-capable run. They have not been executed from the authoring environment for this milestone.
 - No claim is made that the redesign has been visually rendered or runtime-validated before those checks complete.
+
+## Platform Network Control Plane extension
+
+- Added a platform-only network management API dependency tracked in `smartixit/netsales_api#64`; the dashboard does not call tenant-scoped mutation routes.
+- The directory grid now exposes an enum-driven status action menu, network profile editing, soft deletion, and a dedicated recycle-bin view with restore-only actions.
+- The network dossier now has permission-aware sections for overview, POS relationships, agreements, events, and network members.
+- Member administration supports cursor-paginated browsing, search/status filters, adding existing users by phone, assigning only permitted operational roles, role changes, membership suspension/reactivation, and membership removal with required audit reasons.
+- The account status badge is deliberately separate from membership status. This interface does not silently perform global account/device bans.
+- Network status transition policy: ACTIVE -> INACTIVE/BANNED; INACTIVE -> ACTIVE/BANNED; BANNED -> INACTIVE. Removing a ban does not reactivate the network.
+- Restore returns the soft-deleted network to the active directory without changing its stored operational status.
+- Permission checks remain capability-specific; platform-wide write actions are restricted to the SUPER_ADMIN capability set. Support agents do not receive central network lifecycle or membership management permissions.
+- Validation note: the last complete Dashboard Quality Gate available before the latest UI changes passed analysis and Windows compilation but exposed four existing Sidebar/Topbar widget-test failures. The current head requires a fresh full gate and Windows UI walkthrough; do not mark this PR ready until both are verified.
+
