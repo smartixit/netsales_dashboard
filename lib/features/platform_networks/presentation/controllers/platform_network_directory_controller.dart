@@ -21,6 +21,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/usecases/ge
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_relationships_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_history_item_view_data.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_query_mapper.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_directory_grid_source.dart';
@@ -343,70 +344,27 @@ class PlatformNetworkDirectoryController extends GetxController {
     SortColumnDetails? next,
     SortColumnDetails? previous,
   ) {
-    if (previous != null) {
-      _sorts.removeWhere((sort) => sort.field == previous.name);
-    }
-    if (next != null) {
-      _sorts.removeWhere((sort) => sort.field == next.name);
-      _sorts.add(
-        PlatformNetworkGridSort(
-          field: next.name,
-          direction: next.sortDirection == SortDirection.ascending
-              ? 'asc'
-              : 'desc',
-        ),
-      );
-    }
+    final updatedSorts = PlatformNetworkGridQueryMapper.updateSorts(
+      current: _sorts,
+      next: next,
+      previous: previous,
+    );
+    _sorts
+      ..clear()
+      ..addAll(updatedSorts);
     _reloadFromFirstPage();
   }
 
   void onGridFilterRequested(DataGridFilterChangeDetails details) {
-    final field = details.column.columnName;
-    if (field == 'actions') return;
-    _columnFilters.removeWhere((filter) => filter.field == field);
-    for (final condition in details.filterConditions) {
-      final operator = _remoteFilterOperator(condition.type);
-      if (operator == null) continue;
-      _columnFilters.add(
-        PlatformNetworkGridFilter(
-          field: field,
-          operator: operator,
-          value: _remoteFilterValue(field, condition.value),
-          logic: condition.filterOperator.name,
-        ),
-      );
-    }
+    final updatedFilters =
+        PlatformNetworkGridQueryMapper.replaceColumnFilters(
+          current: _columnFilters,
+          details: details,
+        );
+    _columnFilters
+      ..clear()
+      ..addAll(updatedFilters);
     _reloadFromFirstPage();
-  }
-
-  String? _remoteFilterOperator(FilterType type) => switch (type) {
-    FilterType.contains => 'contains',
-    FilterType.doesNotContain => 'not_contains',
-    FilterType.beginsWith => 'starts_with',
-    FilterType.doesNotBeginWith => 'not_starts_with',
-    FilterType.endsWith => 'ends_with',
-    FilterType.doesNotEndsWith => 'not_ends_with',
-    FilterType.equals => 'equals',
-    FilterType.notEqual => 'not_equals',
-    FilterType.lessThan => 'less_than',
-    FilterType.lessThanOrEqual => 'less_than_or_equal',
-    FilterType.greaterThan => 'greater_than',
-    FilterType.greaterThanOrEqual => 'greater_than_or_equal',
-  };
-
-  String _remoteFilterValue(String field, Object? value) {
-    if (field == 'status' && value is String) {
-      for (final status in NetworkStatus.values.where((item) => item.isKnown)) {
-        if (status.label == value) return status.wireValue;
-      }
-    }
-    if (value is DateTime) {
-      final year = value.year.toString().padLeft(4, '0');
-      final month = value.month.toString().padLeft(2, '0');
-      final day = value.day.toString().padLeft(2, '0');
-      return '$year-$month-$day';
-    }
-    return value?.toString() ?? '';
   }
 
   void _reloadFromFirstPage() {
