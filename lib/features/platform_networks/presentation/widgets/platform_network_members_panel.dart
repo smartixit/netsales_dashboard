@@ -8,6 +8,7 @@ import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
@@ -19,11 +20,13 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
   const PlatformNetworkMembersPanel({
     required this.data,
     required this.callbacks,
+    required this.securityController,
     super.key,
   });
 
   final PlatformNetworkDirectoryViewData data;
   final PlatformNetworkDirectoryCallbacks callbacks;
+  final PlatformNetworkMemberSecurityController securityController;
 
   @override
   Widget build(BuildContext context) {
