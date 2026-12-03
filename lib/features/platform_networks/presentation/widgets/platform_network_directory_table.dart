@@ -343,7 +343,7 @@ class _NetworkStatusFilters extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth.isFinite
-            ? constraints.maxWidth.clamp(220.0, 520.0).toDouble()
+            ? constraints.maxWidth.clamp(0.0, 520.0).toDouble()
             : 520.0;
 
         return SizedBox(
