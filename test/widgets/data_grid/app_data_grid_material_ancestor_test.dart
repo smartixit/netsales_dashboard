@@ -49,6 +49,7 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
   testWidgets(
     'rebuilds the Syncfusion grid immediately after column resize commits',
     (tester) async {
