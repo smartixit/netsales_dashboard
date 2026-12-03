@@ -163,7 +163,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 ? 'سلة الشبكات المحذوفة'
                 : directoryData.section == PlatformNetworkDirectorySection.directory
                     ? 'دليل الشبكات'
-                    : directoryData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+                    : 'ملف الشبكة'
             : isReviewOpen
                 ? 'مراجعة الشبكات'
                 : 'لوحة تحكم المنصة',
