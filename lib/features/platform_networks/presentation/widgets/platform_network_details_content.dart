@@ -10,6 +10,7 @@ import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
+import 'package:netsales_dashboard/widgets/indicators/custom_segmented_bar.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_edit_dialog.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
@@ -364,36 +365,25 @@ class _NetworkDossierNavigation extends StatelessWidget {
             ),
         ];
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: AppRadius.xlRadius,
-        border: Border.all(color: colors.outlineVariant),
-        boxShadow: AppElevation.level1(context),
-      ),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        children: [
-          for (final tab in tabs)
-            ForuiButton(
-              size: .sm,
-              variant: data.selectedTab == tab.value
-                  ? ForuiButtonVariant.primary
-                  : ForuiButtonVariant.ghost,
-              onPress: () => callbacks.onDetailTabChanged(tab.value),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(tab.icon, size: 16),
-                  SizedBox(width: AppSpacing.xs),
-                  Text(tab.label),
-                ],
-              ),
-            ),
-        ],
-      ),
+    final selectedIndex = tabs.indexWhere(
+      (tab) => tab.value == data.selectedTab,
+    );
+
+    return CustomSegmentedBar(
+      selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+      compact: true,
+      items: [
+        for (final tab in tabs)
+          CustomSegmentItem(
+            label: tab.label,
+            icon: tab.icon,
+          ),
+      ],
+      onSegmentChanged: (index) {
+        if (index >= 0 && index < tabs.length) {
+          callbacks.onDetailTabChanged(tabs[index].value);
+        }
+      },
     );
   }
 }
