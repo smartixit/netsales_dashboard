@@ -2,6 +2,7 @@ import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_management_remote_data_source.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_management_repository.dart';
 
 class PlatformNetworkManagementRepositoryImpl
@@ -9,6 +10,12 @@ class PlatformNetworkManagementRepositoryImpl
   const PlatformNetworkManagementRepositoryImpl(this._remote);
 
   final PlatformNetworkManagementRemoteDataSource _remote;
+
+  @override
+  Future<PlatformNetworkDirectoryPageEntity> getTrashedNetworks({
+    String? cursor,
+    String? search,
+  }) => _remote.getTrashedNetworks(cursor: cursor, search: search);
 
   @override
   Future<PlatformNetworkMembersPageEntity> getMembers({
