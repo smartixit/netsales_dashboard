@@ -24,6 +24,7 @@ class PlatformNetworkDirectoryViewData {
     required this.searchController,
     required this.statusFilter,
     required this.statusFilterScrollController,
+    required this.membersStatusScrollController,
     required this.currentPageCount,
     required this.activeOnPage,
     required this.pendingOnPage,
@@ -85,6 +86,7 @@ class PlatformNetworkDirectoryViewData {
   final TextEditingController searchController;
   final String? statusFilter;
   final ScrollController statusFilterScrollController;
+  final ScrollController membersStatusScrollController;
 
   /// Counts are deliberately scoped to the loaded cursor page. The API does
   /// not expose a total-count aggregate on this endpoint.
