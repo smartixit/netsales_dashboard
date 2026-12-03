@@ -140,7 +140,10 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           ? 'ابحث في الشبكات المحذوفة…'
                           : 'ابحث باسم الشبكة أو المالك أو الهاتف أو البريد…',
                       onSearchChanged: callbacks.onSearchChanged,
-                      onClearSearch: () => callbacks.onSearchChanged(''),
+                      onClearSearch: () {
+                        data.searchController.clear();
+                        callbacks.onSearchChanged('');
+                      },
                       headerActions: [
                         if (!data.isTrashView)
                           _NetworkStatusFilters(
