@@ -236,8 +236,9 @@ class AppDataGrid<T> extends StatelessWidget {
                                 page - 1,
                               )
                               .then<void>((changed) {
-                                if (changed)
+                                if (changed) {
                                   pagination.onPageChanged?.call(page);
+                                }
                               }),
                         );
                       }
