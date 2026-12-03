@@ -371,33 +371,27 @@ class _NetworkDossierNavigation extends StatelessWidget {
         border: Border.all(color: colors.outlineVariant),
         boxShadow: AppElevation.level1(context),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var index = 0; index < tabs.length; index++) ...[
-              if (index > 0) SizedBox(width: AppSpacing.xs),
-              IntrinsicWidth(
-                child: ForuiButton(
-                  size: .sm,
-                  variant: data.selectedTab == tabs[index].value
-                      ? ForuiButtonVariant.primary
-                      : ForuiButtonVariant.ghost,
-                  onPress: () => callbacks.onDetailTabChanged(tabs[index].value),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(tabs[index].icon, size: 16),
-                      SizedBox(width: AppSpacing.xs),
-                      Text(tabs[index].label),
-                    ],
-                  ),
-                ),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final tab in tabs)
+            ForuiButton(
+              size: .sm,
+              variant: data.selectedTab == tab.value
+                  ? ForuiButtonVariant.primary
+                  : ForuiButtonVariant.ghost,
+              onPress: () => callbacks.onDetailTabChanged(tab.value),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(tab.icon, size: 16),
+                  SizedBox(width: AppSpacing.xs),
+                  Text(tab.label),
+                ],
               ),
-            ],
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
