@@ -144,30 +144,15 @@ class PlatformNetworkDirectoryGridSource
       name: 'status',
       label: 'الحالة',
       valueGetter: (item) => item.statusLabel,
-      cellBuilder: (context, item, value) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CustomStatusBadge.fromPresentation(
-            EnumPresentationRegistry.resolveNetworkStatus(
-              NetworkStatus.fromWire(item.status),
-              serverLabel: item.statusLabel,
-            ),
-            isCompact: true,
-            showDot: true,
-          ),
-          const SizedBox(width: 8),
-          PlatformNetworkStatusActionMenu(
-            network: item,
-            availableStatuses: onStatusRequested == null
-                ? const []
-                : availableTransitionsFor(item),
-            onStatusChanged: (status, reason) =>
-                onStatusRequested?.call(item, status, reason),
-            showStatusBadge: false,
-          ),
-        ],
+      cellBuilder: (context, item, value) => CustomStatusBadge.fromPresentation(
+        EnumPresentationRegistry.resolveNetworkStatus(
+          NetworkStatus.fromWire(item.status),
+          serverLabel: item.statusLabel,
+        ),
+        isCompact: true,
+        showDot: true,
       ),
-      width: 205,
+      width: 140,
       allowSorting: true,
       allowFiltering: true,
     ),
@@ -269,9 +254,44 @@ class PlatformNetworkDirectoryGridSource
     allowFiltering: true,
   );
 
+  AppDataGridColumn<PlatformNetworkDirectoryEntity> get _statusColumn =>
+      AppDataGridColumn<PlatformNetworkDirectoryEntity>(
+        name: 'status',
+        label: 'الحالة',
+        valueGetter: (item) => item.statusLabel,
+        cellBuilder: (context, item, value) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomStatusBadge.fromPresentation(
+              EnumPresentationRegistry.resolveNetworkStatus(
+                NetworkStatus.fromWire(item.status),
+                serverLabel: item.statusLabel,
+              ),
+              isCompact: true,
+              showDot: true,
+            ),
+            const SizedBox(width: 8),
+            PlatformNetworkStatusActionMenu(
+              network: item,
+              availableStatuses: onStatusRequested == null
+                  ? const []
+                  : availableTransitionsFor(item),
+              onStatusChanged: (status, reason) =>
+                  onStatusRequested?.call(item, status, reason),
+              showStatusBadge: false,
+            ),
+          ],
+        ),
+        width: 205,
+        allowSorting: true,
+        allowFiltering: true,
+      );
+
   List<AppDataGridColumn<PlatformNetworkDirectoryEntity>> _buildColumns() => [
     _networkIdentityColumn,
-    ..._baseColumns.where((column) => column.name != 'network'),
+    ..._baseColumns
+        .where((column) => column.name != 'network')
+        .map((column) => column.name == 'status' ? _statusColumn : column),
   ];
 
 }
