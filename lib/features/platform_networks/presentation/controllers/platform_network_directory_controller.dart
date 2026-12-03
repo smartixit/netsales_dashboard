@@ -114,7 +114,7 @@ class PlatformNetworkDirectoryController extends GetxController {
       _permissionService.canPlatform(AppPermissions.networksPlatformDelete);
   bool get canRestoreNetwork =>
       _permissionService.canPlatform(AppPermissions.networksPlatformRestore);
-  bool get canViewTrash => canViewNetworks && canRestoreNetwork;
+  bool get canViewTrash => canViewNetworks;
   bool get canViewNetworkMembers =>
       _permissionService.canPlatform(AppPermissions.networkMembersPlatformView);
   bool get canAddNetworkMembers =>
