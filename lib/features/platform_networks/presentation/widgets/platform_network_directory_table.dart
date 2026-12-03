@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
@@ -15,6 +16,7 @@ import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
+import 'package:netsales_dashboard/widgets/data_grid/widgets/app_data_grid_column_chooser.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
@@ -131,57 +133,13 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                     height: gridHeight - (showGridRefreshState ? 48 : 0),
                     child: AppDataGrid<PlatformNetworkDirectoryEntity>(
                       source: data.gridSource,
-                      title: data.isTrashView ? 'سلة الشبكات المحذوفة' : 'دليل الشبكات',
-                      subtitle: data.isTrashView
-                          ? 'استعد الشبكات المحذوفة مؤقتاً دون تغيير حالتها التشغيلية.'
-                          : 'سجل المنصة المركزي؛ افتح أي صف للوصول إلى ملف الشبكة وإجراءاتها.',
-                      searchController: data.searchController,
-                      searchHint: data.isTrashView
-                          ? 'ابحث في الشبكات المحذوفة…'
-                          : 'ابحث باسم الشبكة أو المالك أو الهاتف أو البريد…',
-                      onSearchChanged: callbacks.onSearchChanged,
-                      onClearSearch: () {
-                        data.searchController.clear();
-                        callbacks.onSearchChanged('');
-                      },
                       headerActions: [
-                        if (!data.isTrashView)
-                          _NetworkStatusFilters(
-                            selected: data.statusFilter,
-                            onChanged: callbacks.onStatusChanged,
-                            scrollController: data.statusFilterScrollController,
-                          ),
-                        if (hasFilters)
-                          CustomButton.icon(
-                            icon: Icons.filter_alt_off_rounded,
-                            tooltip: 'مسح جميع الفلاتر',
-                            size: AppButtonSize.small,
-                            onPressed: callbacks.onClearFilters,
-                          ),
-                        CustomButton.icon(
-                          icon: Icons.refresh_rounded,
-                          tooltip: 'تحديث الدليل',
-                          size: AppButtonSize.small,
-                          onPressed: data.isLoading
-                              ? null
-                              : () => callbacks.onRefresh(),
+                        _NetworkDirectoryToolbar(
+                          data: data,
+                          callbacks: callbacks,
                         ),
-                        if (data.canViewTrash)
-                          CustomButton.icon(
-                            icon: data.isTrashView
-                                ? Icons.folder_open_rounded
-                                : Icons.delete_sweep_outlined,
-                            tooltip: data.isTrashView
-                                ? 'العودة إلى دليل الشبكات'
-                                : 'فتح سلة المحذوفات',
-                            size: AppButtonSize.small,
-                            onPressed: data.isLoading
-                                ? null
-                                : data.isTrashView
-                                    ? callbacks.onExitTrash
-                                    : callbacks.onOpenTrash,
-                          ),
                       ],
+                      onColumnsReordered: callbacks.onColumnsReordered,
                       viewState: data.isLoading && data.isEmpty
                           ? AppDataGridViewState.loading
                           : data.errorMessage != null && data.isEmpty
@@ -209,13 +167,13 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       features: const AppDataGridFeatures(
                         dataMode: AppDataGridDataMode.local,
                         allowSorting: true,
-                        allowMultiColumnSorting: false,
+                        allowMultiColumnSorting: true,
                         allowTriStateSorting: true,
                         allowFiltering: true,
                         allowSelection: false,
                         allowMultiSelection: false,
                         allowColumnResizing: true,
-                        allowColumnDragging: false,
+                        allowColumnDragging: true,
                         allowEditing: false,
                         allowGrouping: false,
                         allowPullToRefresh: false,
@@ -223,7 +181,9 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         highlightRowOnHover: true,
                         rowHeight: 70,
                         headerRowHeight: 50,
-                        showSortNumbers: false,
+                        showSortNumbers: true,
+                        showColumnHeaderIconOnHover: false,
+                        isScrollbarAlwaysShown: true,
                       ),
                       pagination: AppDataGridPagination.cursorBased(
                         hasPrevious: data.previousCursor != null,
@@ -336,6 +296,208 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
   };
 }
 
+class _NetworkDirectoryToolbar extends StatelessWidget {
+  const _NetworkDirectoryToolbar({
+    required this.data,
+    required this.callbacks,
+  });
+
+  final PlatformNetworkDirectoryViewData data;
+  final PlatformNetworkDirectoryCallbacks callbacks;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final hasFilters = data.searchInput.text.trim().isNotEmpty ||
+        (!data.isTrashView && data.statusFilter != null);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final isWide = availableWidth >= 860;
+
+        final searchField = Container(
+          height: 48,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            0,
+            AppSpacing.xs,
+            0,
+          ),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLowest,
+            borderRadius: AppRadius.lgRadius,
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.search_rounded,
+                size: 19,
+                color: colors.primary,
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: ForuiTextFormField(
+                  control: ForuiTextFieldControl.lifted(
+                    value: data.searchInput,
+                    onChange: (value) =>
+                        callbacks.onSearchChanged(value.text),
+                  ),
+                  hint: data.isTrashView
+                      ? 'ابحث في الشبكات المحذوفة…'
+                      : 'اسم الشبكة أو المالك أو الهاتف أو البريد',
+                ),
+              ),
+              if (data.searchInput.text.isNotEmpty)
+                CustomButton.icon(
+                  icon: Icons.close_rounded,
+                  tooltip: 'مسح البحث',
+                  size: AppButtonSize.small,
+                  onPressed: () => callbacks.onSearchChanged(''),
+                ),
+            ],
+          ),
+        );
+
+        final statusFilters = _NetworkStatusFilters(
+          selected: data.statusFilter,
+          onChanged: callbacks.onStatusChanged,
+          scrollController: data.statusFilterScrollController,
+        );
+
+        final columnChooser =
+            AppDataGridColumnChooser<PlatformNetworkDirectoryEntity>(
+          columns: data.gridSource.columns
+              .where((column) =>
+                  column.name != 'network' && column.name != 'actions')
+              .toList(growable: false),
+          onVisibilityChanged: callbacks.onColumnVisibilityChanged,
+        );
+
+        final actions = Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            columnChooser,
+            if (hasFilters)
+              CustomButton.icon(
+                icon: Icons.filter_alt_off_rounded,
+                tooltip: 'مسح جميع الفلاتر',
+                size: AppButtonSize.small,
+                onPressed: callbacks.onClearFilters,
+              ),
+            CustomButton.icon(
+              icon: Icons.refresh_rounded,
+              tooltip: 'تحديث الدليل',
+              size: AppButtonSize.small,
+              onPressed: data.isLoading ? null : callbacks.onRefresh,
+            ),
+            if (data.canViewTrash)
+              CustomButton.icon(
+                icon: data.isTrashView
+                    ? Icons.folder_open_rounded
+                    : Icons.delete_sweep_outlined,
+                tooltip: data.isTrashView
+                    ? 'العودة إلى دليل الشبكات'
+                    : 'فتح سلة المحذوفات',
+                size: AppButtonSize.small,
+                onPressed: data.isLoading
+                    ? null
+                    : data.isTrashView
+                        ? callbacks.onExitTrash
+                        : callbacks.onOpenTrash,
+              ),
+          ],
+        );
+
+        return Container(
+          width: availableWidth,
+          padding: EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [colors.surfaceContainerLow, colors.surface],
+            ),
+            borderRadius: AppRadius.xlRadius,
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.85),
+            ),
+            boxShadow: AppElevation.level1(context),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.10),
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          data.isTrashView
+                              ? 'إدارة الشبكات المحذوفة'
+                              : 'البحث والتحكم في سجل الشبكات',
+                          style: AppTypography.labelLarge.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          'البحث العام خادمي؛ فلاتر الأعمدة والفرز للصفحة المحمّلة',
+                          style: AppTypography.caption.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions,
+                ],
+              ),
+              SizedBox(height: AppSpacing.md),
+              if (!data.isTrashView && isWide)
+                Row(
+                  children: [
+                    Expanded(flex: 5, child: searchField),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(flex: 8, child: statusFilters),
+                  ],
+                )
+              else ...[
+                searchField,
+                if (!data.isTrashView) ...[
+                  SizedBox(height: AppSpacing.sm),
+                  statusFilters,
+                ],
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _NetworkStatusFilters extends StatelessWidget {
   const _NetworkStatusFilters({
     required this.selected,
@@ -406,11 +568,41 @@ class _NetworkStatusFilters extends StatelessWidget {
                     interactive: true,
                     thickness: 4,
                     radius: const Radius.circular(8),
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      scrollDirection: Axis.horizontal,
-                      physics: const ClampingScrollPhysics(),
-                    child: Row(
+                    child: Listener(
+                      behavior: HitTestBehavior.opaque,
+                      onPointerSignal: (event) {
+                        if (event is! PointerScrollEvent ||
+                            !scrollController.hasClients) {
+                          return;
+                        }
+                        final position = scrollController.position;
+                        if (!position.hasContentDimensions) return;
+                        final delta = event.scrollDelta.dy != 0
+                            ? event.scrollDelta.dy
+                            : event.scrollDelta.dx;
+                        final target = (position.pixels + delta)
+                            .clamp(
+                              position.minScrollExtent,
+                              position.maxScrollExtent,
+                            )
+                            .toDouble();
+                        if (target != position.pixels) {
+                          scrollController.jumpTo(target);
+                        }
+                      },
+                      child: ScrollConfiguration(
+                        behavior: const MaterialScrollBehavior().copyWith(
+                          dragDevices: {
+                            PointerDeviceKind.touch,
+                            PointerDeviceKind.mouse,
+                            PointerDeviceKind.trackpad,
+                          },
+                        ),
+                        child: SingleChildScrollView(
+                          controller: scrollController,
+                          scrollDirection: Axis.horizontal,
+                          physics: const ClampingScrollPhysics(),
+                          child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _NetworkStatusChoice(
@@ -438,6 +630,8 @@ class _NetworkStatusFilters extends StatelessWidget {
                           );
                         }),
                       ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
