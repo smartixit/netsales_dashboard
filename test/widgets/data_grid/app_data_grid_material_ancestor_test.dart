@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
@@ -25,13 +26,17 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SizedBox(
-            height: 520,
-            child: AppDataGrid<String>(
-              source: source,
-              viewState: AppDataGridViewState.empty,
-              searchController: searchController,
+        ScreenUtilInit(
+          designSize: const Size(1440, 900),
+          minTextAdapt: true,
+          builder: (context, child) => MaterialApp(
+            home: SizedBox(
+              height: 520,
+              child: AppDataGrid<String>(
+                source: source,
+                viewState: AppDataGridViewState.empty,
+                searchController: searchController,
+              ),
             ),
           ),
         ),
@@ -65,10 +70,14 @@ void main() {
         ],
       );
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppThemes.light,
-          home: Scaffold(
-            body: AppDataGrid<String>(source: source),
+        ScreenUtilInit(
+          designSize: const Size(1440, 900),
+          minTextAdapt: true,
+          builder: (context, child) => MaterialApp(
+            theme: AppThemes.light,
+            home: Scaffold(
+              body: AppDataGrid<String>(source: source),
+            ),
           ),
         ),
       );
