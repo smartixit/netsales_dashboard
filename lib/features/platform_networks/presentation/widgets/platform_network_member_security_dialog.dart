@@ -632,7 +632,7 @@ class _BansSection extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'يؤدي الحظر إلى إبطال جميع جلسات الحساب فوراً.',
+                          'هذا حظر شامل للحساب: يمنع صاحبه من الدخول إلى جميع الشبكات وينهي جميع جلساته النشطة، وليس مجرد تعليق لعضويته في هذه الشبكة.',
                           style: AppTypography.caption.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -641,7 +641,7 @@ class _BansSection extends StatelessWidget {
                     ),
                   ),
                   CustomButton.danger(
-                    text: 'حظر المستخدم',
+                    text: 'حظر الحساب',
                     size: AppButtonSize.small,
                     prefix: const Icon(Icons.gpp_bad_outlined, size: 15),
                     loading: controller.isProcessing.value,
@@ -650,7 +650,8 @@ class _BansSection extends StatelessWidget {
                         : () => _showBanDraft(
                             context,
                             controller,
-                            title: 'حظر حساب المستخدم',
+                            title: 'حظر حساب عضو الشبكة',
+                            scopeWarning: 'هذا الإجراء يطبق حظراً على الحساب بالكامل عبر جميع الشبكات، ويُنهي جلساته النشطة. لا يقتصر أثره على هذه الشبكة.',
                             onConfirm: (type, reason, endAt) async {
                               await controller.banSelectedUser(
                                 banType: type,
@@ -858,6 +859,7 @@ Future<void> _showBanDraft(
   BuildContext context,
   PlatformNetworkMemberSecurityController controller, {
   required String title,
+  String? scopeWarning,
   required Future<void> Function(String type, String reason, String? endAt)
       onConfirm,
 }) async {
@@ -878,6 +880,14 @@ Future<void> _showBanDraft(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (scopeWarning != null) ...[
+                ForuiAlert(
+                  variant: ForuiAlertVariant.destructive,
+                  title: const Text('نطاق تأثير الحظر'),
+                  subtitle: Text(scopeWarning),
+                ),
+                SizedBox(height: AppSpacing.md),
+              ],
               Text(
                 'نوع الحظر',
                 style: AppTypography.labelLarge.copyWith(
@@ -1025,7 +1035,7 @@ class _NoReadAccessPanel extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.xs),
             Text(
-              'يمكنك فقط تنفيذ الإجراءات التي تسمح بها صلاحيات الحظر أو إنهاء الجلسات.',
+              'حظر الحساب هنا يوقفه في جميع الشبكات وينهي كل الجلسات. لا يقتصر تأثيره على العضوية الحالية.',
               textAlign: TextAlign.center,
               style: AppTypography.bodySmall.copyWith(
                 color: context.colors.onSurfaceVariant,
@@ -1035,11 +1045,12 @@ class _NoReadAccessPanel extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.only(top: AppSpacing.md),
                 child: CustomButton.danger(
-                  text: 'حظر المستخدم',
+                  text: 'حظر الحساب',
                   onPressed: () => _showBanDraft(
                     context,
                     controller,
-                    title: 'حظر حساب المستخدم',
+                    title: 'حظر حساب عضو الشبكة',
+                    scopeWarning: 'هذا الإجراء يطبق حظراً على الحساب بالكامل عبر جميع الشبكات، ويُنهي جلساته النشطة. لا يقتصر أثره على هذه الشبكة.',
                     onConfirm: (type, reason, endAt) async {
                       await controller.banSelectedUser(
                         banType: type,
