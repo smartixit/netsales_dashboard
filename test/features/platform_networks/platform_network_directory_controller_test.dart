@@ -473,6 +473,8 @@ class _FakePlatformNetworkDirectoryRepository
     String? cursor,
     String? search,
     String? status,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
   }) async =>
       const PlatformNetworkDirectoryPageEntity(
         items: [],

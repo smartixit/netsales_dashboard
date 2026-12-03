@@ -424,7 +424,6 @@ class PlatformNetworkCommercialController extends GetxController {
     financialRecords.clear();
     financialRecordsNextCursor.value = null;
     financialRecordsPreviousCursor.value = null;
-    _financialRecordsCursor = null;
     await loadFinancialRecords(force: true);
   }
 
@@ -674,7 +673,6 @@ class PlatformNetworkCommercialController extends GetxController {
     financialRecordsError.value = null;
     isLoadingFinancialRecords.value = false;
     isLoadingMoreFinancialRecords.value = false;
-    _financialRecordsCursor = null;
     selectedAccount.value = null;
     selectedAccountId.value = null;
     selectedCurrencyId.value = null;

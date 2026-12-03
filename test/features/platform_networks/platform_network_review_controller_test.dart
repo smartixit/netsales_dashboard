@@ -201,6 +201,8 @@ class _FakePlatformNetworkReviewRepository
   Future<PlatformNetworkReviewPageEntity> getPendingNetworks({
     String? cursor,
     String? search,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
   }) {
     pendingCalls++;
     if (pendingResponses.isNotEmpty) return pendingResponses.removeAt(0);

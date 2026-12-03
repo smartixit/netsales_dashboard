@@ -24,12 +24,12 @@ class PlatformBillingRecordModel extends PlatformBillingRecordEntity {
     return PlatformBillingRecordModel(
       id: JsonParser.intValue(json['invoice_id']),
       type: PlatformBillingRecordType.invoices,
-      reference: JsonParser.string(json['invoice_number'], fallback: 'فاتورة'),
+      reference: JsonParser.string(json['invoice_number'], 'فاتورة'),
       status: JsonParser.string(json['status']),
       statusLabel: JsonParser.string(json['status_label']),
       amount: JsonParser.string(json['total']),
       amountMinor: JsonParser.intValue(json['total_minor']),
-      currencyCode: JsonParser.string(currency['code'], fallback: '—'),
+      currencyCode: JsonParser.string(currency['code'], '—'),
       occurredAt: JsonParser.nullableString(json['issued_on']) ??
           JsonParser.nullableString(json['created_at']),
       relatedReference: JsonParser.nullableString(json['due_on']),
@@ -48,13 +48,13 @@ class PlatformBillingRecordModel extends PlatformBillingRecordEntity {
       type: PlatformBillingRecordType.payments,
       reference: JsonParser.string(
         json['payment_reference'],
-        fallback: JsonParser.string(json['external_reference'], fallback: 'تحصيل'),
+        JsonParser.string(json['external_reference'], 'تحصيل'),
       ),
       status: JsonParser.string(json['status']),
       statusLabel: JsonParser.string(json['status_label']),
       amount: JsonParser.string(json['amount']),
       amountMinor: JsonParser.intValue(json['amount_minor']),
-      currencyCode: JsonParser.string(currency['code'], fallback: '—'),
+      currencyCode: JsonParser.string(currency['code'], '—'),
       occurredAt: JsonParser.nullableString(json['received_at']) ??
           JsonParser.nullableString(json['verified_at']),
       relatedReference: JsonParser.nullableString(json['invoice_number']),
@@ -69,12 +69,12 @@ class PlatformBillingRecordModel extends PlatformBillingRecordEntity {
     return PlatformBillingRecordModel(
       id: JsonParser.intValue(json['refund_id']),
       type: PlatformBillingRecordType.refunds,
-      reference: JsonParser.string(json['refund_reference'], fallback: 'استرداد'),
+      reference: JsonParser.string(json['refund_reference'], 'استرداد'),
       status: JsonParser.string(json['status']),
       statusLabel: JsonParser.string(json['status']),
       amount: JsonParser.string(json['amount']),
       amountMinor: JsonParser.intValue(json['amount_minor']),
-      currencyCode: JsonParser.string(currency['code'], fallback: '—'),
+      currencyCode: JsonParser.string(currency['code'], '—'),
       occurredAt: JsonParser.nullableString(json['processed_at']),
       relatedReference: JsonParser.nullableString(json['invoice_number']) ??
           JsonParser.nullableString(json['payment_reference']),
