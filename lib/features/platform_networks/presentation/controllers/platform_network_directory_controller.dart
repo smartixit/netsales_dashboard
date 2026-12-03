@@ -450,9 +450,6 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   void onSearchChanged(TextEditingValue value) {
     searchInput.value = value;
-    if (searchController.value != value) {
-      searchController.value = value;
-    }
     if (search.value == value.text) return;
 
     search.value = value.text;
