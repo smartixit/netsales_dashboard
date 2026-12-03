@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart' show TextEditingValue;
-import 'package:flutter/widgets.dart' show TextEditingController;
+import 'package:flutter/widgets.dart' show ScrollController, TextEditingController;
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
@@ -23,6 +23,7 @@ class PlatformNetworkDirectoryViewData {
     required this.searchInput,
     required this.searchController,
     required this.statusFilter,
+    required this.statusFilterScrollController,
     required this.currentPageCount,
     required this.activeOnPage,
     required this.pendingOnPage,
@@ -83,6 +84,7 @@ class PlatformNetworkDirectoryViewData {
   final TextEditingValue searchInput;
   final TextEditingController searchController;
   final String? statusFilter;
+  final ScrollController statusFilterScrollController;
 
   /// Counts are deliberately scoped to the loaded cursor page. The API does
   /// not expose a total-count aggregate on this endpoint.
