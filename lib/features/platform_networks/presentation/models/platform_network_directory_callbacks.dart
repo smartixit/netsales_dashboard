@@ -3,6 +3,7 @@ import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart' show PlatformNetworkDetailTab;
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 
 class PlatformNetworkDirectoryCallbacks {
@@ -17,6 +18,7 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onNetworkCellTap,
     required this.onOpenNetwork,
     required this.onBack,
+    required this.onDetailTabChanged,
     required this.onRetryRelationships,
     required this.onRetryAgreements,
     required this.onRetryEvents,
@@ -50,6 +52,7 @@ class PlatformNetworkDirectoryCallbacks {
   final DataGridCellTapCallback onNetworkCellTap;
   final ValueChanged<PlatformNetworkDirectoryEntity> onOpenNetwork;
   final VoidCallback onBack;
+  final ValueChanged<PlatformNetworkDetailTab> onDetailTabChanged;
   final VoidCallback onRetryRelationships;
   final VoidCallback onRetryAgreements;
   final VoidCallback onRetryEvents;
