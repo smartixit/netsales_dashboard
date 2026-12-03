@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_radius.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/themes/app_colors.dart';
+import '../../../core/themes/app_typography.dart';
 import '../../../core/themes/app_elevation.dart';
 import '../../../core/themes/app_motion.dart';
 import '../src/theme/charts_theme.dart';
@@ -40,6 +41,8 @@ class NetSalesChartsThemeAdapter {
       cardRadius: AppRadius.card / radiusScale,
       cardPadding: AppSpacing.cardPadding / widthScale,
       cardElevation: AppElevation.level1(context),
+      axisLabelSize: AppTypography.bodySmall.fontSize!,
+      titleSize: AppTypography.titleLarge.fontSize!,
       motionDuration: AppMotion.duration(context, AppMotion.fast),
     );
   }

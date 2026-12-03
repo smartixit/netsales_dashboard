@@ -1,0 +1,4 @@
+enum PlatformDashboardTrendMetric {
+  subscriptions,
+  operationalActivity,
+}
