@@ -10,8 +10,8 @@ void main() {
     PermissionService.instance.clear();
   });
 
-  tearDown(() async {
-    await Get.reset();
+  tearDown(() {
+    Get.reset();
     PermissionService.instance.clear();
   });
 
