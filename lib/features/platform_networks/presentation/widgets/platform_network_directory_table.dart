@@ -101,119 +101,101 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
             SizedBox(height: AppSpacing.xl),
             ForuiCard(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
+                padding: EdgeInsets.all(AppSpacing.md),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final searchField = ForuiTextFormField(
+                      control: ForuiTextFieldControl.lifted(
+                        value: data.searchInput,
+                        onChange: callbacks.onSearchChanged,
+                      ),
+                      hint: 'بحث باسم الشبكة أو المالك أو الهاتف أو البريد',
+                    );
+
+                    final actions = Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(AppRadius.md),
+                        Tooltip(
+                          message: 'تحديث الدليل',
+                          child: ForuiButton(
+                            size: .sm,
+                            variant: ForuiButtonVariant.outline,
+                            onPress: data.isLoading ? null : callbacks.onRefresh,
+                            child: const Icon(Icons.refresh_rounded, size: 17),
                           ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.tune_rounded,
-                            size: 19,
-                            color: colors.primary,
+                        ),
+                        if (hasFilters) ...[
+                          SizedBox(width: AppSpacing.xs),
+                          Tooltip(
+                            message: 'مسح جميع المرشحات',
+                            child: ForuiButton(
+                              size: .sm,
+                              variant: ForuiButtonVariant.ghost,
+                              onPress: callbacks.onClearFilters,
+                              child: const Icon(
+                                Icons.filter_alt_off_rounded,
+                                size: 17,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+
+                    if (data.isTrashView || constraints.maxWidth < 1080) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: searchField),
+                              SizedBox(width: AppSpacing.sm),
+                              if (data.isLoading &&
+                                  data.currentPageCount > 0) ...[
+                                const SizedBox.square(
+                                  dimension: 18,
+                                  child: ForuiCircularProgress(),
+                                ),
+                                SizedBox(width: AppSpacing.xs),
+                              ],
+                              actions,
+                            ],
+                          ),
+                          if (!data.isTrashView) ...[
+                            SizedBox(height: AppSpacing.md),
+                            _NetworkStatusFilters(
+                              selected: data.statusFilter,
+                              onChanged: callbacks.onStatusChanged,
+                            ),
+                          ],
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(flex: 4, child: searchField),
+                        SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          flex: 7,
+                          child: _NetworkStatusFilters(
+                            selected: data.statusFilter,
+                            onChanged: callbacks.onStatusChanged,
                           ),
                         ),
                         SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                data.isTrashView ? 'سلة الشبكات المحذوفة' : 'تصفية سجل الشبكات',
-                                style: AppTypography.titleMedium.copyWith(
-                                  color: colors.onSurface,
-                                ),
-                              ),
-                              SizedBox(height: AppSpacing.xxs),
-                              Text(
-                                data.isTrashView
-                                    ? 'تُعرض الشبكات المحذوفة مؤقتاً ويمكن استعادتها دون إعادة تفعيلها.'
-                                    : 'تُطبق معايير البحث والحالة على الخادم قبل إرجاع كل صفحة.',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                        if (data.isLoading && data.currentPageCount > 0) ...[
+                          const SizedBox.square(
+                            dimension: 18,
+                            child: ForuiCircularProgress(),
                           ),
-                        ),
-                        if (data.isLoading && data.currentPageCount > 0)
-                          const ForuiCircularProgress(),
+                          SizedBox(width: AppSpacing.xs),
+                        ],
+                        actions,
                       ],
-                    ),
-                    SizedBox(height: AppSpacing.lg),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final searchWidth = constraints.maxWidth < 760
-                            ? constraints.maxWidth
-                            : constraints.maxWidth - 230;
-                        return Wrap(
-                          spacing: AppSpacing.md,
-                          runSpacing: AppSpacing.sm,
-                          crossAxisAlignment: WrapCrossAlignment.end,
-                          children: [
-                            SizedBox(
-                              width: searchWidth,
-                              child: ForuiTextFormField(
-                                control: ForuiTextFieldControl.lifted(
-                                  value: data.searchInput,
-                                  onChange: callbacks.onSearchChanged,
-                                ),
-                                label: const Text('بحث شامل'),
-                                hint: 'اسم الشبكة، المالك، الهاتف أو البريد الإلكتروني',
-                              ),
-                            ),
-                            SizedBox(
-                              width: 104,
-                              child: ForuiButton(
-                                variant: ForuiButtonVariant.outline,
-                                onPress: data.isLoading
-                                    ? null
-                                    : callbacks.onRefresh,
-                                child: const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.refresh_rounded, size: 16),
-                                    SizedBox(width: 6),
-                                    Text('تحديث'),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            if (hasFilters)
-                              SizedBox(
-                                width: 112,
-                                child: ForuiButton(
-                                  variant: ForuiButtonVariant.ghost,
-                                  onPress: callbacks.onClearFilters,
-                                  child: const Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.filter_alt_off_rounded, size: 16),
-                                      SizedBox(width: 6),
-                                      Text('مسح الفلاتر'),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                    SizedBox(height: AppSpacing.lg),
-                    if (!data.isTrashView)
-                      _NetworkStatusFilters(
-                        selected: data.statusFilter,
-                        onChanged: callbacks.onStatusChanged,
-                      ),
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -420,47 +402,59 @@ class _NetworkStatusFilters extends StatelessWidget {
     final statuses = NetworkStatus.values
         .where((status) => status.isKnown)
         .toList(growable: false);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'الحالة التشغيلية',
-          style: AppTypography.labelMedium.copyWith(color: colors.onSurface),
+          style: AppTypography.labelSmall.copyWith(
+            color: colors.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            ForuiButton(
-              size: .sm,
-              variant: selected == null
-                  ? ForuiButtonVariant.primary
-                  : ForuiButtonVariant.outline,
-              onPress: () => onChanged(null),
-              child: const Text('كل الحالات'),
-            ),
-            ...statuses.map((status) {
-              final presentation =
-                  EnumPresentationRegistry.resolveNetworkStatus(status);
-              final active = selected == status.wireValue;
-              return ForuiButton(
+        SizedBox(height: AppSpacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ForuiButton(
                 size: .sm,
-                variant: active
+                variant: selected == null
                     ? ForuiButtonVariant.primary
                     : ForuiButtonVariant.outline,
-                onPress: () => onChanged(status.wireValue),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(presentation.icon, size: 14),
-                    SizedBox(width: AppSpacing.xs),
-                    Text(presentation.label),
-                  ],
-                ),
-              );
-            }),
-          ],
+                onPress: () => onChanged(null),
+                child: const Text('الكل'),
+              ),
+              SizedBox(width: AppSpacing.xs),
+              ...statuses.map((status) {
+                final presentation =
+                    EnumPresentationRegistry.resolveNetworkStatus(status);
+                final active = selected == status.wireValue;
+                return Padding(
+                  padding: EdgeInsetsDirectional.only(end: AppSpacing.xs),
+                  child: ForuiButton(
+                    size: .sm,
+                    variant: active
+                        ? ForuiButtonVariant.primary
+                        : ForuiButtonVariant.outline,
+                    onPress: () => onChanged(status.wireValue),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(presentation.icon, size: 13),
+                        SizedBox(width: AppSpacing.xs),
+                        Text(presentation.label),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
         ),
       ],
     );
