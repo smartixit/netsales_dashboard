@@ -16,6 +16,7 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_featur
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_edit_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
 
@@ -61,6 +62,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
     final gridHeight = (MediaQuery.sizeOf(context).height * 0.58)
         .clamp(460.0, 700.0)
         .toDouble();
+    final showGridRefreshState = data.isLoading && !data.isEmpty;
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -247,8 +249,23 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                     ),
                   ),
                   Divider(height: 1, color: colors.outlineVariant),
+                  if (showGridRefreshState)
+                    Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                        AppSpacing.md,
+                        0,
+                      ),
+                      child: const CustomStateView.loading(
+                        presentation: CustomStatePresentation.banner,
+                        title: 'جارٍ تطبيق البحث والمرشحات على الخادم…',
+                        icon: Icons.sync_rounded,
+                        showLoadingSkeleton: false,
+                      ),
+                    ),
                   SizedBox(
-                    height: gridHeight,
+                    height: gridHeight - (showGridRefreshState ? 48 : 0),
                     child: AppDataGrid<PlatformNetworkDirectoryEntity>(
                       source: data.gridSource,
                       viewState: data.isLoading && data.isEmpty
