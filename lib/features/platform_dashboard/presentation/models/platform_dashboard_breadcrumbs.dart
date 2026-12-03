@@ -3,6 +3,7 @@ import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dar
 List<DashboardBreadcrumb> buildPlatformDashboardBreadcrumbs({
   required String selectedNavigationId,
   required bool isNetworkDetails,
+  bool isTrashView = false,
   String? networkName,
 }) {
   const home = DashboardBreadcrumb(label: 'الرئيسية', id: 'overview');
@@ -17,6 +18,14 @@ List<DashboardBreadcrumb> buildPlatformDashboardBreadcrumbs({
   }
 
   if (selectedNavigationId == 'networks-directory') {
+    if (isTrashView && !isNetworkDetails) {
+      return const [
+        home,
+        entityManagement,
+        DashboardBreadcrumb(label: 'سلة المحذوفات'),
+      ];
+    }
+
     if (isNetworkDetails) {
       final title = networkName?.trim();
       return [
