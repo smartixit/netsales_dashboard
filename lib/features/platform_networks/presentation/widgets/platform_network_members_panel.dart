@@ -131,6 +131,7 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
               final statusFilters = _MemberStatusFilters(
                 selected: data.membersStatusFilter,
                 onChanged: callbacks.onMembersStatusChanged,
+                scrollController: data.membersStatusScrollController,
               );
 
               if (constraints.maxWidth >= 980) {
@@ -452,10 +453,12 @@ class _MemberStatusFilters extends StatelessWidget {
   const _MemberStatusFilters({
     required this.selected,
     required this.onChanged,
+    required this.scrollController,
   });
 
   final String? selected;
   final ValueChanged<String?> onChanged;
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -478,9 +481,17 @@ class _MemberStatusFilters extends StatelessWidget {
           ),
         ),
         SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const ClampingScrollPhysics(),
+        Scrollbar(
+          controller: scrollController,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          thickness: 4,
+          radius: const Radius.circular(8),
+          child: SingleChildScrollView(
+            controller: scrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const ClampingScrollPhysics(),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -497,6 +508,7 @@ class _MemberStatusFilters extends StatelessWidget {
                   ),
                 ),
             ],
+            ),
           ),
         ),
       ],
