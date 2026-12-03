@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
