@@ -16,6 +16,9 @@ import 'package:netsales_dashboard/features/platform_billing/domain/entities/pla
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_record_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_records_page_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/data/models/platform_billing_record_model.dart';
 
 class PlatformBillingRemoteDataSourceImpl
     implements PlatformBillingRemoteDataSource {
@@ -107,6 +110,57 @@ class PlatformBillingRemoteDataSourceImpl
     }
 
     return response.data!;
+  }
+
+  @override
+  Future<PlatformBillingRecordsPageEntity> getNetworkFinancialRecords({
+    required int networkId,
+    required PlatformBillingRecordType type,
+    String? cursor,
+    String? search,
+    String? status,
+  }) async {
+    final endpoint = switch (type) {
+      PlatformBillingRecordType.invoices => ApiConstants.platformBillingInvoices,
+      PlatformBillingRecordType.payments => ApiConstants.platformBillingPayments,
+      PlatformBillingRecordType.refunds => ApiConstants.platformBillingRefunds,
+    };
+    final parser = switch (type) {
+      PlatformBillingRecordType.invoices =>
+        PlatformBillingRecordModel.fromInvoiceJson,
+      PlatformBillingRecordType.payments =>
+        PlatformBillingRecordModel.fromPaymentJson,
+      PlatformBillingRecordType.refunds =>
+        PlatformBillingRecordModel.fromRefundJson,
+    };
+
+    final response = await ApiService.instance
+        .getList<PlatformBillingRecordModel>(
+          endpoint,
+          cursor: cursor,
+          perPage: 20,
+          queryParameters: {
+            'network_id': networkId,
+            if (search != null && search.trim().isNotEmpty)
+              'search': search.trim(),
+            if (status != null && status.isNotEmpty) 'status': status,
+          },
+          fromJson: parser,
+        );
+
+    if (!response.success || response.data == null) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذر تحميل سجل الفواتير والتحصيلات والاستردادات.',
+      );
+    }
+
+    return PlatformBillingRecordsPageEntity(
+      items: response.data!,
+      nextCursor: response.nextCursor,
+      previousCursor: response.prevCursor,
+    );
   }
 
   @override
