@@ -27,6 +27,7 @@ class PlatformDashboardShell extends StatelessWidget {
     this.pageHeaderIcon,
     this.pageHeaderMetrics = const [],
     this.pageHeaderActions = const [],
+    this.showPageHeader = true,
     this.isLoggingOut = false,
     this.sidebarCollapsed,
     this.onSidebarCollapsedChanged,
@@ -47,6 +48,7 @@ class PlatformDashboardShell extends StatelessWidget {
   final IconData? pageHeaderIcon;
   final List<DashboardPageHeaderMetric> pageHeaderMetrics;
   final List<Widget> pageHeaderActions;
+  final bool showPageHeader;
   final bool isLoggingOut;
   final bool? sidebarCollapsed;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
@@ -331,14 +333,16 @@ class PlatformDashboardShell extends StatelessWidget {
       onProfileLogout: isLoggingOut ? null : onLogout,
       breadcrumbs: breadcrumbs,
       onBreadcrumbTap: onBreadcrumbTap,
-      pageHeader: DashboardPageHeaderData(
-        title: pageTitle,
-        description: pageDescription,
-        eyebrow: pageHeaderEyebrow,
-        icon: effectiveHeaderIcon,
-        metrics: pageHeaderMetrics,
-        actions: pageHeaderActions,
-      ),
+      pageHeader: showPageHeader
+          ? DashboardPageHeaderData(
+              title: pageTitle,
+              description: pageDescription,
+              eyebrow: pageHeaderEyebrow,
+              icon: effectiveHeaderIcon,
+              metrics: pageHeaderMetrics,
+              actions: pageHeaderActions,
+            )
+          : null,
       child: child,
     );
   }
