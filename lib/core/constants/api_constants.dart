@@ -85,6 +85,39 @@ abstract final class ApiConstants {
   static String securityTerminateSession(int sessionId) =>
       '/security/sessions/$sessionId/terminate';
 
+  static String platformNetworkMemberSecuritySessions(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId/security/sessions';
+  static String platformNetworkMemberSecurityDevices(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId/security/devices';
+  static String platformNetworkMemberSecurityBans(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId/security/bans';
+  static String platformNetworkMemberSecurityBan(int networkId, int userId) =>
+      '/platform/networks/$networkId/members/$userId/security/ban';
+  static String platformNetworkMemberSecurityDeviceBan(
+    int networkId,
+    int userId,
+    int deviceId,
+  ) =>
+      '/platform/networks/$networkId/members/$userId/security/devices/$deviceId/ban';
+  static String platformNetworkMemberSecuritySessionTermination(
+    int networkId,
+    int userId,
+    int sessionId,
+  ) =>
+      '/platform/networks/$networkId/members/$userId/security/sessions/$sessionId/terminate';
+  static String platformNetworkMemberSecurityUserUnban(
+    int networkId,
+    int userId,
+    int banId,
+  ) =>
+      '/platform/networks/$networkId/members/$userId/security/user-bans/$banId';
+  static String platformNetworkMemberSecurityDeviceUnban(
+    int networkId,
+    int userId,
+    int banId,
+  ) =>
+      '/platform/networks/$networkId/members/$userId/security/device-bans/$banId';
+
   // ==========================================================================
   // 6. إدارة مزودي الشبكات (Networks Management)
   // ==========================================================================
