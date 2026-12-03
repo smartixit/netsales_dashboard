@@ -9,6 +9,7 @@ import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_member_security_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
@@ -248,6 +249,9 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
                   onChangeStatus: (status) =>
                       _changeStatus(context, member, status),
                   onRemove: () => _remove(context, member),
+                  onManageSecurity: data.canViewMemberSecurity
+                      ? () => _openSecurityProfile(context, member)
+                      : null,
                 ),
               ),
             ),
@@ -281,6 +285,22 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Future<void> _openSecurityProfile(
+    BuildContext context,
+    PlatformNetworkMemberEntity member,
+  ) async {
+    await securityController.load(member);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => PlatformNetworkMemberSecurityDialog(
+        controller: securityController,
+        member: member,
+        onRefreshMembers: callbacks.onMembersRefresh,
       ),
     );
   }
@@ -539,6 +559,7 @@ class _MemberRow extends StatelessWidget {
     required this.onChangeRole,
     required this.onChangeStatus,
     required this.onRemove,
+    required this.onManageSecurity,
   });
 
   final PlatformNetworkMemberEntity member;
@@ -546,6 +567,7 @@ class _MemberRow extends StatelessWidget {
   final VoidCallback onChangeRole;
   final ValueChanged<String> onChangeStatus;
   final VoidCallback onRemove;
+  final VoidCallback? onManageSecurity;
 
   @override
   Widget build(BuildContext context) {
@@ -639,7 +661,8 @@ class _MemberRow extends StatelessWidget {
               ),
             ],
           ),
-          if (!member.isOwner && !data.isProcessingManagement)
+          if (!data.isProcessingManagement &&
+              (!member.isOwner || onManageSecurity != null))
             PopupMenuButton<String>(
               tooltip: 'إجراءات العضوية',
               onSelected: (value) {
@@ -656,27 +679,35 @@ class _MemberRow extends StatelessWidget {
                   case 'remove':
                     onRemove();
                     break;
+                  case 'security':
+                    onManageSecurity?.call();
+                    break;
                 }
               },
               itemBuilder: (context) => [
-                if (data.canChangeMemberRoles)
+                if (onManageSecurity != null)
+                  const PopupMenuItem(
+                    value: 'security',
+                    child: Text('الجلسات والأجهزة والحظر الأمني'),
+                  ),
+                if (!member.isOwner && data.canChangeMemberRoles)
                   const PopupMenuItem(
                     value: 'role',
                     child: Text('تغيير الدور'),
                   ),
-                if (data.canChangeMemberStatus &&
+                if (!member.isOwner && data.canChangeMemberStatus &&
                     member.status != 'SUSPENDED')
                   const PopupMenuItem(
                     value: 'suspend',
                     child: Text('تعليق العضوية'),
                   ),
-                if (data.canChangeMemberStatus &&
+                if (!member.isOwner && data.canChangeMemberStatus &&
                     member.status == 'SUSPENDED')
                   const PopupMenuItem(
                     value: 'activate',
                     child: Text('إعادة تفعيل العضوية'),
                   ),
-                if (data.canRemoveNetworkMembers)
+                if (!member.isOwner && data.canRemoveNetworkMembers)
                   const PopupMenuItem(
                     value: 'remove',
                     child: Text('إنهاء العضوية'),
