@@ -33,7 +33,7 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
     if (availableStatuses.isEmpty) return badge;
 
     return ForuiPopoverMenu(
-      style: const .delta(maxWidth: 270),
+      style: const .delta(),
       faded: null,
       divider: .full,
       menu: [
@@ -250,6 +250,7 @@ Future<String?> showPlatformNetworkStatusReasonDialog({
         ),
       ),
     ),
+    ),
   );
   controller.dispose();
   return result;
@@ -310,6 +311,7 @@ Future<bool> showPlatformNetworkDeleteConfirmation({
         ),
       ),
     ),
+    ),
   );
   return confirmed == true;
 }
@@ -320,7 +322,7 @@ Future<bool> showPlatformNetworkRestoreConfirmation({
   final confirmed = await showFDialog<bool>(
     context: context,
     useSafeArea: true,
-    style: const .delta(maxWidth: 460),
+    style: const .delta(),
     builder: (context, style, animation) => FDialog(
       style: style,
       animation: animation,
