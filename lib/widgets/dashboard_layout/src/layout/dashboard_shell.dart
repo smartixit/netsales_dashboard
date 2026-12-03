@@ -70,7 +70,8 @@ class DashboardShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveCollapsed = sidebarCollapsed ??
+        final effectiveCollapsed =
+            sidebarCollapsed ??
             (config.initiallyCollapsed ||
                 constraints.maxWidth < config.mobileBreakpoint);
         return FScaffold(
@@ -110,7 +111,8 @@ class DashboardShell extends StatelessWidget {
                 search: search,
                 notifications: notifications,
                 actions: [
-                  if (navigation.items.isNotEmpty || navigation.groups.isNotEmpty)
+                  if (navigation.items.isNotEmpty ||
+                      navigation.groups.isNotEmpty)
                     _DashboardQuickNavigation(
                       navigation: navigation,
                       selectedNavigationId: selectedNavigationId,
@@ -313,19 +315,15 @@ class _DashboardQuickNavigation extends StatelessWidget {
               color: states.contains(FTappableVariant.pressed)
                   ? colors.surfaceContainerHigh
                   : states.contains(FTappableVariant.hovered)
-                      ? colors.surfaceContainer
-                      : colors.surfaceContainerLow,
+                  ? colors.surfaceContainer
+                  : colors.surfaceContainerLow,
               border: Border.all(color: theme.colors.border),
               borderRadius: BorderRadius.circular(13),
             ),
             alignment: Alignment.center,
             child: child!,
           ),
-          child: Icon(
-            FLucideIcons.command,
-            size: 18,
-            color: colors.skyAccent,
-          ),
+          child: Icon(FLucideIcons.command, size: 18, color: colors.skyAccent),
         ),
       ),
     );
@@ -365,15 +363,15 @@ class _QuickNavigationItem extends StatelessWidget {
               color: selected
                   ? colors.primary.withValues(alpha: 0.10)
                   : states.contains(FTappableVariant.hovered)
-                      ? colors.surfaceContainerLow
-                      : const Color(0x00000000),
+                  ? colors.surfaceContainerLow
+                  : const Color(0x00000000),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: selected
                     ? colors.primary.withValues(alpha: 0.22)
                     : states.contains(FTappableVariant.hovered)
-                        ? colors.skyAccent.withValues(alpha: 0.16)
-                        : const Color(0x00000000),
+                    ? colors.skyAccent.withValues(alpha: 0.16)
+                    : const Color(0x00000000),
               ),
             ),
             child: child!,
@@ -385,9 +383,7 @@ class _QuickNavigationItem extends StatelessWidget {
                 height: 34,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected
-                      ? colors.primary
-                      : colors.surfaceContainerLow,
+                  color: selected ? colors.primary : colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: selected
@@ -416,11 +412,7 @@ class _QuickNavigationItem extends StatelessWidget {
                 ),
               ),
               if (selected)
-                Icon(
-                  FLucideIcons.check,
-                  size: 16,
-                  color: colors.primary,
-                ),
+                Icon(FLucideIcons.check, size: 16, color: colors.primary),
             ],
           ),
         ),
@@ -444,7 +436,7 @@ class _BreadcrumbRow extends StatelessWidget {
         if (index > 0)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 3),
-            child: Icon(FLucideIcons.chevronLeft, size: 14),
+            child: Icon(FLucideIcons.chevronRight, size: 14),
           ),
         if (breadcrumbs[index].enabled &&
             breadcrumbs[index].id != null &&
