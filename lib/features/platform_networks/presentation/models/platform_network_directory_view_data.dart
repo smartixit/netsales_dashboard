@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show TextEditingValue;
+import 'package:flutter/widgets.dart' show TextEditingController;
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
@@ -20,6 +21,7 @@ class PlatformNetworkDirectoryViewData {
     required this.selectedNetwork,
     required this.networkStatusPresentation,
     required this.searchInput,
+    required this.searchController,
     required this.statusFilter,
     required this.currentPageCount,
     required this.activeOnPage,
@@ -79,6 +81,7 @@ class PlatformNetworkDirectoryViewData {
   final PlatformNetworkDirectoryEntity? selectedNetwork;
   final EnumPresentation networkStatusPresentation;
   final TextEditingValue searchInput;
+  final TextEditingController searchController;
   final String? statusFilter;
 
   /// Counts are deliberately scoped to the loaded cursor page. The API does
