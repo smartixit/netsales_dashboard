@@ -11,10 +11,13 @@ class PlatformNetworkMemberSecurityRemoteDataSourceImpl
   const PlatformNetworkMemberSecurityRemoteDataSourceImpl();
 
   @override
-  Future<List<PlatformSecuritySessionEntity>> getSessions(int userId) async {
+  Future<List<PlatformSecuritySessionEntity>> getSessions(
+    int networkId,
+    int userId,
+  ) async {
     final response = await ApiService.instance
         .getList<PlatformSecuritySessionModel>(
-          ApiConstants.securityUserSessions(userId),
+          ApiConstants.platformNetworkMemberSecuritySessions(networkId, userId),
           perPage: 100,
           fromJson: PlatformSecuritySessionModel.fromJson,
         );
@@ -22,17 +25,20 @@ class PlatformNetworkMemberSecurityRemoteDataSourceImpl
       throw AppException(
         response.message.isNotEmpty
             ? response.message
-            : 'تعذر تحميل جلسات المستخدم.',
+            : 'تعذر تحميل جلسات عضو الشبكة.',
       );
     }
     return response.data ?? const [];
   }
 
   @override
-  Future<List<PlatformSecurityDeviceEntity>> getDevices(int userId) async {
+  Future<List<PlatformSecurityDeviceEntity>> getDevices(
+    int networkId,
+    int userId,
+  ) async {
     final response = await ApiService.instance
         .getList<PlatformSecurityDeviceModel>(
-          ApiConstants.securityUserDevices(userId),
+          ApiConstants.platformNetworkMemberSecurityDevices(networkId, userId),
           perPage: 100,
           fromJson: PlatformSecurityDeviceModel.fromJson,
         );
@@ -40,17 +46,20 @@ class PlatformNetworkMemberSecurityRemoteDataSourceImpl
       throw AppException(
         response.message.isNotEmpty
             ? response.message
-            : 'تعذر تحميل أجهزة المستخدم.',
+            : 'تعذر تحميل أجهزة عضو الشبكة.',
       );
     }
     return response.data ?? const [];
   }
 
   @override
-  Future<List<PlatformSecurityBanEntity>> getUserBans(int userId) async {
+  Future<List<PlatformSecurityBanEntity>> getUserBans(
+    int networkId,
+    int userId,
+  ) async {
     final response = await ApiService.instance
         .getList<PlatformSecurityBanModel>(
-          ApiConstants.securityUserBans(userId),
+          ApiConstants.platformNetworkMemberSecurityBans(networkId, userId),
           perPage: 100,
           fromJson: PlatformSecurityBanModel.fromJson,
         );
@@ -58,33 +67,42 @@ class PlatformNetworkMemberSecurityRemoteDataSourceImpl
       throw AppException(
         response.message.isNotEmpty
             ? response.message
-            : 'تعذر تحميل سجل حظر المستخدم.',
+            : 'تعذر تحميل سجل الحظر الأمني لعضو الشبكة.',
       );
     }
     return response.data ?? const [];
   }
 
   @override
-  Future<OperationResult<void>> terminateSession(int sessionId) async {
+  Future<OperationResult<void>> terminateSession({
+    required int networkId,
+    required int userId,
+    required int sessionId,
+  }) async {
     final response = await ApiService.instance.post<dynamic>(
-      ApiConstants.securityTerminateSession(sessionId),
+      ApiConstants.platformNetworkMemberSecuritySessionTermination(
+        networkId,
+        userId,
+        sessionId,
+      ),
     );
     return _operationResult(
       response.success,
       response.message,
-      'تعذر إنهاء جلسة المستخدم.',
+      'تعذر إنهاء جلسة عضو الشبكة.',
     );
   }
 
   @override
   Future<OperationResult<void>> banUser({
+    required int networkId,
     required int userId,
     required String banType,
     required String reason,
     String? endAt,
   }) async {
     final response = await ApiService.instance.post<dynamic>(
-      ApiConstants.securityBanUser,
+      ApiConstants.platformNetworkMemberSecurityBan(networkId, userId),
       data: {
         'user_id': userId,
         'ban_type': banType,
@@ -95,20 +113,27 @@ class PlatformNetworkMemberSecurityRemoteDataSourceImpl
     return _operationResult(
       response.success,
       response.message,
-      'تعذر تطبيق الحظر الأمني على المستخدم.',
+      'تعذر تطبيق الحظر الأمني على عضو الشبكة.',
     );
   }
 
   @override
   Future<OperationResult<void>> banDevice({
+    required int networkId,
+    required int userId,
     required int deviceId,
     required String banType,
     required String reason,
     String? endAt,
   }) async {
     final response = await ApiService.instance.post<dynamic>(
-      ApiConstants.securityBanDevice,
+      ApiConstants.platformNetworkMemberSecurityDeviceBan(
+        networkId,
+        userId,
+        deviceId,
+      ),
       data: {
+        'user_id': userId,
         'device_id': deviceId,
         'ban_type': banType,
         'ban_reason': reason,
@@ -118,31 +143,47 @@ class PlatformNetworkMemberSecurityRemoteDataSourceImpl
     return _operationResult(
       response.success,
       response.message,
-      'تعذر تطبيق الحظر الأمني على الجهاز.',
+      'تعذر تطبيق الحظر الأمني على جهاز عضو الشبكة.',
     );
   }
 
   @override
-  Future<OperationResult<void>> unbanUser(int banId) async {
+  Future<OperationResult<void>> unbanUser({
+    required int networkId,
+    required int userId,
+    required int banId,
+  }) async {
     final response = await ApiService.instance.delete<dynamic>(
-      ApiConstants.securityUnbanUser(banId),
+      ApiConstants.platformNetworkMemberSecurityUserUnban(
+        networkId,
+        userId,
+        banId,
+      ),
     );
     return _operationResult(
       response.success,
       response.message,
-      'تعذر رفع الحظر عن المستخدم.',
+      'تعذر رفع الحظر عن عضو الشبكة.',
     );
   }
 
   @override
-  Future<OperationResult<void>> unbanDevice(int banId) async {
+  Future<OperationResult<void>> unbanDevice({
+    required int networkId,
+    required int userId,
+    required int banId,
+  }) async {
     final response = await ApiService.instance.delete<dynamic>(
-      ApiConstants.securityUnbanDevice(banId),
+      ApiConstants.platformNetworkMemberSecurityDeviceUnban(
+        networkId,
+        userId,
+        banId,
+      ),
     );
     return _operationResult(
       response.success,
       response.message,
-      'تعذر رفع الحظر عن الجهاز.',
+      'تعذر رفع الحظر عن جهاز عضو الشبكة.',
     );
   }
 
