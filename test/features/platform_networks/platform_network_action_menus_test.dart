@@ -53,7 +53,7 @@ void main() {
       final source = PlatformNetworkDirectoryGridSource()
         ..configureActions(
           onOpen: (_) => opened = true,
-          onStatus: null,
+          onStatus: (_, _, _) {},
           onEdit: null,
           onDelete: null,
           onRestore: null,
@@ -98,7 +98,10 @@ void main() {
       await tester.pumpAndSettle();
 
       final trigger = find.byTooltip('إدارة الشبكة');
+      final statusTrigger = find.byTooltip('تغيير الحالة');
       expect(trigger, findsOneWidget);
+      expect(statusTrigger, findsOneWidget);
+
       await tester.tap(trigger);
       await tester.pumpAndSettle();
 
@@ -107,6 +110,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(opened, isTrue);
+
+      await tester.tap(statusTrigger);
+      await tester.pumpAndSettle();
+
+      expect(find.text('إيقاف الشبكة مؤقتاً'), findsOneWidget);
+      expect(find.text('حظر الشبكة'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       source.disposeColumnLayoutNotifier();
