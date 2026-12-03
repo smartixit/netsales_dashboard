@@ -71,12 +71,12 @@ class PlatformNetworkQueuePane extends StatelessWidget {
     final viewState = isLoading
         ? AppDataGridViewState.loading
         : errorMessage != null && networks.isEmpty
-            ? AppDataGridViewState.error
-            : networks.isEmpty && hasSearch
-                ? AppDataGridViewState.noResults
-                : networks.isEmpty
-                    ? AppDataGridViewState.empty
-                    : AppDataGridViewState.success;
+        ? AppDataGridViewState.error
+        : networks.isEmpty && hasSearch
+        ? AppDataGridViewState.noResults
+        : networks.isEmpty
+        ? AppDataGridViewState.empty
+        : AppDataGridViewState.success;
 
     return Container(
       decoration: BoxDecoration(
@@ -274,7 +274,7 @@ class _QueueNetworkTile extends StatelessWidget {
               ),
               SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_left_rounded,
+                Icons.chevron_right_rounded,
                 size: 18,
                 color: selected ? colors.primary : colors.onSurfaceVariant,
               ),
@@ -398,11 +398,7 @@ class _PlatformNetworkQueueToolbar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: colors.primary,
-                    ),
+                    Icon(Icons.search_rounded, size: 18, color: colors.primary),
                     SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: ForuiTextFormField(
@@ -430,4 +426,3 @@ class _PlatformNetworkQueueToolbar extends StatelessWidget {
     );
   }
 }
-

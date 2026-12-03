@@ -61,7 +61,8 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
           : null,
       trashView: data.isTrashView,
     );
-    final hasFilters = data.searchInput.text.trim().isNotEmpty ||
+    final hasFilters =
+        data.searchInput.text.trim().isNotEmpty ||
         (!data.isTrashView && data.statusFilter != null);
     final gridHeight = (MediaQuery.sizeOf(context).height * 0.58)
         .clamp(460.0, 700.0)
@@ -109,14 +110,16 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                 isProcessing: data.isProcessingManagement,
                 availableStatuses: data.isTrashView
                     ? const []
-                    : NetworkStatus.values.where((target) {
-                        return target.isKnown &&
-                            data.selectedNetworks.every(
-                              (network) => data.gridSource
-                                  .availableTransitionsFor(network)
-                                  .contains(target),
-                            );
-                      }).toList(growable: false),
+                    : NetworkStatus.values
+                          .where((target) {
+                            return target.isKnown &&
+                                data.selectedNetworks.every(
+                                  (network) => data.gridSource
+                                      .availableTransitionsFor(network)
+                                      .contains(target),
+                                );
+                          })
+                          .toList(growable: false),
                 canDelete: data.canDeleteNetwork,
                 canRestore: data.canRestoreNetwork,
                 onClearSelection: callbacks.onClearSelection,
@@ -155,13 +158,14 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       viewState: data.isLoading
                           ? AppDataGridViewState.loading
                           : data.errorMessage != null && data.isEmpty
-                              ? AppDataGridViewState.error
-                              : data.isEmpty && hasFilters
-                                  ? AppDataGridViewState.noResults
-                                  : data.isEmpty
-                                      ? AppDataGridViewState.empty
-                                      : AppDataGridViewState.success,
-                      errorMessage: data.errorMessage ??
+                          ? AppDataGridViewState.error
+                          : data.isEmpty && hasFilters
+                          ? AppDataGridViewState.noResults
+                          : data.isEmpty
+                          ? AppDataGridViewState.empty
+                          : AppDataGridViewState.success,
+                      errorMessage:
+                          data.errorMessage ??
                           'تعذر تحميل سجل الشبكات. أعد المحاولة.',
                       onRetry: callbacks.onRetry,
                       emptyTitle: data.isTrashView
@@ -171,7 +175,9 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           ? 'لن تظهر هنا إلا الشبكات التي نُقلت إلى الحذف المؤقت.'
                           : 'سيظهر سجل الشبكات هنا عند توفر كيانات مسجلة في المنصة.',
                       emptyActionLabel: hasFilters ? 'مسح معايير البحث' : null,
-                      onEmptyAction: hasFilters ? callbacks.onClearFilters : null,
+                      onEmptyAction: hasFilters
+                          ? callbacks.onClearFilters
+                          : null,
                       noResultsQuery: data.searchInput.text.isEmpty
                           ? _statusLabel(data.statusFilter)
                           : data.searchInput.text,
@@ -185,8 +191,9 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         onNext: callbacks.onNextPage,
                         pageLabel: 'تصفح سجل الشبكات',
                       ),
-                      onCellTap:
-                          data.isTrashView ? null : callbacks.onNetworkCellTap,
+                      onCellTap: data.isTrashView
+                          ? null
+                          : callbacks.onNetworkCellTap,
                       mobileItemBuilder: (context, network) =>
                           _NetworkMobileTile(
                             network: network,
@@ -201,24 +208,26 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                                         ?.call(network),
                                     canEdit: false,
                                     canDelete: false,
-                                    canRestore: data.gridSource
-                                        .onRestoreRequested != null,
+                                    canRestore:
+                                        data.gridSource.onRestoreRequested !=
+                                        null,
                                   )
                                 : Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       PlatformNetworkStatusActionMenu(
                                         network: network,
-                                        availableStatuses: data.gridSource
-                                                    .onStatusRequested ==
+                                        availableStatuses:
+                                            data.gridSource.onStatusRequested ==
                                                 null
                                             ? const []
                                             : data.gridSource
-                                                .availableTransitionsFor(network),
-                                        onStatusChanged: (status, reason) => data
-                                            .gridSource
-                                            .onStatusRequested
-                                            ?.call(network, status, reason),
+                                                  .availableTransitionsFor(
+                                                    network,
+                                                  ),
+                                        onStatusChanged: (status, reason) =>
+                                            data.gridSource.onStatusRequested
+                                                ?.call(network, status, reason),
                                       ),
                                       PlatformNetworkRowActionsMenu(
                                         onOpen: () =>
@@ -231,10 +240,12 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                                             .gridSource
                                             .onDeleteRequested
                                             ?.call(network),
-                                        canEdit: data.gridSource
-                                            .onEditRequested != null,
-                                        canDelete: data.gridSource
-                                            .onDeleteRequested != null,
+                                        canEdit:
+                                            data.gridSource.onEditRequested !=
+                                            null,
+                                        canDelete:
+                                            data.gridSource.onDeleteRequested !=
+                                            null,
                                         canRestore: false,
                                       ),
                                     ],
@@ -289,10 +300,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
 }
 
 class _NetworkDirectoryToolbar extends StatelessWidget {
-  const _NetworkDirectoryToolbar({
-    required this.data,
-    required this.callbacks,
-  });
+  const _NetworkDirectoryToolbar({required this.data, required this.callbacks});
 
   final PlatformNetworkDirectoryViewData data;
   final PlatformNetworkDirectoryCallbacks callbacks;
@@ -300,7 +308,8 @@ class _NetworkDirectoryToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final hasFilters = data.searchInput.text.trim().isNotEmpty ||
+    final hasFilters =
+        data.searchInput.text.trim().isNotEmpty ||
         (!data.isTrashView && data.statusFilter != null);
 
     return LayoutBuilder(
@@ -325,18 +334,13 @@ class _NetworkDirectoryToolbar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.search_rounded,
-                size: 19,
-                color: colors.primary,
-              ),
+              Icon(Icons.search_rounded, size: 19, color: colors.primary),
               SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: ForuiTextFormField(
                   control: ForuiTextFieldControl.lifted(
                     value: data.searchInput,
-                    onChange: (value) =>
-                        callbacks.onSearchChanged(value.text),
+                    onChange: (value) => callbacks.onSearchChanged(value.text),
                   ),
                   hint: data.isTrashView
                       ? 'ابحث في الشبكات المحذوفة…'
@@ -362,12 +366,14 @@ class _NetworkDirectoryToolbar extends StatelessWidget {
 
         final columnChooser =
             AppDataGridColumnChooser<PlatformNetworkDirectoryEntity>(
-          columns: data.gridSource.columns
-              .where((column) =>
-                  column.name != 'network' && column.name != 'actions')
-              .toList(growable: false),
-          onVisibilityChanged: callbacks.onColumnVisibilityChanged,
-        );
+              columns: data.gridSource.columns
+                  .where(
+                    (column) =>
+                        column.name != 'network' && column.name != 'actions',
+                  )
+                  .toList(growable: false),
+              onVisibilityChanged: callbacks.onColumnVisibilityChanged,
+            );
 
         final actions = Wrap(
           spacing: AppSpacing.xs,
@@ -400,8 +406,8 @@ class _NetworkDirectoryToolbar extends StatelessWidget {
                 onPressed: data.isLoading
                     ? null
                     : data.isTrashView
-                        ? callbacks.onExitTrash
-                        : callbacks.onOpenTrash,
+                    ? callbacks.onExitTrash
+                    : callbacks.onOpenTrash,
               ),
           ],
         );
@@ -546,11 +552,7 @@ class _NetworkStatusFilters extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: AppSpacing.sm),
-                Container(
-                  width: 1,
-                  height: 20,
-                  color: colors.outlineVariant,
-                ),
+                Container(width: 1, height: 20, color: colors.outlineVariant),
                 SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Scrollbar(
@@ -615,8 +617,8 @@ class _NetworkStatusFilters extends StatelessWidget {
                               ...statuses.map((status) {
                                 final presentation =
                                     EnumPresentationRegistry.resolveNetworkStatus(
-                                  status,
-                                );
+                                      status,
+                                    );
                                 return Padding(
                                   padding: EdgeInsetsDirectional.only(
                                     end: AppSpacing.xs,
@@ -777,7 +779,7 @@ class _NetworkMobileTile extends StatelessWidget {
                 actions,
                 SizedBox(width: AppSpacing.xs),
                 Icon(
-                  Icons.chevron_left_rounded,
+                  Icons.chevron_right_rounded,
                   color: colors.onSurfaceVariant,
                 ),
               ],

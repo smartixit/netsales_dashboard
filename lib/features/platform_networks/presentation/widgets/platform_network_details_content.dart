@@ -68,7 +68,9 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               statusPresentation: data.networkStatusPresentation,
             ),
             if ((data.canChangeNetworkStatus &&
-                    data.gridSource.availableTransitionsFor(network).isNotEmpty) ||
+                    data.gridSource
+                        .availableTransitionsFor(network)
+                        .isNotEmpty) ||
                 data.canEditNetwork ||
                 data.canDeleteNetwork) ...[
               SizedBox(height: AppSpacing.md),
@@ -87,10 +89,7 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               ),
             ],
             SizedBox(height: AppSpacing.lg),
-            _NetworkDossierNavigation(
-              data: data,
-              callbacks: callbacks,
-            ),
+            _NetworkDossierNavigation(data: data, callbacks: callbacks),
             SizedBox(height: AppSpacing.lg),
             if (data.selectedTab == PlatformNetworkDetailTab.overview)
               Column(
@@ -137,16 +136,10 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
                 ],
               ),
             if (data.selectedTab == PlatformNetworkDetailTab.relationships)
-              _NetworkRelationshipsPanel(
-                data: data,
-                callbacks: callbacks,
-              ),
+              _NetworkRelationshipsPanel(data: data, callbacks: callbacks),
             if (data.selectedTab == PlatformNetworkDetailTab.members &&
                 data.canViewNetworkMembers)
-              PlatformNetworkMembersPanel(
-                data: data,
-                callbacks: callbacks,
-              ),
+              PlatformNetworkMembersPanel(data: data, callbacks: callbacks),
             if ((data.selectedTab == PlatformNetworkDetailTab.agreements ||
                     data.selectedTab == PlatformNetworkDetailTab.events) &&
                 data.selectedRelationship != null)
@@ -207,10 +200,7 @@ class _NetworkDossierCommandBar extends StatelessWidget {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [
-            colors.surfaceContainerLow,
-            colors.surface,
-          ],
+          colors: [colors.surfaceContainerLow, colors.surface],
         ),
         borderRadius: AppRadius.xlRadius,
         border: Border.all(color: colors.outlineVariant),
@@ -230,12 +220,8 @@ class _NetworkDossierCommandBar extends StatelessWidget {
                   availableStatuses: availableStatuses,
                   showStatusBadge: false,
                   triggerLabel: 'تغيير الحالة',
-                  onStatusChanged: (status, reason) =>
-                      callbacks.onNetworkStatusRequested(
-                    network,
-                    status,
-                    reason,
-                  ),
+                  onStatusChanged: (status, reason) => callbacks
+                      .onNetworkStatusRequested(network, status, reason),
                 ),
               if (data.canEditNetwork)
                 ForuiButton(
@@ -264,8 +250,8 @@ class _NetworkDossierCommandBar extends StatelessWidget {
                   onDelete: () async {
                     final confirmed =
                         await showPlatformNetworkDeleteConfirmation(
-                      context: context,
-                    );
+                          context: context,
+                        );
                     if (context.mounted && confirmed) {
                       callbacks.onNetworkDeleteRequested(network);
                     }
@@ -360,36 +346,37 @@ class _NetworkDossierNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final tabs = <({PlatformNetworkDetailTab value, String label, IconData icon})>[
-      (
-        value: PlatformNetworkDetailTab.overview,
-        label: 'نظرة عامة',
-        icon: Icons.dashboard_outlined,
-      ),
-      (
-        value: PlatformNetworkDetailTab.relationships,
-        label: 'نقاط البيع',
-        icon: Icons.account_tree_outlined,
-      ),
-      if (data.canViewAgreements)
-        (
-          value: PlatformNetworkDetailTab.agreements,
-          label: 'الاتفاقيات',
-          icon: Icons.description_outlined,
-        ),
-      if (data.canViewEvents)
-        (
-          value: PlatformNetworkDetailTab.events,
-          label: 'سجل الأحداث',
-          icon: Icons.history_rounded,
-        ),
-      if (data.canViewNetworkMembers)
-        (
-          value: PlatformNetworkDetailTab.members,
-          label: 'المستخدمون',
-          icon: Icons.groups_2_outlined,
-        ),
-    ];
+    final tabs =
+        <({PlatformNetworkDetailTab value, String label, IconData icon})>[
+          (
+            value: PlatformNetworkDetailTab.overview,
+            label: 'نظرة عامة',
+            icon: Icons.dashboard_outlined,
+          ),
+          (
+            value: PlatformNetworkDetailTab.relationships,
+            label: 'نقاط البيع',
+            icon: Icons.account_tree_outlined,
+          ),
+          if (data.canViewAgreements)
+            (
+              value: PlatformNetworkDetailTab.agreements,
+              label: 'الاتفاقيات',
+              icon: Icons.description_outlined,
+            ),
+          if (data.canViewEvents)
+            (
+              value: PlatformNetworkDetailTab.events,
+              label: 'سجل الأحداث',
+              icon: Icons.history_rounded,
+            ),
+          if (data.canViewNetworkMembers)
+            (
+              value: PlatformNetworkDetailTab.members,
+              label: 'المستخدمون',
+              icon: Icons.groups_2_outlined,
+            ),
+        ];
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.xs),
@@ -402,24 +389,26 @@ class _NetworkDossierNavigation extends StatelessWidget {
       child: Wrap(
         spacing: AppSpacing.xs,
         runSpacing: AppSpacing.xs,
-        children: tabs.map((tab) {
-          final selected = data.selectedTab == tab.value;
-          return ForuiButton(
-            size: .sm,
-            variant: selected
-                ? ForuiButtonVariant.primary
-                : ForuiButtonVariant.ghost,
-            onPress: () => callbacks.onDetailTabChanged(tab.value),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(tab.icon, size: 16),
-                SizedBox(width: AppSpacing.xs),
-                Text(tab.label),
-              ],
-            ),
-          );
-        }).toList(growable: false),
+        children: tabs
+            .map((tab) {
+              final selected = data.selectedTab == tab.value;
+              return ForuiButton(
+                size: .sm,
+                variant: selected
+                    ? ForuiButtonVariant.primary
+                    : ForuiButtonVariant.ghost,
+                onPress: () => callbacks.onDetailTabChanged(tab.value),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(tab.icon, size: 16),
+                    SizedBox(width: AppSpacing.xs),
+                    Text(tab.label),
+                  ],
+                ),
+              );
+            })
+            .toList(growable: false),
       ),
     );
   }
@@ -532,7 +521,9 @@ class _NetworkIdentityHero extends StatelessWidget {
                             statusPresentation,
                             isCompact: false,
                             showDot: true,
-                            backgroundColor: Colors.white.withValues(alpha: 0.12),
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.12,
+                            ),
                             foregroundColor: Colors.white,
                             borderColor: Colors.white.withValues(alpha: 0.28),
                           ),
@@ -884,8 +875,8 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: AppSpacing.sm),
                         child: _RelationshipTile(
                           relationship: relationship,
-                          selected: relationship.id ==
-                              data.selectedRelationship?.id,
+                          selected:
+                              relationship.id == data.selectedRelationship?.id,
                           onTap: () =>
                               callbacks.onSelectRelationship(relationship),
                         ),
@@ -1017,7 +1008,7 @@ class _RelationshipTile extends StatelessWidget {
               ),
               SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_left_rounded,
+                Icons.chevron_right_rounded,
                 size: 18,
                 color: colors.onSurfaceVariant,
               ),
@@ -1041,9 +1032,7 @@ class _SectionIcon extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: AppGradients.accentSoft(context, context.colors.primary),
       borderRadius: AppRadius.mdRadius,
-      border: Border.all(
-        color: context.colors.primary.withValues(alpha: 0.17),
-      ),
+      border: Border.all(color: context.colors.primary.withValues(alpha: 0.17)),
     ),
     alignment: Alignment.center,
     child: Icon(icon, size: 19, color: context.colors.primary),

@@ -384,7 +384,7 @@ class _DatePickerContainerView extends StatelessWidget {
         size: 24.sp,
       ),
       nextMonthIcon: Icon(
-        Icons.chevron_left_rounded,
+        Icons.chevron_right_rounded,
         color: colors.onSurface,
         size: 24.sp,
       ),
