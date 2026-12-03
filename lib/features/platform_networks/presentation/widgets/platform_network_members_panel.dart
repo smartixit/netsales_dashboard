@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/enums/membership_status.dart';
@@ -279,6 +278,14 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
           title: 'إضافة مستخدم إلى الشبكة',
           description:
               'أدخل رقم الهاتف واختر دوراً تشغيلياً مسموحاً به لهذه الشبكة.',
+          confirmLabel: 'إضافة العضوية',
+          onCancel: () => Navigator.of(dialogContext).pop(),
+          onConfirm: () {
+            if (phone.text.trim().isNotEmpty && selectedRole != null) {
+              Navigator.of(dialogContext)
+                  .pop((phone.text.trim(), selectedRole!));
+            }
+          },
           children: [
             TextField(
               controller: phone,
@@ -314,14 +321,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
               ),
             ),
           ],
-          confirmLabel: 'إضافة العضوية',
-          onCancel: () => Navigator.of(dialogContext).pop(),
-          onConfirm: () {
-            if (phone.text.trim().isNotEmpty && selectedRole != null) {
-              Navigator.of(dialogContext)
-                  .pop((phone.text.trim(), selectedRole!));
-            }
-          },
         ),
       ),
     );
@@ -343,6 +342,14 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
         builder: (context, setState) => _ManagementDialog(
           title: 'تغيير دور المستخدم',
           description: 'سيُسجل تغيير الدور في سجل تدقيق عضويات الشبكة.',
+          confirmLabel: 'حفظ الدور',
+          onCancel: () => Navigator.of(dialogContext).pop(),
+          onConfirm: () {
+            if (selectedRole != null && reason.text.trim().length >= 3) {
+              Navigator.of(dialogContext)
+                  .pop((selectedRole!, reason.text.trim()));
+            }
+          },
           children: [
             ...data.assignableRoles.map(
               (role) => Padding(
@@ -379,14 +386,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
               ),
             ),
           ],
-          confirmLabel: 'حفظ الدور',
-          onCancel: () => Navigator.of(dialogContext).pop(),
-          onConfirm: () {
-            if (selectedRole != null && reason.text.trim().length >= 3) {
-              Navigator.of(dialogContext)
-                  .pop((selectedRole!, reason.text.trim()));
-            }
-          },
         ),
       ),
     );
@@ -424,6 +423,13 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
       builder: (dialogContext) => _ManagementDialog(
         title: title,
         description: 'يُحفظ السبب ضمن سجل التدقيق ولا يمكن تركه فارغاً.',
+        confirmLabel: 'تأكيد',
+        onCancel: () => Navigator.of(dialogContext).pop(),
+        onConfirm: () {
+          if (reason.text.trim().length >= 3) {
+            Navigator.of(dialogContext).pop(reason.text.trim());
+          }
+        },
         children: [
           TextField(
             controller: reason,
@@ -435,13 +441,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
             ),
           ),
         ],
-        confirmLabel: 'تأكيد',
-        onCancel: () => Navigator.of(dialogContext).pop(),
-        onConfirm: () {
-          if (reason.text.trim().length >= 3) {
-            Navigator.of(dialogContext).pop(reason.text.trim());
-          }
-        },
       ),
     );
     reason.dispose();
