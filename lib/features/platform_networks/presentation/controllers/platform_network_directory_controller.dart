@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show TextEditingValue;
+import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
+import 'package:flutter/widgets.dart' show TextEditingController;
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
@@ -77,6 +78,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   final Rxn<PlatformNetworkRelationshipEntity> selectedRelationship = Rxn();
   final RxString search = ''.obs;
   final Rx<TextEditingValue> searchInput = TextEditingValue.empty.obs;
+  final TextEditingController searchController = TextEditingController();
   final RxnString status = RxnString();
   final RxnString nextCursor = RxnString();
   final RxnString previousCursor = RxnString();
@@ -190,6 +192,7 @@ class PlatformNetworkDirectoryController extends GetxController {
         selectedNetwork: selectedNetwork.value,
         networkStatusPresentation: _selectedNetworkStatusPresentation,
         searchInput: searchInput.value,
+        searchController: searchController,
         statusFilter: status.value,
         currentPageCount: currentPageCount,
         activeOnPage: activeOnPage,
@@ -244,7 +247,7 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   PlatformNetworkDirectoryCallbacks get viewCallbacks =>
       PlatformNetworkDirectoryCallbacks(
-        onSearchChanged: onSearchChanged,
+        onSearchChanged: onGridSearchChanged,
         onStatusChanged: onStatusChanged,
         onClearFilters: clearFilters,
         onRefresh: refresh,
@@ -421,6 +424,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     _searchDebounce = null;
     search.value = '';
     searchInput.value = TextEditingValue.empty;
+    searchController.clear();
     status.value = null;
     nextCursor.value = null;
     previousCursor.value = null;
@@ -430,8 +434,20 @@ class PlatformNetworkDirectoryController extends GetxController {
     unawaited(loadNetworks());
   }
 
+  void onGridSearchChanged(String value) {
+    onSearchChanged(
+      TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      ),
+    );
+  }
+
   void onSearchChanged(TextEditingValue value) {
     searchInput.value = value;
+    if (searchController.value != value) {
+      searchController.value = value;
+    }
     if (search.value == value.text) return;
 
     search.value = value.text;
@@ -1033,6 +1049,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     _searchDebounce?.cancel();
     _membersRequestGeneration++;
     _membersSearchDebounce?.cancel();
+    searchController.dispose();
     super.onClose();
   }
 }
