@@ -159,7 +159,6 @@ class PlatformNetworkMemberSecurityDialog extends StatelessWidget {
         'sessions' => _SessionsSection(
             key: const ValueKey('security-sessions'),
             controller: controller,
-            onRefreshMembers: onRefreshMembers,
           ),
         'devices' => _DevicesSection(
             key: const ValueKey('security-devices'),
@@ -250,8 +249,7 @@ class _SecurityDialogHeader extends StatelessWidget {
             icon: const Icon(Icons.close_rounded),
             tooltip: 'إغلاق',
             size: AppButtonSize.small,
-            variant: AppButtonVariant.text,
-            onPressed: onClose,
+              onPressed: onClose,
           ),
         ],
       ),
@@ -322,12 +320,10 @@ class _SecuritySectionTabs extends StatelessWidget {
 class _SessionsSection extends StatelessWidget {
   const _SessionsSection({
     required this.controller,
-    required this.onRefreshMembers,
     super.key,
   });
 
   final PlatformNetworkMemberSecurityController controller;
-  final Future<void> Function() onRefreshMembers;
 
   @override
   Widget build(BuildContext context) {
@@ -454,12 +450,10 @@ Future<void> _confirmTerminate(
 class _DevicesSection extends StatelessWidget {
   const _DevicesSection({
     required this.controller,
-    required this.onRefreshMembers,
     super.key,
   });
 
   final PlatformNetworkMemberSecurityController controller;
-  final Future<void> Function() onRefreshMembers;
 
   @override
   Widget build(BuildContext context) {
@@ -502,7 +496,13 @@ class _DeviceTile extends StatelessWidget {
       status,
       serverLabel: device.statusLabel,
     );
-    final activeBan = device.bans.where((ban) => ban.isActive).firstOrNull;
+    PlatformSecurityBanEntity? activeBan;
+    for (final ban in device.bans) {
+      if (ban.isActive) {
+        activeBan = ban;
+        break;
+      }
+    }
     return _SecurityRecordCard(
       leadingIcon: switch (device.type) {
         'ANDROID' => Icons.phone_android_rounded,
@@ -592,12 +592,10 @@ class _DeviceTile extends StatelessWidget {
 class _BansSection extends StatelessWidget {
   const _BansSection({
     required this.controller,
-    required this.onRefreshMembers,
     super.key,
   });
 
   final PlatformNetworkMemberSecurityController controller;
-  final Future<void> Function() onRefreshMembers;
 
   @override
   Widget build(BuildContext context) {
