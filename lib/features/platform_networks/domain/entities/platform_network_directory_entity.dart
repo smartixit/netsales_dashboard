@@ -39,9 +39,8 @@ class PlatformNetworkDirectoryEntity {
   final String? rejectedAt;
   final String? rejectionReason;
 
-  String get locationLabel => [
-    ?governorate,
-    ?directorate,
-    ?address,
-  ].join(' · ');
+  String get locationLabel => [governorate, directorate, address]
+      .where((value) => value?.trim().isNotEmpty == true)
+      .map((value) => value!.trim())
+      .join(' · ');
 }
