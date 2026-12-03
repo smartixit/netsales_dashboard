@@ -220,7 +220,6 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             .isDetailLoading.value,
                         isProcessing: controller.networkReviewController
                             .isProcessing.value,
-                        pendingCount: controller.pendingNetworkCount,
                         canApprove:
                             controller.networkReviewController.canApprove,
                         canReject:
@@ -243,7 +242,6 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             .nextCursor.value,
                         previousCursor: controller.networkReviewController
                             .previousCursor.value,
-                        onClose: controller.closeNetworkReview,
                         onRefresh: controller.networkReviewController
                             .refreshQueue,
                         onNextPage: controller.networkReviewController
