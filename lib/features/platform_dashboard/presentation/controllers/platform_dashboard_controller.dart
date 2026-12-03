@@ -643,8 +643,8 @@ class PlatformDashboardController extends GetxController {
     _returnToPlatformDashboardRoute();
   }
 
-  void updateQueueSearch(TextEditingValue value) {
-    networkReviewController.updateSearchQuery(value.text);
+  void updateQueueSearch(String value) {
+    networkReviewController.updateSearchQuery(value);
   }
 
   @override
