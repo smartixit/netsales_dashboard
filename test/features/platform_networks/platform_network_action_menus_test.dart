@@ -52,8 +52,8 @@ void main() {
       var opened = false;
       final source = PlatformNetworkDirectoryGridSource()
         ..configureActions(
-          onOpen: (_) => opened = true,
-          onStatus: (_, _, _) {},
+          onOpen: null,
+          onStatus: null,
           onEdit: null,
           onDelete: null,
           onRestore: null,
@@ -99,6 +99,19 @@ void main() {
 
       final trigger = find.byTooltip('إدارة الشبكة');
       final statusTrigger = find.byTooltip('تغيير الحالة');
+      expect(trigger, findsNothing);
+      expect(statusTrigger, findsNothing);
+
+      source.configureActions(
+        onOpen: (_) => opened = true,
+        onStatus: (_, _, _) {},
+        onEdit: null,
+        onDelete: null,
+        onRestore: null,
+        trashView: false,
+      );
+      await tester.pumpAndSettle();
+
       expect(trigger, findsOneWidget);
       expect(statusTrigger, findsOneWidget);
 
