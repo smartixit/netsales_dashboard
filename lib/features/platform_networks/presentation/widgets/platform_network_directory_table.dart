@@ -485,7 +485,7 @@ class _HeroMetric extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: const Color(0xFFFFE7B0), size: 18),
+        Icon(icon, color: context.colors.executiveGoldIcon, size: 18),
         SizedBox(height: AppSpacing.sm),
         Text(
           value,
