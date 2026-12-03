@@ -100,6 +100,27 @@ class PlatformNetworkReviewController extends GetxController {
     isQueueLoading.value = true;
   }
 
+  void toggleGridColumnVisibility(String name) {
+    final columns = gridSource.columns;
+    final index = columns.indexWhere((column) => column.name == name);
+    if (index < 0) return;
+
+    final target = columns[index];
+    final visibleCount = columns.where((column) => column.visible).length;
+    if (target.visible && visibleCount <= 1) return;
+
+    gridSource.updateColumns([
+      for (final column in columns)
+        if (column.name == name)
+          column.copyWith(visible: !column.visible)
+        else
+          column,
+    ]);
+    gridSource.commitColumnLayout();
+  }
+
+  void commitGridColumnLayout() => gridSource.commitColumnLayout();
+
   Future<void> loadPendingNetworks({String? cursor}) async {
     if (!canView) {
       errorMessage.value = 'لا تملك صلاحية عرض طلبات الشبكات.';
