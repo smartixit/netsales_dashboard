@@ -332,7 +332,6 @@ class _NetworkDossierNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final tabs =
         <({PlatformNetworkDetailTab value, String label, IconData icon})>[
           (
