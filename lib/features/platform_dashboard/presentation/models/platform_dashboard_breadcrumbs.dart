@@ -7,12 +7,16 @@ List<DashboardBreadcrumb> buildPlatformDashboardBreadcrumbs({
   String? networkName,
 }) {
   if (selectedNavigationId == 'network-review') {
-    return const [];
+    return const [
+      DashboardBreadcrumb(label: 'إدارة الكيانات'),
+      DashboardBreadcrumb(label: 'مراجعة الشبكات'),
+    ];
   }
 
   if (selectedNavigationId == 'networks-directory') {
     if (isTrashView && !isNetworkDetails) {
       return const [
+        DashboardBreadcrumb(label: 'إدارة الكيانات'),
         DashboardBreadcrumb(
           label: 'دليل الشبكات',
           id: 'networks-directory',
@@ -24,6 +28,7 @@ List<DashboardBreadcrumb> buildPlatformDashboardBreadcrumbs({
     if (isNetworkDetails) {
       final title = networkName?.trim();
       return [
+        const DashboardBreadcrumb(label: 'إدارة الكيانات'),
         const DashboardBreadcrumb(
           label: 'دليل الشبكات',
           id: 'networks-directory',
@@ -34,7 +39,10 @@ List<DashboardBreadcrumb> buildPlatformDashboardBreadcrumbs({
       ];
     }
 
-    return const [];
+    return const [
+      DashboardBreadcrumb(label: 'إدارة الكيانات'),
+      DashboardBreadcrumb(label: 'دليل الشبكات'),
+    ];
   }
 
   return const [];
