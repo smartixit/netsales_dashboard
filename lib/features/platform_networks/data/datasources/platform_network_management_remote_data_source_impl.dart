@@ -8,10 +8,41 @@ import 'package:netsales_dashboard/features/platform_networks/data/models/platfo
 import 'package:netsales_dashboard/features/platform_networks/data/models/platform_network_member_model.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
 
 class PlatformNetworkManagementRemoteDataSourceImpl
     implements PlatformNetworkManagementRemoteDataSource {
   const PlatformNetworkManagementRemoteDataSourceImpl();
+
+  @override
+  Future<PlatformNetworkDirectoryPageEntity> getTrashedNetworks({
+    String? cursor,
+    String? search,
+  }) async {
+    final response = await ApiService.instance
+        .getList<PlatformNetworkDirectoryModel>(
+          ApiConstants.networksTrashed,
+          cursor: cursor,
+          perPage: 25,
+          queryParameters: {
+            if (search != null && search.trim().isNotEmpty)
+              'search': search.trim(),
+          },
+          fromJson: PlatformNetworkDirectoryModel.fromJson,
+        );
+    if (!response.success || response.data == null) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذر تحميل سلة الشبكات المحذوفة.',
+      );
+    }
+    return PlatformNetworkDirectoryPageEntity(
+      items: response.data!,
+      nextCursor: response.nextCursor,
+      previousCursor: response.prevCursor,
+    );
+  }
 
   @override
   Future<PlatformNetworkMembersPageEntity> getMembers({
