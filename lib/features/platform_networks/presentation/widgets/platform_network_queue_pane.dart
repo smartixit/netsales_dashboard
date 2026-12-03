@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
-import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -243,11 +244,13 @@ class _QueueNetworkTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        CustomStatusBadge(
-                          label: network.statusLabel,
-                          tone: SemanticTone.primary,
-                          showDot: true,
+                        CustomStatusBadge.fromPresentation(
+                          EnumPresentationRegistry.resolveNetworkStatus(
+                            network.status,
+                            serverLabel: network.statusLabel,
+                          ),
                           isCompact: true,
+                          showDot: true,
                         ),
                       ],
                     ),
