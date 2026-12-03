@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
@@ -17,6 +18,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
     required this.onSearchChanged,
     required this.onToggleColumnVisibility,
     required this.onColumnsReordered,
+    required this.onSortRequested,
+    required this.onFilterRequested,
     required this.isQueueLoading,
     required this.isDetailLoading,
     required this.isProcessing,
@@ -48,6 +51,11 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<String> onToggleColumnVisibility;
   final VoidCallback onColumnsReordered;
+  final void Function(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) onSortRequested;
+  final ValueChanged<DataGridFilterChangeDetails> onFilterRequested;
   final bool isQueueLoading;
   final bool isDetailLoading;
   final bool isProcessing;
@@ -80,6 +88,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
       onSearchChanged: onSearchChanged,
       onToggleColumnVisibility: onToggleColumnVisibility,
       onColumnsReordered: onColumnsReordered,
+      onSortRequested: onSortRequested,
+      onFilterRequested: onFilterRequested,
       isLoading: isQueueLoading,
       errorMessage: queueError,
       nextCursor: nextCursor,
