@@ -40,9 +40,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       _permissions.canPlatform(AppPermissions.authViewSessions);
   bool get canViewDevices =>
       _permissions.canPlatform(AppPermissions.authViewDevices);
-  bool get canViewUserBans => canViewSessions || canUnbanUser;
-  bool get canViewAnySecurity =>
-      canViewSessions || canViewDevices || canViewUserBans;
+  bool get canViewUserBans => canViewSessions;
+  bool get canViewAnySecurity => canViewSessions || canViewDevices;
   bool get canManageSecurity =>
       canViewAnySecurity ||
       canBanUser ||
