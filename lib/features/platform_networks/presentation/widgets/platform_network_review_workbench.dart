@@ -11,6 +11,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
     required this.networks,
     required this.selectedNetwork,
     required this.searchQuery,
+    required this.searchController,
     required this.onSearchChanged,
     required this.isQueueLoading,
     required this.isDetailLoading,
@@ -38,7 +39,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   final List<PlatformNetworkReviewEntity> networks;
   final PlatformNetworkReviewEntity? selectedNetwork;
   final String searchQuery;
-  final ValueChanged<TextEditingValue> onSearchChanged;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
   final bool isQueueLoading;
   final bool isDetailLoading;
   final bool isProcessing;
@@ -66,6 +68,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
       networks: networks,
       selectedNetworkId: selectedNetwork?.id,
       searchQuery: searchQuery,
+      searchController: searchController,
       onSearchChanged: onSearchChanged,
       isLoading: isQueueLoading,
       errorMessage: queueError,
