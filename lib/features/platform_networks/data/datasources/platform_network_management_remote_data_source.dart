@@ -2,12 +2,23 @@ import 'package:netsales_dashboard/core/entities/operation_result.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 
 abstract interface class PlatformNetworkManagementRemoteDataSource {
   Future<PlatformNetworkDirectoryPageEntity> getTrashedNetworks({
     String? cursor,
     String? search,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
   });
+
+  Future<OperationResult<void>> bulkSetNetworkStatus({
+    required List<int> networkIds,
+    required String status,
+    required String reason,
+  });
+  Future<OperationResult<void>> bulkDeleteNetworks(List<int> networkIds);
+  Future<OperationResult<void>> bulkRestoreNetworks(List<int> networkIds);
 
   Future<PlatformNetworkMembersPageEntity> getMembers({
     required int networkId,
