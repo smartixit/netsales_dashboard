@@ -14,6 +14,9 @@ class PlatformNetworkDirectoryEntity {
     required this.directorate,
     required this.createdAt,
     required this.logoUrl,
+    this.approvedAt,
+    this.rejectedAt,
+    this.rejectionReason,
   });
 
   final int id;
@@ -29,6 +32,12 @@ class PlatformNetworkDirectoryEntity {
   final String? directorate;
   final String? createdAt;
   final String? logoUrl;
+
+  /// Decision metadata is returned by NetworkResource even in the directory
+  /// response; the detail dossier can therefore show the recorded lifecycle.
+  final String? approvedAt;
+  final String? rejectedAt;
+  final String? rejectionReason;
 
   String get locationLabel => [
     ?governorate,

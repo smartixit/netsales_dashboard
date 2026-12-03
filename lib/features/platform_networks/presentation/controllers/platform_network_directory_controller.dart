@@ -6,6 +6,7 @@ import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
+import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_agreement_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_event_entity.dart';
@@ -21,7 +22,6 @@ import 'package:netsales_dashboard/features/platform_networks/presentation/model
 import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_directory_grid_source.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
-
 
 class PlatformNetworkDirectoryController extends GetxController {
   PlatformNetworkDirectoryController(
@@ -79,6 +79,15 @@ class PlatformNetworkDirectoryController extends GetxController {
   bool get canViewEvents =>
       _permissionService.canPlatform(AppPermissions.networkViewPosLinkEvents);
 
+  int get currentPageCount => networks.length;
+  int get activeOnPage => _countStatus(NetworkStatus.active);
+  int get pendingOnPage => _countStatus(NetworkStatus.pending);
+  int get rejectedOnPage => _countStatus(NetworkStatus.rejected);
+
+  int _countStatus(NetworkStatus expected) => networks
+      .where((network) => NetworkStatus.fromWire(network.status) == expected)
+      .length;
+
   List<PlatformNetworkHistoryItemViewData> get agreementHistoryItems =>
       agreements
           .map(
@@ -119,6 +128,11 @@ class PlatformNetworkDirectoryController extends GetxController {
         selectedNetwork: selectedNetwork.value,
         networkStatusPresentation: _selectedNetworkStatusPresentation,
         searchInput: searchInput.value,
+        statusFilter: status.value,
+        currentPageCount: currentPageCount,
+        activeOnPage: activeOnPage,
+        pendingOnPage: pendingOnPage,
+        rejectedOnPage: rejectedOnPage,
         gridSource: gridSource,
         isLoading: isLoading.value,
         isEmpty: networks.isEmpty,
@@ -145,10 +159,14 @@ class PlatformNetworkDirectoryController extends GetxController {
   PlatformNetworkDirectoryCallbacks get viewCallbacks =>
       PlatformNetworkDirectoryCallbacks(
         onSearchChanged: onSearchChanged,
+        onStatusChanged: onStatusChanged,
+        onClearFilters: clearFilters,
+        onRefresh: refresh,
         onRetry: () => unawaited(loadNetworks()),
         onPreviousPage: loadPreviousPage,
         onNextPage: loadNextPage,
         onNetworkCellTap: handleNetworkCellTap,
+        onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
         onSelectRelationship: (relationship) =>
             unawaited(selectRelationship(relationship)),
@@ -174,7 +192,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     try {
       final page = await _getNetworks.execute(
         cursor: cursor,
-        search: search.value,
+        search: search.value.trim().isEmpty ? null : search.value.trim(),
         status: status.value,
       );
       if (isClosed || generation != _requestGeneration) return;
@@ -196,6 +214,23 @@ class PlatformNetworkDirectoryController extends GetxController {
     }
   }
 
+  Future<void> refresh() async {
+    if (isLoading.value || isClosed) return;
+    await loadNetworks();
+  }
+
+  void clearFilters() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
+    search.value = '';
+    searchInput.value = TextEditingValue.empty;
+    status.value = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    _requestGeneration++;
+    unawaited(loadNetworks());
+  }
+
   void onSearchChanged(TextEditingValue value) {
     searchInput.value = value;
     if (search.value == value.text) return;
@@ -206,7 +241,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     _requestGeneration++;
     _searchDebounce?.cancel();
     _searchDebounce = Timer(
-      const Duration(milliseconds: 350),
+      AppMotion.searchDebounce,
       () => unawaited(loadNetworks()),
     );
   }

@@ -15,6 +15,11 @@ class PlatformNetworkDirectoryViewData {
     required this.selectedNetwork,
     required this.networkStatusPresentation,
     required this.searchInput,
+    required this.statusFilter,
+    required this.currentPageCount,
+    required this.activeOnPage,
+    required this.pendingOnPage,
+    required this.rejectedOnPage,
     required this.gridSource,
     required this.isLoading,
     required this.isEmpty,
@@ -41,6 +46,15 @@ class PlatformNetworkDirectoryViewData {
   final PlatformNetworkDirectoryEntity? selectedNetwork;
   final EnumPresentation networkStatusPresentation;
   final TextEditingValue searchInput;
+  final String? statusFilter;
+
+  /// Counts are deliberately scoped to the loaded cursor page. The API does
+  /// not expose a total-count aggregate on this endpoint.
+  final int currentPageCount;
+  final int activeOnPage;
+  final int pendingOnPage;
+  final int rejectedOnPage;
+
   final PlatformNetworkDirectoryGridSource gridSource;
   final bool isLoading;
   final bool isEmpty;
