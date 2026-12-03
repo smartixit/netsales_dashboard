@@ -204,6 +204,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
   }) async {
     final member = selectedMember.value;
     if (member == null ||
+        member.userStatus == 'BANNED' ||
+        userBans.any((ban) => ban.isActive) ||
         !canBanUser ||
         isProcessing.value ||
         !_validBanInput(banType, reason, endAt)) {
@@ -227,7 +229,9 @@ class PlatformNetworkMemberSecurityController extends GetxController {
     required String reason,
     String? endAt,
   }) async {
-    if (!canBanDevice ||
+    final member = selectedMember.value;
+    if (member == null ||
+        !canBanDevice ||
         isProcessing.value ||
         device.status == 'BANNED' ||
         device.bans.any((ban) => ban.isActive) ||
@@ -237,8 +241,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
 
     await _runOperation(
       () => _manageSecurity.banDevice(
-        networkId: selectedMember.value!.networkId,
-        userId: selectedMember.value!.userId,
+        networkId: member.networkId,
+        userId: member.userId,
         deviceId: device.id,
         banType: banType,
         reason: reason.trim(),
