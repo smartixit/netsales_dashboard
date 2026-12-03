@@ -17,6 +17,7 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_featur
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_dialogs.dart';
 
 class PlatformNetworkDirectoryTable extends StatelessWidget {
   const PlatformNetworkDirectoryTable({
@@ -31,6 +32,41 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    data.gridSource.configureActions(
+      onStatus: data.canChangeNetworkStatus
+          ? (network, target) async {
+              final reason = await showPlatformNetworkStatusReasonDialog(
+                context,
+                target,
+              );
+              if (context.mounted && reason != null) {
+                callbacks.onNetworkStatusRequested(network, target, reason);
+              }
+            }
+          : null,
+      onEdit: data.canEditNetwork
+          ? (network) async {
+              final fields = await showPlatformNetworkEditDialog(
+                context,
+                network,
+              );
+              if (context.mounted && fields != null) {
+                callbacks.onNetworkEditRequested(network, fields);
+              }
+            }
+          : null,
+      onDelete: data.canDeleteNetwork
+          ? (network) async {
+              final confirmed = await confirmPlatformNetworkDeletion(
+                context,
+                network,
+              );
+              if (context.mounted && confirmed) {
+                callbacks.onNetworkDeleteRequested(network);
+              }
+            }
+          : null,
+    );
     final hasFilters =
         data.searchInput.text.trim().isNotEmpty || data.statusFilter != null;
     final gridHeight = (MediaQuery.sizeOf(context).height * 0.58)
