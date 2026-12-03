@@ -105,8 +105,8 @@ void main() {
       source.configureActions(
         onOpen: (_) => opened = true,
         onStatus: (_, _, _) {},
-        onEdit: null,
-        onDelete: null,
+        onEdit: (_) async {},
+        onDelete: (_) async {},
         onRestore: null,
         trashView: false,
       );
@@ -119,6 +119,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('فتح ملف الشبكة'), findsOneWidget);
+      expect(find.text('تعديل بيانات الشبكة'), findsOneWidget);
+      expect(find.text('نقل إلى سلة المحذوفات'), findsOneWidget);
       await tester.tap(find.text('فتح ملف الشبكة'));
       await tester.pumpAndSettle();
 
