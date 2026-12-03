@@ -144,15 +144,30 @@ class PlatformNetworkDirectoryGridSource
       name: 'status',
       label: 'الحالة',
       valueGetter: (item) => item.statusLabel,
-      cellBuilder: (context, item, value) => CustomStatusBadge.fromPresentation(
-        EnumPresentationRegistry.resolveNetworkStatus(
-          NetworkStatus.fromWire(item.status),
-          serverLabel: item.statusLabel,
-        ),
-        isCompact: true,
-        showDot: true,
+      cellBuilder: (context, item, value) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomStatusBadge.fromPresentation(
+            EnumPresentationRegistry.resolveNetworkStatus(
+              NetworkStatus.fromWire(item.status),
+              serverLabel: item.statusLabel,
+            ),
+            isCompact: true,
+            showDot: true,
+          ),
+          const SizedBox(width: 8),
+          PlatformNetworkStatusActionMenu(
+            network: item,
+            availableStatuses: onStatusRequested == null
+                ? const []
+                : availableTransitionsFor(item),
+            onStatusChanged: (status, reason) =>
+                onStatusRequested?.call(item, status, reason),
+            showStatusBadge: false,
+          ),
+        ],
       ),
-      width: 140,
+      width: 205,
       allowSorting: true,
       allowFiltering: true,
     ),
@@ -171,61 +186,85 @@ class PlatformNetworkDirectoryGridSource
     name: 'network',
     label: 'الشبكة',
     valueGetter: (item) => item.name,
-    cellBuilder: (context, item, value) => MouseRegion(
-      cursor: onOpenRequested == null
-          ? MouseCursor.defer
-          : SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onOpenRequested == null
-            ? null
-            : () => onOpenRequested!.call(item),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(11),
-              child: CustomCachedImage.logo(
-                url: item.logoUrl,
-                size: 40,
-                fallbackText: item.name.isEmpty ? 'N' : item.name.substring(0, 1),
-                fallbackTextStyle: AppTypography.titleMedium.copyWith(
-                  color: context.colors.primary,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+    cellBuilder: (context, item, value) => Row(
+      children: [
+        Expanded(
+          child: MouseRegion(
+            cursor: onOpenRequested == null
+                ? MouseCursor.defer
+                : SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onOpenRequested == null
+                  ? null
+                  : () => onOpenRequested!.call(item),
+              child: Row(
                 children: [
-                  Text(
-                    item.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.titleSmall.copyWith(
-                      color: context.colors.onSurface,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(11),
+                    child: CustomCachedImage.logo(
+                      url: item.logoUrl,
+                      size: 40,
+                      fallbackText:
+                          item.name.isEmpty ? 'N' : item.name.substring(0, 1),
+                      fallbackTextStyle: AppTypography.titleMedium.copyWith(
+                        color: context.colors.primary,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    item.networkUuid.isEmpty
-                        ? 'معرف الشبكة غير متاح'
-                        : item.networkUuid,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                      color: context.colors.onSurfaceVariant,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.titleSmall.copyWith(
+                            color: context.colors.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          item.networkUuid.isEmpty
+                              ? 'معرف الشبكة غير متاح'
+                              : item.networkUuid,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(width: 8),
+        if (isTrashView)
+          PlatformNetworkRowActionsMenu(
+            onRestore: () async => onRestoreRequested?.call(item),
+            canEdit: false,
+            canDelete: false,
+            canRestore: onRestoreRequested != null,
+          )
+        else
+          PlatformNetworkRowActionsMenu(
+            onOpen: () => onOpenRequested?.call(item),
+            onEdit: () async => onEditRequested?.call(item),
+            onDelete: () async => onDeleteRequested?.call(item),
+            canEdit: onEditRequested != null,
+            canDelete: onDeleteRequested != null,
+            canRestore: false,
+          ),
+      ],
     ),
-    width: 260,
+    width: 300,
     allowSorting: true,
     allowFiltering: true,
   );
@@ -233,41 +272,6 @@ class PlatformNetworkDirectoryGridSource
   List<AppDataGridColumn<PlatformNetworkDirectoryEntity>> _buildColumns() => [
     _networkIdentityColumn,
     ..._baseColumns.where((column) => column.name != 'network'),
-    AppDataGridColumn<PlatformNetworkDirectoryEntity>(
-      name: 'actions',
-      label: 'إدارة مباشرة',
-      valueGetter: (item) => item.id,
-      width: 205,
-      allowSorting: false,
-      allowFiltering: false,
-      cellBuilder: (context, item, value) => isTrashView
-          ? PlatformNetworkRowActionsMenu(
-              onRestore: () async => onRestoreRequested?.call(item),
-              canEdit: false,
-              canDelete: false,
-              canRestore: onRestoreRequested != null,
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                PlatformNetworkStatusActionMenu(
-                  network: item,
-                  availableStatuses: onStatusRequested == null
-                      ? const []
-                      : availableTransitionsFor(item),
-                  onStatusChanged: (status, reason) =>
-                      onStatusRequested?.call(item, status, reason),
-                ),
-                PlatformNetworkRowActionsMenu(
-                  onOpen: () => onOpenRequested?.call(item),
-                  onEdit: () async => onEditRequested?.call(item),
-                  onDelete: () async => onDeleteRequested?.call(item),
-                  canEdit: onEditRequested != null,
-                  canDelete: onDeleteRequested != null,
-                  canRestore: false,
-                ),
-              ],
-            ),
-    ),
   ];
+
 }
