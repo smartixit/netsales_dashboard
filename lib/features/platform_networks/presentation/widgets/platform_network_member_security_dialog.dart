@@ -645,9 +645,8 @@ class _BansSection extends StatelessWidget {
                     size: AppButtonSize.small,
                     prefix: const Icon(Icons.gpp_bad_outlined, size: 15),
                     loading: controller.isProcessing.value,
-                    onPressed: controller.isProcessing.value
-                        ? null
-                        : () => _showBanDraft(
+                    onPressed: controller.canBanSelectedUser
+                        ? () => _showBanDraft(
                             context,
                             controller,
                             title: 'حظر حساب عضو الشبكة',
@@ -1041,7 +1040,7 @@ class _NoReadAccessPanel extends StatelessWidget {
                 color: context.colors.onSurfaceVariant,
               ),
             ),
-            if (controller.canBanUser)
+            if (controller.canBanSelectedUser)
               Padding(
                 padding: EdgeInsets.only(top: AppSpacing.md),
                 child: CustomButton.danger(
