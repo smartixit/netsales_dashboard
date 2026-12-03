@@ -24,6 +24,18 @@ class PlatformNetworkDirectoryGridSource
   void Function(PlatformNetworkDirectoryEntity)? onEditRequested;
   void Function(PlatformNetworkDirectoryEntity)? onDeleteRequested;
 
+  void configureActions({
+    required void Function(PlatformNetworkDirectoryEntity, NetworkStatus)?
+        onStatus,
+    required void Function(PlatformNetworkDirectoryEntity)? onEdit,
+    required void Function(PlatformNetworkDirectoryEntity)? onDelete,
+  }) {
+    onStatusRequested = onStatus;
+    onEditRequested = onEdit;
+    onDeleteRequested = onDelete;
+    updateColumns(_buildColumns());
+  }
+
   static final List<AppDataGridColumn<PlatformNetworkDirectoryEntity>>
   _baseColumns = [
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
