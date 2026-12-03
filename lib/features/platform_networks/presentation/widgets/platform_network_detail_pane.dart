@@ -120,15 +120,29 @@ class PlatformNetworkDetailPane extends StatelessWidget {
               ),
             ],
             if (isLoading && network == null)
-              const Expanded(child: Center(child: ForuiCircularProgress()))
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: CustomStateView.loading(
+                    title: 'جارٍ تحميل ملف الشبكة',
+                    subtitle: 'نحمّل بيانات التسجيل والتفاصيل اللازمة للمراجعة.',
+                    presentation: CustomStatePresentation.skeletonOnly,
+                    skeleton: CustomStateSkeleton(
+                      layout: CustomStateSkeletonLayout.list,
+                      itemCount: 5,
+                      cardHeight: 72,
+                      hasLeading: true,
+                      hasTrailing: true,
+                    ),
+                  ),
+                ),
+              )
             else if (network == null)
               const Expanded(
                 child: Center(
-                  child: ForuiAlert(
-                    title: Text('اختر طلباً من قائمة الانتظار'),
-                    subtitle: Text(
-                      'ستظهر هنا وثائق التسجيل وسجل القرار والإجراءات المتاحة لهذا الطلب.',
-                    ),
+                  child: CustomStateView.empty(
+                    title: 'لم يتم اختيار شبكة',
+                    subtitle: 'اختر طلباً من قائمة المراجعة لعرض ملفه واتخاذ القرار المناسب.',
                   ),
                 ),
               )
@@ -340,7 +354,11 @@ class _ReviewDecisionBar extends StatelessWidget {
                 if (canReject) reject,
                 if (isProcessing) ...[
                   SizedBox(height: AppSpacing.sm),
-                  const Center(child: ForuiCircularProgress()),
+                  const CustomStateView.loading(
+                    title: 'جارٍ تنفيذ القرار…',
+                    presentation: CustomStatePresentation.compact,
+                    showLoadingSkeleton: false,
+                  ),
                 ],
               ],
             );
@@ -353,9 +371,10 @@ class _ReviewDecisionBar extends StatelessWidget {
               if (canApprove) Expanded(child: approve),
               if (isProcessing) ...[
                 SizedBox(width: AppSpacing.md),
-                const SizedBox.square(
-                  dimension: 18,
-                  child: ForuiCircularProgress(),
+                const CustomStateView.loading(
+                  title: 'جارٍ التنفيذ…',
+                  presentation: CustomStatePresentation.compact,
+                  showLoadingSkeleton: false,
                 ),
               ],
             ],
