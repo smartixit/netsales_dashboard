@@ -31,11 +31,11 @@ class PlatformNetworkMemberModel extends PlatformNetworkMemberEntity {
       status: JsonParser.string(json['status']),
       statusLabel: JsonParser.string(json['status_label']),
       isOwner: json['is_owner'] == true,
-      userName: JsonParser.string(user['user_full_name'], fallback: 'مستخدم'),
+      userName: JsonParser.nullableString(user['user_full_name']) ?? 'مستخدم',
       phoneNumber: JsonParser.string(user['user_phone_number']),
       email: JsonParser.nullableString(user['user_email']),
       userStatus: JsonParser.string(user['status']),
-      roleName: JsonParser.string(role['role_name'], fallback: 'دور غير معروف'),
+      roleName: JsonParser.nullableString(role['role_name']) ?? 'دور غير معروف',
       roleKey: JsonParser.string(role['role_key']),
       createdAt: JsonParser.nullableString(json['created_at']),
     );
