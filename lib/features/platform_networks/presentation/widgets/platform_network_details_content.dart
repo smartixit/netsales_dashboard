@@ -7,7 +7,12 @@ import 'package:netsales_dashboard/core/themes/app_gradients.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
+import 'package:netsales_dashboard/widgets/indicators/custom_segmented_bar.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_edit_dialog.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
@@ -16,18 +21,21 @@ import 'package:netsales_dashboard/features/platform_networks/presentation/model
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_relationship_history.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_members_panel.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
 
 class PlatformNetworkDetailsContent extends StatelessWidget {
   const PlatformNetworkDetailsContent({
     required this.data,
     required this.callbacks,
     required this.network,
+    required this.memberSecurityController,
     super.key,
   });
 
   final PlatformNetworkDirectoryViewData data;
   final PlatformNetworkDirectoryCallbacks callbacks;
   final PlatformNetworkDirectoryEntity network;
+  final PlatformNetworkMemberSecurityController memberSecurityController;
 
   @override
   Widget build(BuildContext context) {
@@ -44,26 +52,23 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ForuiButton(
-                variant: ForuiButtonVariant.ghost,
-                onPress: callbacks.onBack,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.arrow_forward_rounded, size: 17),
-                    SizedBox(width: 7),
-                    Text('العودة إلى دليل الشبكات'),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.md),
             _NetworkIdentityHero(
               network: network,
               statusPresentation: data.networkStatusPresentation,
             ),
+            if ((data.canChangeNetworkStatus &&
+                    data.gridSource
+                        .availableTransitionsFor(network)
+                        .isNotEmpty) ||
+                data.canEditNetwork ||
+                data.canDeleteNetwork) ...[
+              SizedBox(height: AppSpacing.md),
+              _NetworkDossierCommandBar(
+                data: data,
+                callbacks: callbacks,
+                network: network,
+              ),
+            ],
             if (data.detailErrorMessage != null) ...[
               SizedBox(height: AppSpacing.md),
               ForuiAlert(
@@ -73,10 +78,7 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               ),
             ],
             SizedBox(height: AppSpacing.lg),
-            _NetworkDossierNavigation(
-              data: data,
-              callbacks: callbacks,
-            ),
+            _NetworkDossierNavigation(data: data, callbacks: callbacks),
             SizedBox(height: AppSpacing.lg),
             if (data.selectedTab == PlatformNetworkDetailTab.overview)
               Column(
@@ -123,15 +125,13 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
                 ],
               ),
             if (data.selectedTab == PlatformNetworkDetailTab.relationships)
-              _NetworkRelationshipsPanel(
-                data: data,
-                callbacks: callbacks,
-              ),
+              _NetworkRelationshipsPanel(data: data, callbacks: callbacks),
             if (data.selectedTab == PlatformNetworkDetailTab.members &&
                 data.canViewNetworkMembers)
               PlatformNetworkMembersPanel(
                 data: data,
                 callbacks: callbacks,
+                securityController: memberSecurityController,
               ),
             if ((data.selectedTab == PlatformNetworkDetailTab.agreements ||
                     data.selectedTab == PlatformNetworkDetailTab.events) &&
@@ -164,6 +164,163 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
   }
 }
 
+class _NetworkDossierCommandBar extends StatelessWidget {
+  const _NetworkDossierCommandBar({
+    required this.data,
+    required this.callbacks,
+    required this.network,
+  });
+
+  final PlatformNetworkDirectoryViewData data;
+  final PlatformNetworkDirectoryCallbacks callbacks;
+  final PlatformNetworkDirectoryEntity network;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final availableStatuses = data.canChangeNetworkStatus
+        ? data.gridSource.availableTransitionsFor(network)
+        : const <NetworkStatus>[];
+
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [colors.surfaceContainerLow, colors.surface],
+        ),
+        borderRadius: AppRadius.xlRadius,
+        border: Border.all(color: colors.outlineVariant),
+        boxShadow: AppElevation.level1(context),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 680;
+          final actions = Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (data.canChangeNetworkStatus)
+                PlatformNetworkStatusActionMenu(
+                  network: network,
+                  availableStatuses: availableStatuses,
+                  showStatusBadge: false,
+                  triggerLabel: 'تغيير الحالة',
+                  onStatusChanged: (status, reason) => callbacks
+                      .onNetworkStatusRequested(network, status, reason),
+                ),
+              if (data.canEditNetwork)
+                ForuiButton(
+                  size: .sm,
+                  variant: ForuiButtonVariant.outline,
+                  onPress: () async {
+                    final fields = await showPlatformNetworkEditDialog(
+                      context,
+                      network,
+                    );
+                    if (context.mounted && fields != null) {
+                      callbacks.onNetworkEditRequested(network, fields);
+                    }
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.edit_outlined, size: 15),
+                      SizedBox(width: 6),
+                      Text('تعديل البيانات'),
+                    ],
+                  ),
+                ),
+              if (data.canDeleteNetwork)
+                PlatformNetworkRowActionsMenu(
+                  onDelete: () async {
+                    callbacks.onNetworkDeleteRequested(network);
+                  },
+                  canEdit: false,
+                  canDelete: true,
+                  canRestore: false,
+                ),
+            ],
+          );
+
+          final heading = SizedBox(
+            width: compact ? constraints.maxWidth : 280,
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.10),
+                    borderRadius: AppRadius.mdRadius,
+                  ),
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 17,
+                    color: colors.primary,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'إدارة الشبكة',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'إجراءات دورة الحياة المتاحة حسب صلاحياتك',
+                        style: AppTypography.caption.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                heading,
+                SizedBox(height: AppSpacing.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: actions,
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: heading),
+              SizedBox(width: AppSpacing.md),
+              actions,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _NetworkDossierNavigation extends StatelessWidget {
   const _NetworkDossierNavigation({
     required this.data,
@@ -175,68 +332,54 @@ class _NetworkDossierNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final tabs = <({PlatformNetworkDetailTab value, String label, IconData icon})>[
-      (
-        value: PlatformNetworkDetailTab.overview,
-        label: 'نظرة عامة',
-        icon: Icons.dashboard_outlined,
-      ),
-      (
-        value: PlatformNetworkDetailTab.relationships,
-        label: 'نقاط البيع',
-        icon: Icons.account_tree_outlined,
-      ),
-      if (data.canViewAgreements)
-        (
-          value: PlatformNetworkDetailTab.agreements,
-          label: 'الاتفاقيات',
-          icon: Icons.description_outlined,
-        ),
-      if (data.canViewEvents)
-        (
-          value: PlatformNetworkDetailTab.events,
-          label: 'سجل الأحداث',
-          icon: Icons.history_rounded,
-        ),
-      if (data.canViewNetworkMembers)
-        (
-          value: PlatformNetworkDetailTab.members,
-          label: 'المستخدمون',
-          icon: Icons.groups_2_outlined,
-        ),
-    ];
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: AppRadius.xlRadius,
-        border: Border.all(color: colors.outlineVariant),
-        boxShadow: AppElevation.level1(context),
-      ),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        children: tabs.map((tab) {
-          final selected = data.selectedTab == tab.value;
-          return ForuiButton(
-            size: .sm,
-            variant: selected
-                ? ForuiButtonVariant.primary
-                : ForuiButtonVariant.ghost,
-            onPress: () => callbacks.onDetailTabChanged(tab.value),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(tab.icon, size: 16),
-                SizedBox(width: AppSpacing.xs),
-                Text(tab.label),
-              ],
+    final tabs =
+        <({PlatformNetworkDetailTab value, String label, IconData icon})>[
+          (
+            value: PlatformNetworkDetailTab.overview,
+            label: 'نظرة عامة',
+            icon: Icons.dashboard_outlined,
+          ),
+          (
+            value: PlatformNetworkDetailTab.relationships,
+            label: 'نقاط البيع',
+            icon: Icons.account_tree_outlined,
+          ),
+          if (data.canViewAgreements)
+            (
+              value: PlatformNetworkDetailTab.agreements,
+              label: 'الاتفاقيات',
+              icon: Icons.description_outlined,
             ),
-          );
-        }).toList(growable: false),
-      ),
+          if (data.canViewEvents)
+            (
+              value: PlatformNetworkDetailTab.events,
+              label: 'سجل الأحداث',
+              icon: Icons.history_rounded,
+            ),
+          if (data.canViewNetworkMembers)
+            (
+              value: PlatformNetworkDetailTab.members,
+              label: 'المستخدمون',
+              icon: Icons.groups_2_outlined,
+            ),
+        ];
+
+    final selectedIndex = tabs.indexWhere(
+      (tab) => tab.value == data.selectedTab,
+    );
+
+    return CustomSegmentedBar(
+      selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+      compact: true,
+      items: [
+        for (final tab in tabs)
+          CustomSegmentItem(label: tab.label, icon: tab.icon),
+      ],
+      onSegmentChanged: (index) {
+        if (index >= 0 && index < tabs.length) {
+          callbacks.onDetailTabChanged(tabs[index].value);
+        }
+      },
     );
   }
 }
@@ -348,7 +491,9 @@ class _NetworkIdentityHero extends StatelessWidget {
                             statusPresentation,
                             isCompact: false,
                             showDot: true,
-                            backgroundColor: Colors.white.withValues(alpha: 0.12),
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.12,
+                            ),
                             foregroundColor: Colors.white,
                             borderColor: Colors.white.withValues(alpha: 0.28),
                           ),
@@ -658,8 +803,19 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
             SizedBox(height: AppSpacing.lg),
             if (data.isLoadingRelationships && data.relationships.isEmpty)
               const Padding(
-                padding: EdgeInsets.all(28),
-                child: Center(child: ForuiCircularProgress()),
+                padding: EdgeInsets.all(20),
+                child: CustomStateView.loading(
+                  title: 'جارٍ تحميل علاقات الشبكة',
+                  subtitle: 'نسترجع نقاط البيع والارتباطات التجارية المرتبطة بهذه الشبكة.',
+                  presentation: CustomStatePresentation.skeletonOnly,
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 4,
+                    cardHeight: 76,
+                    hasLeading: true,
+                    hasTrailing: true,
+                  ),
+                ),
               )
             else if (data.detailErrorMessage != null &&
                 data.relationships.isEmpty)
@@ -686,11 +842,10 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
                 ],
               )
             else if (data.relationships.isEmpty)
-              const ForuiAlert(
-                title: Text('لا توجد نقاط بيع مرتبطة'),
-                subtitle: Text(
-                  'لم يُرجع الخادم أي علاقة نشطة أو محفوظة لهذه الشبكة.',
-                ),
+              const CustomStateView.notFound(
+                title: 'لا توجد نقاط بيع مرتبطة',
+                subtitle:
+                    'لم يُرجع الخادم أي علاقة نشطة أو محفوظة لهذه الشبكة.',
               )
             else
               Column(
@@ -700,8 +855,8 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: AppSpacing.sm),
                         child: _RelationshipTile(
                           relationship: relationship,
-                          selected: relationship.id ==
-                              data.selectedRelationship?.id,
+                          selected:
+                              relationship.id == data.selectedRelationship?.id,
                           onTap: () =>
                               callbacks.onSelectRelationship(relationship),
                         ),
@@ -833,7 +988,7 @@ class _RelationshipTile extends StatelessWidget {
               ),
               SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_left_rounded,
+                Icons.chevron_right_rounded,
                 size: 18,
                 color: colors.onSurfaceVariant,
               ),
@@ -857,9 +1012,7 @@ class _SectionIcon extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: AppGradients.accentSoft(context, context.colors.primary),
       borderRadius: AppRadius.mdRadius,
-      border: Border.all(
-        color: context.colors.primary.withValues(alpha: 0.17),
-      ),
+      border: Border.all(color: context.colors.primary.withValues(alpha: 0.17)),
     ),
     alignment: Alignment.center,
     child: Icon(icon, size: 19, color: context.colors.primary),

@@ -4,14 +4,26 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_event_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_directory_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 
 class PlatformNetworkDirectoryRepositoryImpl implements PlatformNetworkDirectoryRepository {
   const PlatformNetworkDirectoryRepositoryImpl(this._remote);
   final PlatformNetworkDirectoryRemoteDataSource _remote;
 
   @override
-  Future<PlatformNetworkDirectoryPageEntity> getNetworks({String? cursor, String? search, String? status}) =>
-      _remote.getNetworks(cursor: cursor, search: search, status: status);
+  Future<PlatformNetworkDirectoryPageEntity> getNetworks({
+    String? cursor,
+    String? search,
+    String? status,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
+  }) => _remote.getNetworks(
+    cursor: cursor,
+    search: search,
+    status: status,
+    columnFilters: columnFilters,
+    sorts: sorts,
+  );
 
   @override
   Future<PlatformNetworkRelationshipsPageEntity> getRelationships({required int networkId, String? cursor}) =>

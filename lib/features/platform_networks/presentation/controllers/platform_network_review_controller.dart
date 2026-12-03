@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_query_mapper.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_review_grid_source.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_pending_networks_use_case.dart';
@@ -48,7 +52,13 @@ class PlatformNetworkReviewController extends GetxController {
       TextEditingController();
   final RxString rejectionReason = ''.obs;
   final RxString searchQuery = ''.obs;
+  final TextEditingController searchController = TextEditingController();
+  final List<PlatformNetworkGridFilter> _columnFilters = [];
+  final List<PlatformNetworkGridSort> _sorts = [];
   late final Worker _searchWorker;
+
+  late final PlatformNetworkReviewGridSource gridSource =
+      PlatformNetworkReviewGridSource();
 
   int _queueGeneration = 0;
   int _detailGeneration = 0;
@@ -83,8 +93,78 @@ class PlatformNetworkReviewController extends GetxController {
   }
 
   void updateSearchQuery(String value) {
+    if (searchQuery.value == value) return;
     searchQuery.value = value;
+    if (searchController.text != value) {
+      searchController.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    errorMessage.value = null;
+    _currentCursor = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    isQueueLoading.value = true;
   }
+
+  void onGridSortRequested(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) {
+    final updatedSorts = PlatformNetworkGridQueryMapper.updateSorts(
+      current: _sorts,
+      next: next,
+      previous: previous,
+    );
+    _sorts
+      ..clear()
+      ..addAll(updatedSorts);
+    _reloadQueueFromFirstPage();
+  }
+
+  void onGridFilterRequested(DataGridFilterChangeDetails details) {
+    final updatedFilters =
+        PlatformNetworkGridQueryMapper.replaceColumnFilters(
+          current: _columnFilters,
+          details: details,
+        );
+    _columnFilters
+      ..clear()
+      ..addAll(updatedFilters);
+    _reloadQueueFromFirstPage();
+  }
+
+  void _reloadQueueFromFirstPage() {
+    _currentCursor = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    isQueueLoading.value = true;
+    errorMessage.value = null;
+    _queueGeneration++;
+    unawaited(loadPendingNetworks());
+  }
+
+  void toggleGridColumnVisibility(String name) {
+    final columns = gridSource.columns;
+    final index = columns.indexWhere((column) => column.name == name);
+    if (index < 0 || name == 'network') return;
+
+    final target = columns[index];
+    final visibleCount = columns.where((column) => column.visible).length;
+    if (target.visible && visibleCount <= 1) return;
+
+    gridSource.updateColumns([
+      for (final column in columns)
+        if (column.name == name)
+          column.copyWith(visible: !column.visible)
+        else
+          column,
+    ]);
+    gridSource.commitColumnLayout();
+  }
+
+  void commitGridColumnLayout() => gridSource.commitColumnLayout();
 
   Future<void> loadPendingNetworks({String? cursor}) async {
     if (!canView) {
@@ -100,10 +180,13 @@ class PlatformNetworkReviewController extends GetxController {
       final page = await _getPendingNetworks.execute(
         cursor: cursor,
         search: searchQuery.value.trim().isEmpty ? null : searchQuery.value.trim(),
+        columnFilters: List.unmodifiable(_columnFilters),
+        sorts: List.unmodifiable(_sorts),
       );
       if (isClosed || generation != _queueGeneration) return;
 
       pendingNetworks.assignAll(page.items);
+      gridSource.replaceRows(page.items);
       hasLoadedQueue.value = true;
       nextCursor.value = page.nextCursor;
       previousCursor.value = page.previousCursor;
@@ -252,6 +335,8 @@ class PlatformNetworkReviewController extends GetxController {
     _detailGeneration++;
     _searchWorker.dispose();
     rejectionReasonController.dispose();
+    searchController.dispose();
+    gridSource.disposeColumnLayoutNotifier();
     super.onClose();
   }
 }

@@ -37,12 +37,24 @@ class PlatformNetworkDirectoryGridSource
     required void Function(PlatformNetworkDirectoryEntity)? onRestore,
     required bool trashView,
   }) {
+    final actionVisibilityChanged =
+        (onOpenRequested == null) != (onOpen == null) ||
+        (onStatusRequested == null) != (onStatus == null) ||
+        (onEditRequested == null) != (onEdit == null) ||
+        (onDeleteRequested == null) != (onDelete == null) ||
+        (onRestoreRequested == null) != (onRestore == null) ||
+        isTrashView != trashView;
+
     onOpenRequested = onOpen;
     onStatusRequested = onStatus;
     onEditRequested = onEdit;
     onDeleteRequested = onDelete;
     onRestoreRequested = onRestore;
     isTrashView = trashView;
+
+    // Permissions and trash mode can be hydrated after the grid has built its
+    // row widgets. Refresh those rows when the visible actions actually change.
+    if (actionVisibilityChanged) notifyDataSourceListeners();
   }
 
   List<NetworkStatus> availableTransitionsFor(
@@ -97,7 +109,9 @@ class PlatformNetworkDirectoryGridSource
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  item.networkUuid.isEmpty ? 'معرف الشبكة غير متاح' : item.networkUuid,
+                  item.networkUuid.isEmpty
+                      ? 'معرف الشبكة غير متاح'
+                      : item.networkUuid,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
@@ -110,24 +124,24 @@ class PlatformNetworkDirectoryGridSource
         ],
       ),
       width: 260,
-      allowSorting: false,
-      allowFiltering: false,
+      allowSorting: true,
+      allowFiltering: true,
     ),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'owner',
       label: 'المالك',
       valueGetter: (item) => item.holderName ?? '—',
       width: 170,
-      allowSorting: false,
-      allowFiltering: false,
+      allowSorting: true,
+      allowFiltering: true,
     ),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'phone',
       label: 'رقم التواصل',
       valueGetter: (item) => item.phoneNumber ?? '—',
       width: 145,
-      allowSorting: false,
-      allowFiltering: false,
+      allowSorting: true,
+      allowFiltering: true,
     ),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'location',
@@ -135,8 +149,8 @@ class PlatformNetworkDirectoryGridSource
       valueGetter: (item) =>
           item.locationLabel.isEmpty ? '—' : item.locationLabel,
       width: 220,
-      allowSorting: false,
-      allowFiltering: false,
+      allowSorting: true,
+      allowFiltering: true,
     ),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'status',
@@ -151,56 +165,151 @@ class PlatformNetworkDirectoryGridSource
         showDot: true,
       ),
       width: 140,
-      allowSorting: false,
-      allowFiltering: false,
+      allowSorting: true,
+      allowFiltering: true,
     ),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'created',
       label: 'تاريخ التسجيل',
       valueGetter: (item) => item.createdAt ?? '—',
       width: 170,
-      allowSorting: false,
-      allowFiltering: false,
+      allowSorting: true,
+      allowFiltering: true,
     ),
   ];
 
-  List<AppDataGridColumn<PlatformNetworkDirectoryEntity>> _buildColumns() => [
-    ..._baseColumns,
-    AppDataGridColumn<PlatformNetworkDirectoryEntity>(
-      name: 'actions',
-      label: 'إدارة مباشرة',
-      valueGetter: (item) => item.id,
-      width: 205,
-      allowSorting: false,
-      allowFiltering: false,
-      cellBuilder: (context, item, value) => isTrashView
-          ? PlatformNetworkRowActionsMenu(
-              onRestore: () async => onRestoreRequested?.call(item),
-              canEdit: false,
-              canDelete: false,
-              canRestore: onRestoreRequested != null,
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                PlatformNetworkStatusActionMenu(
-                  network: item,
-                  availableStatuses: onStatusRequested == null
-                      ? const []
-                      : availableTransitionsFor(item),
-                  onStatusChanged: (status, reason) =>
-                      onStatusRequested?.call(item, status, reason),
-                ),
-                PlatformNetworkRowActionsMenu(
-                  onOpen: () => onOpenRequested?.call(item),
-                  onEdit: () async => onEditRequested?.call(item),
-                  onDelete: () async => onDeleteRequested?.call(item),
-                  canEdit: onEditRequested != null,
-                  canDelete: onDeleteRequested != null,
-                  canRestore: false,
-                ),
-              ],
+  AppDataGridColumn<PlatformNetworkDirectoryEntity>
+  get _networkIdentityColumn => AppDataGridColumn<PlatformNetworkDirectoryEntity>(
+    name: 'network',
+    label: 'الشبكة',
+    valueGetter: (item) => item.name,
+    cellBuilder: (context, item, value) => Row(
+      children: [
+        Expanded(
+          child: MouseRegion(
+            cursor: onOpenRequested == null
+                ? MouseCursor.defer
+                : SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onOpenRequested == null
+                  ? null
+                  : () => onOpenRequested!.call(item),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(11),
+                    child: CustomCachedImage.logo(
+                      url: item.logoUrl,
+                      size: 40,
+                      fallbackText:
+                          item.name.isEmpty ? 'N' : item.name.substring(0, 1),
+                      fallbackTextStyle: AppTypography.titleMedium.copyWith(
+                        color: context.colors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.titleSmall.copyWith(
+                            color: context.colors.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          item.networkUuid.isEmpty
+                              ? 'معرف الشبكة غير متاح'
+                              : item.networkUuid,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        if (isTrashView)
+          PlatformNetworkRowActionsMenu(
+            onRestore: () async => onRestoreRequested?.call(item),
+            canEdit: false,
+            canDelete: false,
+            canRestore: onRestoreRequested != null,
+          )
+        else
+          PlatformNetworkRowActionsMenu(
+            onOpen: onOpenRequested == null
+                ? null
+                : () => onOpenRequested!.call(item),
+            onEdit: onEditRequested == null
+                ? null
+                : () async => onEditRequested!.call(item),
+            onDelete: onDeleteRequested == null
+                ? null
+                : () async => onDeleteRequested!.call(item),
+            canEdit: onEditRequested != null,
+            canDelete: onDeleteRequested != null,
+            canRestore: false,
+          ),
+      ],
     ),
+    width: 300,
+    allowSorting: true,
+    allowFiltering: true,
+  );
+
+  AppDataGridColumn<PlatformNetworkDirectoryEntity> get _statusColumn =>
+      AppDataGridColumn<PlatformNetworkDirectoryEntity>(
+        name: 'status',
+        label: 'الحالة',
+        valueGetter: (item) => item.statusLabel,
+        cellBuilder: (context, item, value) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomStatusBadge.fromPresentation(
+              EnumPresentationRegistry.resolveNetworkStatus(
+                NetworkStatus.fromWire(item.status),
+                serverLabel: item.statusLabel,
+              ),
+              isCompact: true,
+              showDot: true,
+            ),
+            const SizedBox(width: 8),
+            PlatformNetworkStatusActionMenu(
+              network: item,
+              availableStatuses: onStatusRequested == null
+                  ? const []
+                  : availableTransitionsFor(item),
+              onStatusChanged: (status, reason) =>
+                  onStatusRequested?.call(item, status, reason),
+              showStatusBadge: false,
+            ),
+          ],
+        ),
+        width: 205,
+        allowSorting: true,
+        allowFiltering: true,
+      );
+
+  List<AppDataGridColumn<PlatformNetworkDirectoryEntity>> _buildColumns() => [
+    _networkIdentityColumn,
+    ..._baseColumns
+        .where((column) => column.name != 'network')
+        .map((column) => column.name == 'status' ? _statusColumn : column),
   ];
+
 }

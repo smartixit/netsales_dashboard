@@ -9,7 +9,6 @@ import 'package:netsales_dashboard/core/routing/middlewares/platform_network_dir
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/bindings/platform_dashboard_binding.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/screens/platform_dashboard_screen.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/bindings/platform_network_directory_route_binding.dart';
-import 'package:netsales_dashboard/features/platform_networks/presentation/screens/platform_network_directory_screen.dart';
 import 'package:netsales_dashboard/core/services/session_service.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/forgot_password_binding.dart';
 import 'package:netsales_dashboard/features/auth/presentation/bindings/login_binding.dart';
@@ -117,7 +116,7 @@ abstract final class AppPages {
 
     GetPage(
       name: AppRoutes.platformNetworks,
-      page: () => const PlatformNetworkDirectoryScreen(),
+      page: () => const PlatformDashboardScreen(),
       binding: PlatformNetworkDirectoryRouteBinding(),
       transition: Transition.noTransition,
       middlewares: [

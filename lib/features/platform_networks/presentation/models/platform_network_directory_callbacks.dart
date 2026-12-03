@@ -10,12 +10,20 @@ class PlatformNetworkDirectoryCallbacks {
   const PlatformNetworkDirectoryCallbacks({
     required this.onSearchChanged,
     required this.onStatusChanged,
+    required this.onSortRequested,
+    required this.onFilterRequested,
+    required this.onSelectionChanged,
+    required this.onClearSelection,
+    required this.onBulkStatusRequested,
+    required this.onBulkDeleteRequested,
+    required this.onBulkRestoreRequested,
     required this.onClearFilters,
     required this.onRefresh,
     required this.onRetry,
     required this.onPreviousPage,
     required this.onNextPage,
-    required this.onNetworkCellTap,
+    required this.onColumnVisibilityChanged,
+    required this.onColumnsReordered,
     required this.onOpenNetwork,
     required this.onBack,
     required this.onOpenTrash,
@@ -45,14 +53,29 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onRemoveMember,
   });
 
-  final ValueChanged<TextEditingValue> onSearchChanged;
+  final ValueChanged<String> onSearchChanged;
   final ValueChanged<String?> onStatusChanged;
+  final void Function(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) onSortRequested;
+  final ValueChanged<DataGridFilterChangeDetails> onFilterRequested;
+  final void Function(
+    List<PlatformNetworkDirectoryEntity> selected,
+    List<PlatformNetworkDirectoryEntity> deselected,
+  ) onSelectionChanged;
+  final VoidCallback onClearSelection;
+  final void Function(NetworkStatus status, String reason)
+      onBulkStatusRequested;
+  final VoidCallback onBulkDeleteRequested;
+  final VoidCallback onBulkRestoreRequested;
   final VoidCallback onClearFilters;
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
   final Future<void> Function() onPreviousPage;
   final Future<void> Function() onNextPage;
-  final DataGridCellTapCallback onNetworkCellTap;
+  final ValueChanged<String> onColumnVisibilityChanged;
+  final VoidCallback onColumnsReordered;
   final ValueChanged<PlatformNetworkDirectoryEntity> onOpenNetwork;
   final VoidCallback onBack;
   final VoidCallback onOpenTrash;

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show TextEditingValue;
+import 'package:flutter/widgets.dart' show ScrollController, TextEditingController;
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
@@ -20,12 +21,16 @@ class PlatformNetworkDirectoryViewData {
     required this.selectedNetwork,
     required this.networkStatusPresentation,
     required this.searchInput,
+    required this.searchController,
     required this.statusFilter,
+    required this.statusFilterScrollController,
+    required this.membersStatusScrollController,
     required this.currentPageCount,
     required this.activeOnPage,
     required this.pendingOnPage,
     required this.rejectedOnPage,
     required this.gridSource,
+    required this.selectedNetworks,
     required this.isLoading,
     required this.isEmpty,
     required this.errorMessage,
@@ -68,6 +73,7 @@ class PlatformNetworkDirectoryViewData {
     required this.canChangeMemberRoles,
     required this.canChangeMemberStatus,
     required this.canRemoveNetworkMembers,
+    required this.canViewMemberSecurity,
     required this.selectedHistoryTabIndex,
   });
 
@@ -79,7 +85,10 @@ class PlatformNetworkDirectoryViewData {
   final PlatformNetworkDirectoryEntity? selectedNetwork;
   final EnumPresentation networkStatusPresentation;
   final TextEditingValue searchInput;
+  final TextEditingController searchController;
   final String? statusFilter;
+  final ScrollController statusFilterScrollController;
+  final ScrollController membersStatusScrollController;
 
   /// Counts are deliberately scoped to the loaded cursor page. The API does
   /// not expose a total-count aggregate on this endpoint.
@@ -89,6 +98,7 @@ class PlatformNetworkDirectoryViewData {
   final int rejectedOnPage;
 
   final PlatformNetworkDirectoryGridSource gridSource;
+  final List<PlatformNetworkDirectoryEntity> selectedNetworks;
   final bool isLoading;
   final bool isEmpty;
   final String? errorMessage;
@@ -131,6 +141,7 @@ class PlatformNetworkDirectoryViewData {
   final bool canChangeMemberRoles;
   final bool canChangeMemberStatus;
   final bool canRemoveNetworkMembers;
+  final bool canViewMemberSecurity;
 
   final int selectedHistoryTabIndex;
 }

@@ -5,6 +5,7 @@ import 'package:netsales_dashboard/core/services/api_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_review_remote_data_source.dart';
 import 'package:netsales_dashboard/features/platform_networks/data/models/platform_network_review_model.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 
 class PlatformNetworkReviewRemoteDataSourceImpl
     implements PlatformNetworkReviewRemoteDataSource {
@@ -14,6 +15,8 @@ class PlatformNetworkReviewRemoteDataSourceImpl
   Future<PlatformNetworkReviewPageEntity> getPendingNetworks({
     String? cursor,
     String? search,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
   }) async {
     final response = await ApiService.instance
         .getList<PlatformNetworkReviewModel>(
@@ -21,6 +24,10 @@ class PlatformNetworkReviewRemoteDataSourceImpl
           queryParameters: {
             'status': 'PENDING',
             if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+            if (columnFilters.isNotEmpty)
+              'column_filters': [for (final filter in columnFilters) filter.toQueryMap()],
+            if (sorts.isNotEmpty)
+              'sorts': [for (final sort in sorts) sort.toQueryMap()],
           },
           cursor: cursor,
           perPage: 25,

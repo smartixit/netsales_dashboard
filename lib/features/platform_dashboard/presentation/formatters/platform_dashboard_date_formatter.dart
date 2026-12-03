@@ -18,16 +18,12 @@ abstract final class PlatformDashboardDateFormatter {
       final day = dateTimeMatch.group(3)!;
       final hour = dateTimeMatch.group(4)!;
       final minute = dateTimeMatch.group(5)!;
-      return day + '/' + month + '/' + year + ' ' + hour + ':' + minute;
+      return '$day/$month/$year $hour:$minute';
     }
 
     final dateMatch = _isoDate.firstMatch(value);
     if (dateMatch != null) {
-      return dateMatch.group(3)! +
-          '/' +
-          dateMatch.group(2)! +
-          '/' +
-          dateMatch.group(1)!;
+      return '${dateMatch.group(3)!}/${dateMatch.group(2)!}/${dateMatch.group(1)!}';
     }
 
     return value;

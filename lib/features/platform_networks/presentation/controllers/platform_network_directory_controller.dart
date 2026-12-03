@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show TextEditingValue;
+import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
+import 'package:flutter/widgets.dart' show ScrollController, TextEditingController;
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
@@ -13,12 +14,14 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/manage_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_agreements_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_directory_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_relationships_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_history_item_view_data.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_query_mapper.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_directory_grid_source.dart';
@@ -49,6 +52,10 @@ class PlatformNetworkDirectoryController extends GetxController {
       PlatformNetworkDetailTab.overview.obs;
   final RxList<PlatformNetworkDirectoryEntity> networks =
       <PlatformNetworkDirectoryEntity>[].obs;
+  final RxList<PlatformNetworkDirectoryEntity> selectedNetworks =
+      <PlatformNetworkDirectoryEntity>[].obs;
+  final List<PlatformNetworkGridFilter> _columnFilters = [];
+  final List<PlatformNetworkGridSort> _sorts = [];
   final RxList<PlatformNetworkRelationshipEntity> relationships =
       <PlatformNetworkRelationshipEntity>[].obs;
   final RxList<PlatformNetworkAgreementEntity> agreements =
@@ -77,6 +84,9 @@ class PlatformNetworkDirectoryController extends GetxController {
   final Rxn<PlatformNetworkRelationshipEntity> selectedRelationship = Rxn();
   final RxString search = ''.obs;
   final Rx<TextEditingValue> searchInput = TextEditingValue.empty.obs;
+  final TextEditingController searchController = TextEditingController();
+  final ScrollController statusFilterScrollController = ScrollController();
+  final ScrollController membersStatusScrollController = ScrollController();
   final RxnString status = RxnString();
   final RxnString nextCursor = RxnString();
   final RxnString previousCursor = RxnString();
@@ -125,6 +135,14 @@ class PlatformNetworkDirectoryController extends GetxController {
       _permissionService.canPlatform(AppPermissions.networkMembersPlatformChangeStatus);
   bool get canRemoveNetworkMembers =>
       _permissionService.canPlatform(AppPermissions.networkMembersPlatformDelete);
+  bool get canViewMemberSecurity =>
+      _permissionService.canPlatform(AppPermissions.authViewSessions) ||
+      _permissionService.canPlatform(AppPermissions.authViewDevices) ||
+      _permissionService.canPlatform(AppPermissions.authBanUser) ||
+      _permissionService.canPlatform(AppPermissions.authBanDevice) ||
+      _permissionService.canPlatform(AppPermissions.authUnbanUser) ||
+      _permissionService.canPlatform(AppPermissions.authUnbanDevice) ||
+      _permissionService.canPlatform(AppPermissions.authTerminateSession);
 
   List<NetworkStatus> statusTransitionsFor(String rawStatus) {
     if (!canChangeNetworkStatus) return const [];
@@ -190,12 +208,16 @@ class PlatformNetworkDirectoryController extends GetxController {
         selectedNetwork: selectedNetwork.value,
         networkStatusPresentation: _selectedNetworkStatusPresentation,
         searchInput: searchInput.value,
+        searchController: searchController,
         statusFilter: status.value,
+        statusFilterScrollController: statusFilterScrollController,
+        membersStatusScrollController: membersStatusScrollController,
         currentPageCount: currentPageCount,
         activeOnPage: activeOnPage,
         pendingOnPage: pendingOnPage,
         rejectedOnPage: rejectedOnPage,
         gridSource: gridSource,
+        selectedNetworks: selectedNetworks.toList(growable: false),
         isLoading: isLoading.value,
         isEmpty: networks.isEmpty,
         errorMessage: errorMessage.value,
@@ -240,18 +262,28 @@ class PlatformNetworkDirectoryController extends GetxController {
         canChangeMemberRoles: canChangeMemberRoles,
         canChangeMemberStatus: canChangeMemberStatus,
         canRemoveNetworkMembers: canRemoveNetworkMembers,
+        canViewMemberSecurity: canViewMemberSecurity,
       );
 
   PlatformNetworkDirectoryCallbacks get viewCallbacks =>
       PlatformNetworkDirectoryCallbacks(
-        onSearchChanged: onSearchChanged,
+        onSearchChanged: onGridSearchChanged,
         onStatusChanged: onStatusChanged,
+        onSortRequested: onGridSortRequested,
+        onFilterRequested: onGridFilterRequested,
+        onSelectionChanged: onGridSelectionChanged,
+        onClearSelection: clearSelectedNetworks,
+        onBulkStatusRequested: (status, reason) =>
+            unawaited(bulkUpdateSelectedNetworkStatus(status, reason)),
+        onBulkDeleteRequested: () => unawaited(bulkDeleteSelectedNetworks()),
+        onBulkRestoreRequested: () => unawaited(bulkRestoreSelectedNetworks()),
         onClearFilters: clearFilters,
         onRefresh: refresh,
         onRetry: () => unawaited(loadNetworks()),
         onPreviousPage: loadPreviousPage,
         onNextPage: loadNextPage,
-        onNetworkCellTap: handleNetworkCellTap,
+        onColumnVisibilityChanged: toggleColumnVisibility,
+        onColumnsReordered: commitGridColumnLayout,
         onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
         onOpenTrash: openTrash,
@@ -293,6 +325,169 @@ class PlatformNetworkDirectoryController extends GetxController {
   late final PlatformNetworkDirectoryGridSource gridSource =
       PlatformNetworkDirectoryGridSource();
 
+  void toggleColumnVisibility(String name) {
+    final columns = gridSource.columns;
+    final index = columns.indexWhere((column) => column.name == name);
+    if (index < 0 || name == 'network' || name == 'status') return;
+
+    final target = columns[index];
+    final visibleCount = columns.where((column) => column.visible).length;
+    if (target.visible && visibleCount <= 1) return;
+
+    gridSource.updateColumns([
+      for (final column in columns)
+        if (column.name == name)
+          column.copyWith(visible: !column.visible)
+        else
+          column,
+    ]);
+    gridSource.commitColumnLayout();
+  }
+
+  void commitGridColumnLayout() => gridSource.commitColumnLayout();
+
+  void onGridSelectionChanged(
+    List<PlatformNetworkDirectoryEntity> selected,
+    List<PlatformNetworkDirectoryEntity> deselected,
+  ) {
+    final removedIds = deselected.map((network) => network.id).toSet();
+    selectedNetworks.removeWhere((network) => removedIds.contains(network.id));
+    final selectedIds = selectedNetworks.map((network) => network.id).toSet();
+    for (final network in selected) {
+      if (selectedIds.add(network.id)) selectedNetworks.add(network);
+    }
+  }
+
+  void clearSelectedNetworks() => selectedNetworks.clear();
+
+  List<NetworkStatus> get commonBulkStatusTransitions {
+    if (selectedNetworks.isEmpty || !canChangeNetworkStatus || isTrashView.value) {
+      return const [];
+    }
+    return NetworkStatus.values.where((target) {
+      if (!target.isKnown) return false;
+      return selectedNetworks.every(
+        (network) => statusTransitionsFor(network.status).contains(target),
+      );
+    }).toList(growable: false);
+  }
+
+  Future<void> bulkUpdateSelectedNetworkStatus(
+    NetworkStatus target,
+    String reason,
+  ) async {
+    final useCase = _manageNetwork;
+    final selected = selectedNetworks.toList(growable: false);
+    if (useCase == null ||
+        !canChangeNetworkStatus ||
+        selected.isEmpty ||
+        isTrashView.value ||
+        reason.trim().length < 3 ||
+        !selected.every(
+          (network) => statusTransitionsFor(network.status).contains(target),
+        ) ||
+        isProcessingManagement.value) {
+      return;
+    }
+    final ids = selected.map((network) => network.id).toList(growable: false);
+    await _runManagementOperation(() async {
+      final result = await useCase.bulkSetNetworkStatus(
+        networkIds: ids,
+        status: target.wireValue,
+        reason: reason.trim(),
+      );
+      selectedNetworks.clear();
+      membersOperationMessage.value = result.message;
+      await loadNetworks(cursor: _currentCursor);
+    });
+  }
+
+  Future<void> bulkDeleteSelectedNetworks() async {
+    final useCase = _manageNetwork;
+    final selected = selectedNetworks.toList(growable: false);
+    if (useCase == null ||
+        !canDeleteNetwork ||
+        isTrashView.value ||
+        selected.isEmpty ||
+        isProcessingManagement.value) {
+      return;
+    }
+    final ids = selected.map((network) => network.id).toList(growable: false);
+    await _runManagementOperation(() async {
+      final result = await useCase.bulkDeleteNetworks(ids);
+      selectedNetworks.clear();
+      membersOperationMessage.value = result.message;
+      await loadNetworks(cursor: _currentCursor);
+      if (networks.isEmpty && _currentCursor != null) {
+        await loadNetworks();
+      }
+    });
+  }
+
+  Future<void> bulkRestoreSelectedNetworks() async {
+    final useCase = _manageNetwork;
+    final selected = selectedNetworks.toList(growable: false);
+    if (useCase == null ||
+        !canRestoreNetwork ||
+        !isTrashView.value ||
+        selected.isEmpty ||
+        isProcessingManagement.value) {
+      return;
+    }
+    final ids = selected.map((network) => network.id).toList(growable: false);
+    await _runManagementOperation(() async {
+      final result = await useCase.bulkRestoreNetworks(ids);
+      selectedNetworks.clear();
+      membersOperationMessage.value = result.message;
+      await loadTrashedNetworks(cursor: _currentCursor);
+      if (networks.isEmpty && _currentCursor != null) {
+        await loadTrashedNetworks();
+      }
+    });
+  }
+
+  void onGridSortRequested(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) {
+    final updatedSorts = PlatformNetworkGridQueryMapper.updateSorts(
+      current: _sorts,
+      next: next,
+      previous: previous,
+    );
+    _sorts
+      ..clear()
+      ..addAll(updatedSorts);
+    _reloadFromFirstPage();
+  }
+
+  void onGridFilterRequested(DataGridFilterChangeDetails details) {
+    final updatedFilters =
+        PlatformNetworkGridQueryMapper.replaceColumnFilters(
+          current: _columnFilters,
+          details: details,
+        );
+    _columnFilters
+      ..clear()
+      ..addAll(updatedFilters);
+    _reloadFromFirstPage();
+  }
+
+  void _reloadFromFirstPage() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
+    _currentCursor = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    selectedNetworks.clear();
+    _requestGeneration++;
+    isLoading.value = true;
+    errorMessage.value = null;
+    unawaited(
+      isTrashView.value ? loadTrashedNetworks() : loadNetworks(),
+    );
+  }
+
   Future<void> loadNetworks({String? cursor}) async {
     if (isTrashView.value) return loadTrashedNetworks(cursor: cursor);
     if (!canViewNetworks || isClosed) return;
@@ -308,6 +503,8 @@ class PlatformNetworkDirectoryController extends GetxController {
         cursor: cursor,
         search: search.value.trim().isEmpty ? null : search.value.trim(),
         status: status.value,
+        columnFilters: List.unmodifiable(_columnFilters),
+        sorts: List.unmodifiable(_sorts),
       );
       if (isClosed || generation != _requestGeneration) return;
       networks.assignAll(page.items);
@@ -342,6 +539,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   void openTrash() {
     if (!canViewTrash || isLoading.value) return;
     isTrashView.value = true;
+    selectedNetworks.clear();
     status.value = null;
     _currentCursor = null;
     networks.clear();
@@ -354,6 +552,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   void exitTrash() {
     if (!isTrashView.value) return;
     isTrashView.value = false;
+    selectedNetworks.clear();
     _currentCursor = null;
     networks.clear();
     gridSource.replaceRows(const []);
@@ -376,6 +575,8 @@ class PlatformNetworkDirectoryController extends GetxController {
       final page = await useCase.getTrashedNetworks(
         cursor: cursor,
         search: search.value.trim().isEmpty ? null : search.value.trim(),
+        columnFilters: List.unmodifiable(_columnFilters),
+        sorts: List.unmodifiable(_sorts),
       );
       if (isClosed || generation != _requestGeneration || !isTrashView.value) {
         return;
@@ -421,12 +622,27 @@ class PlatformNetworkDirectoryController extends GetxController {
     _searchDebounce = null;
     search.value = '';
     searchInput.value = TextEditingValue.empty;
+    searchController.clear();
     status.value = null;
+    _columnFilters.clear();
+    _sorts.clear();
+    selectedNetworks.clear();
     nextCursor.value = null;
     previousCursor.value = null;
     _currentCursor = null;
     _requestGeneration++;
+    errorMessage.value = null;
+    isLoading.value = true;
     unawaited(loadNetworks());
+  }
+
+  void onGridSearchChanged(String value) {
+    onSearchChanged(
+      TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      ),
+    );
   }
 
   void onSearchChanged(TextEditingValue value) {
@@ -434,6 +650,9 @@ class PlatformNetworkDirectoryController extends GetxController {
     if (search.value == value.text) return;
 
     search.value = value.text;
+    selectedNetworks.clear();
+    errorMessage.value = null;
+    isLoading.value = true;
     nextCursor.value = null;
     previousCursor.value = null;
     _currentCursor = null;
@@ -443,14 +662,6 @@ class PlatformNetworkDirectoryController extends GetxController {
       AppMotion.searchDebounce,
       () => unawaited(loadNetworks()),
     );
-  }
-
-  void handleNetworkCellTap(DataGridCellTapDetails details) {
-    final dataRowIndex = details.rowColumnIndex.rowIndex - 1;
-    if (dataRowIndex < 0 || dataRowIndex >= gridSource.rows.length) return;
-
-    final network = gridSource.itemForRow(gridSource.rows[dataRowIndex]);
-    if (network != null) unawaited(openNetwork(network));
   }
 
   void selectHistoryTab(int index) {
@@ -485,12 +696,15 @@ class PlatformNetworkDirectoryController extends GetxController {
     if (status.value == value) return;
 
     status.value = value;
+    selectedNetworks.clear();
     nextCursor.value = null;
     previousCursor.value = null;
     _currentCursor = null;
     _requestGeneration++;
+    errorMessage.value = null;
     _searchDebounce?.cancel();
     _searchDebounce = null;
+    isLoading.value = true;
     unawaited(loadNetworks());
   }
 
@@ -1030,6 +1244,10 @@ class PlatformNetworkDirectoryController extends GetxController {
     _searchDebounce?.cancel();
     _membersRequestGeneration++;
     _membersSearchDebounce?.cancel();
+    searchController.dispose();
+    gridSource.disposeColumnLayoutNotifier();
+    statusFilterScrollController.dispose();
+    membersStatusScrollController.dispose();
     super.onClose();
   }
 }

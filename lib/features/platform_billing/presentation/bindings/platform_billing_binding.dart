@@ -8,6 +8,7 @@ import 'package:netsales_dashboard/features/platform_billing/domain/usecases/cre
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/create_platform_subscription_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_billing_accounts_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_subscriptions_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_financial_records_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_platform_billing_currencies_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_platform_subscription_details_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_published_billing_plans_use_case.dart';
@@ -27,6 +28,7 @@ class PlatformBillingBinding extends Bindings {
     Get.lazyPut(() => GetPlatformBillingCurrenciesUseCase(Get.find()));
     Get.lazyPut(() => GetPublishedBillingPlansUseCase(Get.find()));
     Get.lazyPut(() => GetNetworkSubscriptionsUseCase(Get.find()));
+    Get.lazyPut(() => GetNetworkFinancialRecordsUseCase(Get.find()));
     Get.lazyPut(() => CreateNetworkBillingAccountUseCase(Get.find()));
     Get.lazyPut(() => PreviewPlatformTrialEligibilityUseCase(Get.find()));
     Get.lazyPut(() => CreatePlatformSubscriptionUseCase(Get.find()));
@@ -34,6 +36,7 @@ class PlatformBillingBinding extends Bindings {
     Get.lazyPut(() => GetPlatformSubscriptionDetailsUseCase(Get.find()));
     Get.lazyPut(
       () => PlatformNetworkCommercialController(
+        Get.find(),
         Get.find(),
         Get.find(),
         Get.find(),

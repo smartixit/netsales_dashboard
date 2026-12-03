@@ -7,6 +7,7 @@ import 'package:netsales_dashboard/features/platform_billing/presentation/widget
 import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_network_purchase_result_section.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_network_subscriptions_section.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_network_trial_preview_section.dart';
+import 'package:netsales_dashboard/features/platform_billing/presentation/widgets/platform_network_financial_records_section.dart';
 
 class PlatformNetworkCommercialTab extends StatelessWidget {
   const PlatformNetworkCommercialTab({
@@ -69,6 +70,8 @@ class PlatformNetworkCommercialTab extends StatelessWidget {
             const SizedBox(height: 12),
             PlatformNetworkPurchaseResultSection(controller: controller),
           ],
+          const SizedBox(height: 16),
+          PlatformNetworkFinancialRecordsSection(controller: controller),
         ],
       ),
     ),

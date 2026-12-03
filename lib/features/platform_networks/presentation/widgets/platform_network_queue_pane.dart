@@ -1,21 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
-import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
-import 'package:netsales_dashboard/widgets/forui/forui.dart';
-import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
-import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_features.dart';
+import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
+import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
+import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
+import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
+import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
+import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
+import 'package:netsales_dashboard/widgets/data_grid/widgets/app_data_grid_column_chooser.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 
 class PlatformNetworkQueuePane extends StatelessWidget {
   const PlatformNetworkQueuePane({
+    required this.source,
     required this.networks,
     required this.selectedNetworkId,
     required this.searchQuery,
+    required this.searchController,
     required this.onSearchChanged,
+    required this.onToggleColumnVisibility,
+    required this.onColumnsReordered,
+    required this.onSortRequested,
+    required this.onFilterRequested,
     required this.isLoading,
     required this.errorMessage,
     required this.nextCursor,
@@ -27,22 +41,42 @@ class PlatformNetworkQueuePane extends StatelessWidget {
     super.key,
   });
 
+  final NetSalesDataGridSource<PlatformNetworkReviewEntity> source;
   final List<PlatformNetworkReviewEntity> networks;
   final int? selectedNetworkId;
   final String searchQuery;
-  final ValueChanged<TextEditingValue> onSearchChanged;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onToggleColumnVisibility;
+  final VoidCallback onColumnsReordered;
+  final AppDataGridSortRequested onSortRequested;
+  final ValueChanged<DataGridFilterChangeDetails> onFilterRequested;
   final bool isLoading;
   final String? errorMessage;
   final String? nextCursor;
   final String? previousCursor;
   final ValueChanged<int> onSelectNetwork;
   final VoidCallback onRefresh;
-  final VoidCallback onNextPage;
-  final VoidCallback onPreviousPage;
+  final Future<void> Function() onNextPage;
+  final Future<void> Function() onPreviousPage;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final selectedItems = networks
+        .where((network) => network.id == selectedNetworkId)
+        .toList(growable: false);
+    final hasSearch = searchQuery.trim().isNotEmpty;
+    final viewState = isLoading
+        ? AppDataGridViewState.loading
+        : errorMessage != null && networks.isEmpty
+        ? AppDataGridViewState.error
+        : networks.isEmpty && hasSearch
+        ? AppDataGridViewState.noResults
+        : networks.isEmpty
+        ? AppDataGridViewState.empty
+        : AppDataGridViewState.success;
+
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -51,224 +85,74 @@ class PlatformNetworkQueuePane extends StatelessWidget {
         boxShadow: AppElevation.level2(context),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.10),
-                    borderRadius: AppRadius.mdRadius,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.inbox_outlined,
-                    size: 18,
-                    color: colors.primary,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'قائمة الانتظار',
-                        style: AppTypography.titleMedium.copyWith(
-                          color: colors.onSurface,
-                        ),
-                      ),
-                      Text(
-                        'مرتبة وفق استجابة الخادم',
-                        style: AppTypography.caption.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ForuiButton(
-                  variant: ForuiButtonVariant.ghost,
-                  size: .sm,
-                  onPress: isLoading ? null : onRefresh,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.refresh_rounded, size: 15),
-                      SizedBox(width: 4),
-                      Text('تحديث'),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: ForuiTextFormField(
-                    control: ForuiTextFieldControl.lifted(
-                      value: TextEditingValue(
-                        text: searchQuery,
-                        selection: TextSelection.collapsed(
-                          offset: searchQuery.length,
-                        ),
-                      ),
-                      onChange: onSearchChanged,
-                    ),
-                    label: const Text('البحث في الطلبات'),
-                    hint: 'اسم الشبكة أو المالك أو الاتصال',
-                  ),
-                ),
-                if (searchQuery.isNotEmpty) ...[
-                  SizedBox(width: AppSpacing.xs),
-                  ForuiButton(
-                    variant: ForuiButtonVariant.ghost,
-                    onPress: () => onSearchChanged(const TextEditingValue()),
-                    child: const Icon(Icons.close_rounded, size: 17),
-                  ),
-                ],
-              ],
-            ),
-            if (errorMessage != null) ...[
-              SizedBox(height: AppSpacing.sm),
-              ForuiAlert(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (errorMessage != null && networks.isNotEmpty)
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                0,
+              ),
+              child: ForuiAlert(
                 variant: ForuiAlertVariant.destructive,
-                title: const Text('تعذر تحميل قائمة الانتظار'),
+                title: const Text('تعذر تحديث قائمة الانتظار'),
                 subtitle: Text(errorMessage!),
               ),
-            ],
-            SizedBox(height: AppSpacing.md),
-            Expanded(child: _QueueBody(
-              networks: networks,
-              selectedNetworkId: selectedNetworkId,
-              isLoading: isLoading,
-              onSelectNetwork: onSelectNetwork,
-            )),
-            SizedBox(height: AppSpacing.md),
-            Divider(height: 1, color: colors.outlineVariant),
-            SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                ForuiButton(
-                  variant: ForuiButtonVariant.outline,
-                  size: .sm,
-                  onPress: previousCursor == null || isLoading
-                      ? null
-                      : onPreviousPage,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.chevron_right_rounded, size: 16),
-                      SizedBox(width: 3),
-                      Text('السابق'),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  'صفحات Cursor',
-                  style: AppTypography.caption.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const Spacer(),
-                ForuiButton(
-                  variant: ForuiButtonVariant.outline,
-                  size: .sm,
-                  onPress: nextCursor == null || isLoading ? null : onNextPage,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('التالي'),
-                      SizedBox(width: 3),
-                      Icon(Icons.chevron_left_rounded, size: 16),
-                    ],
-                  ),
+            ),
+          Expanded(
+            child: AppDataGrid<PlatformNetworkReviewEntity>(
+              source: source,
+              headerActions: [
+                _PlatformNetworkQueueToolbar(
+                  searchController: searchController,
+                  source: source,
+                  isLoading: isLoading,
+                  onSearchChanged: onSearchChanged,
+                  onToggleColumnVisibility: onToggleColumnVisibility,
+                  onRefresh: onRefresh,
                 ),
               ],
+              onColumnsReordered: onColumnsReordered,
+              onSortRequested: onSortRequested,
+              onFilterRequested: onFilterRequested,
+              viewState: viewState,
+              errorTitle: 'تعذر تحميل قائمة الانتظار',
+              errorMessage: errorMessage ?? 'تعذر تحميل طلبات الشبكات.',
+              onRetry: onRefresh,
+              emptyTitle: 'قائمة الانتظار خالية',
+              emptyMessage: hasSearch
+                  ? 'لا توجد طلبات معلقة تطابق عبارة البحث الحالية.'
+                  : 'لا توجد طلبات شبكات بانتظار المراجعة حالياً.',
+              noResultsQuery: searchQuery,
+              noResultsAction: () => onSearchChanged(''),
+              features: platformNetworkReviewGridFeatures,
+              selectedItems: selectedItems,
+              selectedCount: selectedItems.length,
+              onSelectionChanged: (selected, deselected) {
+                if (selected.isNotEmpty) {
+                  onSelectNetwork(selected.first.id);
+                }
+              },
+              pagination: AppDataGridPagination.cursorBased(
+                hasPrevious: previousCursor != null,
+                hasNext: nextCursor != null,
+                isLoading: isLoading,
+                onPrevious: onPreviousPage,
+                onNext: onNextPage,
+                pageLabel: 'طلبات المراجعة',
+              ),
+              mobileItemBuilder: (context, network) => _QueueNetworkTile(
+                network: network,
+                selected: network.id == selectedNetworkId,
+                onTap: () => onSelectNetwork(network.id),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _QueueBody extends StatelessWidget {
-  const _QueueBody({
-    required this.networks,
-    required this.selectedNetworkId,
-    required this.isLoading,
-    required this.onSelectNetwork,
-  });
-
-  final List<PlatformNetworkReviewEntity> networks;
-  final int? selectedNetworkId;
-  final bool isLoading;
-  final ValueChanged<int> onSelectNetwork;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    if (isLoading && networks.isEmpty) {
-      return const Center(child: ForuiCircularProgress());
-    }
-    if (networks.isEmpty) {
-      return Center(
-        child: Container(
-          padding: EdgeInsets.all(AppSpacing.xl),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: AppRadius.lgRadius,
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.mark_email_read_outlined,
-                size: 32,
-                color: colors.primary,
-              ),
-              SizedBox(height: AppSpacing.sm),
-              Text(
-                'قائمة الانتظار خالية',
-                style: AppTypography.titleMedium.copyWith(
-                  color: colors.onSurface,
-                ),
-              ),
-              SizedBox(height: AppSpacing.xs),
-              Text(
-                'لا توجد طلبات شبكات معلقة تطابق البحث الحالي.',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return ListView.separated(
-      padding: EdgeInsetsDirectional.only(end: AppSpacing.xs),
-      itemCount: networks.length,
-      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final network = networks[index];
-        return _QueueNetworkTile(
-          network: network,
-          selected: network.id == selectedNetworkId,
-          onTap: () => onSelectNetwork(network.id),
-        );
-      },
     );
   }
 }
@@ -333,11 +217,13 @@ class _QueueNetworkTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        CustomStatusBadge(
-                          label: network.statusLabel,
-                          tone: SemanticTone.primary,
-                          showDot: true,
+                        CustomStatusBadge.fromPresentation(
+                          EnumPresentationRegistry.resolveNetworkStatus(
+                            network.status,
+                            serverLabel: network.statusLabel,
+                          ),
                           isCompact: true,
+                          showDot: true,
                         ),
                       ],
                     ),
@@ -387,7 +273,7 @@ class _QueueNetworkTile extends StatelessWidget {
               ),
               SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_left_rounded,
+                Icons.chevron_right_rounded,
                 size: 18,
                 color: selected ? colors.primary : colors.onSurfaceVariant,
               ),
@@ -395,6 +281,147 @@ class _QueueNetworkTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PlatformNetworkQueueToolbar extends StatelessWidget {
+  const _PlatformNetworkQueueToolbar({
+    required this.searchController,
+    required this.source,
+    required this.isLoading,
+    required this.onSearchChanged,
+    required this.onToggleColumnVisibility,
+    required this.onRefresh,
+  });
+
+  final TextEditingController searchController;
+  final NetSalesDataGridSource<PlatformNetworkReviewEntity> source;
+  final bool isLoading;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onToggleColumnVisibility;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+
+        return Container(
+          width: width,
+          padding: EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [colors.surfaceContainerLow, colors.surface],
+            ),
+            borderRadius: AppRadius.xlRadius,
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.85),
+            ),
+            boxShadow: AppElevation.level1(context),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.10),
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    child: Icon(
+                      Icons.fact_check_outlined,
+                      size: 17,
+                      color: colors.primary,
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'قائمة انتظار المراجعة',
+                          style: AppTypography.labelLarge.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          'اختر طلبًا لفتح ملفه واتخاذ قرار المنصة',
+                          style: AppTypography.caption.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AppDataGridColumnChooser<PlatformNetworkReviewEntity>(
+                    columns: source.columns
+                        .where((column) => column.name != 'network')
+                        .toList(growable: false),
+                    onVisibilityChanged: onToggleColumnVisibility,
+                  ),
+                  CustomButton.icon(
+                    icon: Icons.refresh_rounded,
+                    tooltip: 'تحديث قائمة الانتظار',
+                    size: AppButtonSize.small,
+                    onPressed: isLoading ? null : onRefresh,
+                  ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.sm),
+              Container(
+                height: 46,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.xs,
+                  0,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLowest,
+                  borderRadius: AppRadius.lgRadius,
+                  border: Border.all(color: colors.outlineVariant),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search_rounded, size: 18, color: colors.primary),
+                    SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ForuiTextFormField(
+                        control: ForuiTextFieldControl.lifted(
+                          value: searchController.value,
+                          onChange: (value) => onSearchChanged(value.text),
+                        ),
+                        hint: 'اسم الشبكة أو المالك أو رقم التواصل',
+                      ),
+                    ),
+                    if (searchController.text.isNotEmpty)
+                      CustomButton.icon(
+                        icon: Icons.close_rounded,
+                        tooltip: 'مسح البحث',
+                        size: AppButtonSize.small,
+                        onPressed: () => onSearchChanged(''),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

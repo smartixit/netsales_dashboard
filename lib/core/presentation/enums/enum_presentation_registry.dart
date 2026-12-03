@@ -13,6 +13,7 @@ import 'package:netsales_dashboard/core/enums/sale_type.dart';
 import 'package:netsales_dashboard/core/enums/notification_filter.dart';
 import 'package:netsales_dashboard/core/enums/user_device_status.dart';
 import 'package:netsales_dashboard/core/enums/user_session_status.dart';
+import 'package:netsales_dashboard/core/enums/security_ban_status.dart';
 import 'package:netsales_dashboard/core/enums/user_status.dart';
 import 'package:netsales_dashboard/core/enums/accounting_status.dart';
 import 'package:netsales_dashboard/core/enums/wallet_operation_type.dart';
@@ -1192,6 +1193,33 @@ class EnumPresentationRegistry {
         icon: Icons.sensors_off_rounded,
       ),
       UserSessionStatus.unknown => EnumPresentation.unknown(
+        fallbackLabel: label,
+      ),
+    };
+  }
+
+  static EnumPresentation resolveSecurityBanStatus(
+    SecurityBanStatus status, {
+    String? serverLabel,
+  }) {
+    final label = _effectiveLabel(serverLabel, switch (status) {
+      SecurityBanStatus.active => 'حظر ساري',
+      SecurityBanStatus.lifted => 'حظر مرفوع',
+      SecurityBanStatus.unknown => 'حالة غير معروفة',
+    });
+
+    return switch (status) {
+      SecurityBanStatus.active => EnumPresentation(
+        label: label,
+        tone: SemanticTone.danger,
+        icon: Icons.gpp_bad_rounded,
+      ),
+      SecurityBanStatus.lifted => EnumPresentation(
+        label: label,
+        tone: SemanticTone.neutral,
+        icon: Icons.verified_user_outlined,
+      ),
+      SecurityBanStatus.unknown => EnumPresentation.unknown(
         fallbackLabel: label,
       ),
     };

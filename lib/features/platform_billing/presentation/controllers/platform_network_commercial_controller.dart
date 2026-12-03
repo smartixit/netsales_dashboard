@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_record_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_financial_records_use_case.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/billing_plan_version_status.dart';
 import 'package:netsales_dashboard/core/enums/billing_purchase_blocker.dart';
@@ -35,6 +39,7 @@ class PlatformNetworkCommercialController extends GetxController {
     this._createSubscription,
     this._approveTrial,
     this._getSubscriptionDetails,
+    this._getFinancialRecords,
   );
 
   final GetNetworkBillingAccountsUseCase _getAccounts;
@@ -46,6 +51,7 @@ class PlatformNetworkCommercialController extends GetxController {
   final CreatePlatformSubscriptionUseCase _createSubscription;
   final ApprovePlatformTrialRedemptionUseCase _approveTrial;
   final GetPlatformSubscriptionDetailsUseCase _getSubscriptionDetails;
+  final GetNetworkFinancialRecordsUseCase _getFinancialRecords;
   final PermissionService _permissions = PermissionService.to;
 
   final RxList<PlatformBillingAccountEntity> accounts =
@@ -56,6 +62,15 @@ class PlatformNetworkCommercialController extends GetxController {
       <PlatformBillingPlanEntity>[].obs;
   final RxList<PlatformSubscriptionEntity> subscriptions =
       <PlatformSubscriptionEntity>[].obs;
+  final RxList<PlatformBillingRecordEntity> financialRecords =
+      <PlatformBillingRecordEntity>[].obs;
+  final Rx<PlatformBillingRecordType> financialRecordType =
+      PlatformBillingRecordType.invoices.obs;
+  final RxnString financialRecordsNextCursor = RxnString();
+  final RxnString financialRecordsPreviousCursor = RxnString();
+  final RxnString financialRecordsError = RxnString();
+  final RxBool isLoadingFinancialRecords = false.obs;
+  final RxBool isLoadingMoreFinancialRecords = false.obs;
 
   final Rxn<PlatformBillingAccountEntity> selectedAccount =
       Rxn<PlatformBillingAccountEntity>();
@@ -85,6 +100,8 @@ class PlatformNetworkCommercialController extends GetxController {
 
   int? _networkId;
   int _loadGeneration = 0;
+  int _financialRecordsGeneration = 0;
+  final Set<PlatformBillingRecordType> _loadedFinancialRecordTypes = {};
 
   bool get canViewBilling => _permissions.canPlatform(AppPermissions.billingView);
   bool get canCreateAccount => _permissions.canPlatform(AppPermissions.billingCreateAccount);
@@ -306,6 +323,8 @@ class PlatformNetworkCommercialController extends GetxController {
         results[3] as List<PlatformSubscriptionEntity>,
       );
       hasLoaded.value = true;
+      _loadedFinancialRecordTypes.clear();
+      unawaited(loadFinancialRecords());
 
       if (accounts.length == 1) {
         selectAccount(accounts.first.id);
@@ -321,6 +340,91 @@ class PlatformNetworkCommercialController extends GetxController {
         isLoading.value = false;
       }
     }
+  }
+
+  Future<void> selectFinancialRecordType(
+    PlatformBillingRecordType type,
+  ) async {
+    if (financialRecordType.value == type) return;
+    financialRecordType.value = type;
+    financialRecords.clear();
+    financialRecordsNextCursor.value = null;
+    financialRecordsPreviousCursor.value = null;
+    financialRecordsError.value = null;
+    await loadFinancialRecords();
+  }
+
+  Future<void> loadFinancialRecords({
+    String? cursor,
+    bool append = false,
+    bool force = false,
+  }) async {
+    final networkId = _networkId;
+    final type = financialRecordType.value;
+    if (networkId == null || !canViewBilling || isClosed) return;
+    if (!force && !append && _loadedFinancialRecordTypes.contains(type)) {
+      return;
+    }
+
+    final generation = ++_financialRecordsGeneration;
+    if (append) {
+      isLoadingMoreFinancialRecords.value = true;
+    } else {
+      isLoadingFinancialRecords.value = true;
+      financialRecordsError.value = null;
+    }
+
+    try {
+      final page = await _getFinancialRecords.execute(
+        networkId: networkId,
+        type: type,
+        cursor: cursor,
+      );
+      if (isClosed ||
+          generation != _financialRecordsGeneration ||
+          _networkId != networkId ||
+          financialRecordType.value != type) {
+        return;
+      }
+
+      if (append) {
+        financialRecords.addAll(page.items);
+      } else {
+        financialRecords.assignAll(page.items);
+      }
+      financialRecordsNextCursor.value = page.nextCursor;
+      financialRecordsPreviousCursor.value = page.previousCursor;
+      _loadedFinancialRecordTypes.add(type);
+    } catch (error) {
+      if (!isClosed && generation == _financialRecordsGeneration) {
+        financialRecordsError.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل السجل المالي للشبكة.',
+        );
+      }
+    } finally {
+      if (!isClosed && generation == _financialRecordsGeneration) {
+        isLoadingFinancialRecords.value = false;
+        isLoadingMoreFinancialRecords.value = false;
+      }
+    }
+  }
+
+  Future<void> loadMoreFinancialRecords() async {
+    final cursor = financialRecordsNextCursor.value;
+    if (cursor == null || isLoadingFinancialRecords.value ||
+        isLoadingMoreFinancialRecords.value) {
+      return;
+    }
+    await loadFinancialRecords(cursor: cursor, append: true);
+  }
+
+  Future<void> refreshFinancialRecords() async {
+    _loadedFinancialRecordTypes.remove(financialRecordType.value);
+    financialRecords.clear();
+    financialRecordsNextCursor.value = null;
+    financialRecordsPreviousCursor.value = null;
+    await loadFinancialRecords(force: true);
   }
 
   Future<void> reload() async {
@@ -555,11 +659,20 @@ class PlatformNetworkCommercialController extends GetxController {
 
   void clear() {
     _loadGeneration++;
+    _financialRecordsGeneration++;
+    _loadedFinancialRecordTypes.clear();
     _networkId = null;
     accounts.clear();
     currencies.clear();
     plans.clear();
     subscriptions.clear();
+    financialRecords.clear();
+    financialRecordType.value = PlatformBillingRecordType.invoices;
+    financialRecordsNextCursor.value = null;
+    financialRecordsPreviousCursor.value = null;
+    financialRecordsError.value = null;
+    isLoadingFinancialRecords.value = false;
+    isLoadingMoreFinancialRecords.value = false;
     selectedAccount.value = null;
     selectedAccountId.value = null;
     selectedCurrencyId.value = null;

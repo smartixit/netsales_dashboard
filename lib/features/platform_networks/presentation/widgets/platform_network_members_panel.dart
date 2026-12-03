@@ -8,20 +8,26 @@ import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_member_security_dialog.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
+import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 
 class PlatformNetworkMembersPanel extends StatelessWidget {
   const PlatformNetworkMembersPanel({
     required this.data,
     required this.callbacks,
+    required this.securityController,
     super.key,
   });
 
   final PlatformNetworkDirectoryViewData data;
   final PlatformNetworkDirectoryCallbacks callbacks;
+  final PlatformNetworkMemberSecurityController securityController;
 
   @override
   Widget build(BuildContext context) {
@@ -99,49 +105,68 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 330,
-                child: TextField(
-                  onChanged: callbacks.onMembersSearchChanged,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search_rounded),
-                    labelText: 'البحث في أعضاء الشبكة',
-                    hintText: 'الاسم أو رقم الهاتف أو البريد',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final searchField = ForuiTextFormField(
+                control: ForuiTextFieldControl.lifted(
+                  value: TextEditingValue(
+                    text: data.membersSearch,
+                    selection: TextSelection.collapsed(
+                      offset: data.membersSearch.length,
+                    ),
                   ),
+                  onChange: (value) =>
+                      callbacks.onMembersSearchChanged(value.text),
                 ),
-              ),
-              ...<({String? value, String label})>[
-                (value: null, label: 'الكل'),
-                (value: 'ACTIVE', label: 'نشط'),
-                (value: 'SUSPENDED', label: 'معلّق'),
-                (value: 'INVITED', label: 'مدعو'),
-              ].map((filter) {
-                final selected = data.membersStatusFilter == filter.value;
-                return ForuiButton(
+                hint: 'الاسم أو رقم الهاتف أو البريد الإلكتروني',
+              );
+
+              final refreshAction = Tooltip(
+                message: 'تحديث العضويات',
+                child: ForuiButton(
                   size: .sm,
-                  variant: selected
-                      ? ForuiButtonVariant.primary
-                      : ForuiButtonVariant.outline,
-                  onPress: () => callbacks.onMembersStatusChanged(filter.value),
-                  child: Text(filter.label),
+                  variant: ForuiButtonVariant.outline,
+                  onPress: data.isLoadingMembers
+                      ? null
+                      : callbacks.onMembersRefresh,
+                  child: const Icon(Icons.refresh_rounded, size: 17),
+                ),
+              );
+
+              final statusFilters = _MemberStatusFilters(
+                selected: data.membersStatusFilter,
+                onChanged: callbacks.onMembersStatusChanged,
+                scrollController: data.membersStatusScrollController,
+              );
+
+              if (constraints.maxWidth >= 980) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 4, child: searchField),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(flex: 6, child: statusFilters),
+                    SizedBox(width: AppSpacing.sm),
+                    refreshAction,
+                  ],
                 );
-              }),
-              ForuiButton(
-                size: .sm,
-                variant: ForuiButtonVariant.ghost,
-                onPress: data.isLoadingMembers
-                    ? null
-                    : callbacks.onMembersRefresh,
-                child: const Icon(Icons.refresh_rounded, size: 18),
-              ),
-            ],
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: searchField),
+                      SizedBox(width: AppSpacing.sm),
+                      refreshAction,
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.sm),
+                  statusFilters,
+                ],
+              );
+            },
           ),
           if (data.membersOperationMessage != null) ...[
             SizedBox(height: AppSpacing.md),
@@ -174,9 +199,21 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
                 child: const Text('إعادة المحاولة'),
               ),
             ),
-          ] else if (data.isLoadingMembers && data.members.isEmpty) ...[
-            SizedBox(height: AppSpacing.xl),
-            const Center(child: ForuiCircularProgress()),
+          ] else if (data.isLoadingMembers) ...[
+            SizedBox(height: AppSpacing.md),
+            const CustomStateView.loading(
+              title: 'جارٍ تحديث أعضاء الشبكة…',
+              subtitle: 'نحدّث العضويات والأدوار وفق معايير البحث الحالية.',
+              presentation: CustomStatePresentation.skeletonOnly,
+              showLoadingSkeleton: true,
+              skeleton: CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 5,
+                cardHeight: 76,
+                hasLeading: true,
+                hasTrailing: true,
+              ),
+            ),
           ] else if (data.members.isEmpty) ...[
             SizedBox(height: AppSpacing.md),
             const ForuiAlert(
@@ -195,6 +232,9 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
                   onChangeStatus: (status) =>
                       _changeStatus(context, member, status),
                   onRemove: () => _remove(context, member),
+                  onManageSecurity: data.canViewMemberSecurity
+                      ? () => _openSecurityProfile(context, member)
+                      : null,
                 ),
               ),
             ),
@@ -232,6 +272,22 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
     );
   }
 
+  Future<void> _openSecurityProfile(
+    BuildContext context,
+    PlatformNetworkMemberEntity member,
+  ) async {
+    await securityController.load(member);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => PlatformNetworkMemberSecurityDialog(
+        controller: securityController,
+        member: member,
+        onRefreshMembers: callbacks.onMembersRefresh,
+      ),
+    );
+  }
+
   Future<void> _addMember(BuildContext context) async {
     final phone = TextEditingController();
     int? selectedRole;
@@ -242,6 +298,14 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
           title: 'إضافة مستخدم إلى الشبكة',
           description:
               'أدخل رقم الهاتف واختر دوراً تشغيلياً مسموحاً به لهذه الشبكة.',
+          confirmLabel: 'إضافة العضوية',
+          onCancel: () => Navigator.of(dialogContext).pop(),
+          onConfirm: () {
+            if (phone.text.trim().isNotEmpty && selectedRole != null) {
+              Navigator.of(dialogContext)
+                  .pop((phone.text.trim(), selectedRole!));
+            }
+          },
           children: [
             TextField(
               controller: phone,
@@ -277,14 +341,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
               ),
             ),
           ],
-          confirmLabel: 'إضافة العضوية',
-          onCancel: () => Navigator.of(dialogContext).pop(),
-          onConfirm: () {
-            if (phone.text.trim().isNotEmpty && selectedRole != null) {
-              Navigator.of(dialogContext)
-                  .pop((phone.text.trim(), selectedRole!));
-            }
-          },
         ),
       ),
     );
@@ -306,6 +362,14 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
         builder: (context, setState) => _ManagementDialog(
           title: 'تغيير دور المستخدم',
           description: 'سيُسجل تغيير الدور في سجل تدقيق عضويات الشبكة.',
+          confirmLabel: 'حفظ الدور',
+          onCancel: () => Navigator.of(dialogContext).pop(),
+          onConfirm: () {
+            if (selectedRole != null && reason.text.trim().length >= 3) {
+              Navigator.of(dialogContext)
+                  .pop((selectedRole!, reason.text.trim()));
+            }
+          },
           children: [
             ...data.assignableRoles.map(
               (role) => Padding(
@@ -342,14 +406,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
               ),
             ),
           ],
-          confirmLabel: 'حفظ الدور',
-          onCancel: () => Navigator.of(dialogContext).pop(),
-          onConfirm: () {
-            if (selectedRole != null && reason.text.trim().length >= 3) {
-              Navigator.of(dialogContext)
-                  .pop((selectedRole!, reason.text.trim()));
-            }
-          },
         ),
       ),
     );
@@ -387,6 +443,13 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
       builder: (dialogContext) => _ManagementDialog(
         title: title,
         description: 'يُحفظ السبب ضمن سجل التدقيق ولا يمكن تركه فارغاً.',
+        confirmLabel: 'تأكيد',
+        onCancel: () => Navigator.of(dialogContext).pop(),
+        onConfirm: () {
+          if (reason.text.trim().length >= 3) {
+            Navigator.of(dialogContext).pop(reason.text.trim());
+          }
+        },
         children: [
           TextField(
             controller: reason,
@@ -398,17 +461,77 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
             ),
           ),
         ],
-        confirmLabel: 'تأكيد',
-        onCancel: () => Navigator.of(dialogContext).pop(),
-        onConfirm: () {
-          if (reason.text.trim().length >= 3) {
-            Navigator.of(dialogContext).pop(reason.text.trim());
-          }
-        },
       ),
     );
     reason.dispose();
     return result;
+  }
+}
+
+class _MemberStatusFilters extends StatelessWidget {
+  const _MemberStatusFilters({
+    required this.selected,
+    required this.onChanged,
+    required this.scrollController,
+  });
+
+  final String? selected;
+  final ValueChanged<String?> onChanged;
+  final ScrollController scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    const filters = <({String? value, String label})>[
+      (value: null, label: 'كل العضويات'),
+      (value: 'ACTIVE', label: 'نشطة'),
+      (value: 'SUSPENDED', label: 'معلّقة'),
+      (value: 'INVITED', label: 'مدعوة'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'حالة العضوية',
+          style: AppTypography.labelSmall.copyWith(
+            color: context.colors.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        Scrollbar(
+          controller: scrollController,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          thickness: 4,
+          radius: const Radius.circular(8),
+          child: SingleChildScrollView(
+            controller: scrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const ClampingScrollPhysics(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final filter in filters)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: AppSpacing.xs),
+                  child: ForuiButton(
+                    size: .sm,
+                    variant: selected == filter.value
+                        ? ForuiButtonVariant.primary
+                        : ForuiButtonVariant.outline,
+                    onPress: () => onChanged(filter.value),
+                    child: Text(filter.label),
+                  ),
+                ),
+            ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -419,6 +542,7 @@ class _MemberRow extends StatelessWidget {
     required this.onChangeRole,
     required this.onChangeStatus,
     required this.onRemove,
+    required this.onManageSecurity,
   });
 
   final PlatformNetworkMemberEntity member;
@@ -426,6 +550,7 @@ class _MemberRow extends StatelessWidget {
   final VoidCallback onChangeRole;
   final ValueChanged<String> onChangeStatus;
   final VoidCallback onRemove;
+  final VoidCallback? onManageSecurity;
 
   @override
   Widget build(BuildContext context) {
@@ -444,13 +569,18 @@ class _MemberRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 21,
-            backgroundColor: colors.primaryContainer,
-            child: Text(
-              member.userName.isEmpty ? '?' : member.userName.substring(0, 1),
-              style: AppTypography.titleSmall.copyWith(
+          ClipOval(
+            child: CustomCachedImage(
+              url: member.userProfileLogo,
+              width: 42,
+              height: 42,
+              fit: BoxFit.cover,
+              fallbackText: member.userName.isEmpty
+                  ? '?'
+                  : member.userName.substring(0, 1),
+              fallbackTextStyle: AppTypography.titleSmall.copyWith(
                 color: colors.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -514,7 +644,8 @@ class _MemberRow extends StatelessWidget {
               ),
             ],
           ),
-          if (!member.isOwner && !data.isProcessingManagement)
+          if (!data.isProcessingManagement &&
+              (!member.isOwner || onManageSecurity != null))
             PopupMenuButton<String>(
               tooltip: 'إجراءات العضوية',
               onSelected: (value) {
@@ -531,27 +662,35 @@ class _MemberRow extends StatelessWidget {
                   case 'remove':
                     onRemove();
                     break;
+                  case 'security':
+                    onManageSecurity?.call();
+                    break;
                 }
               },
               itemBuilder: (context) => [
-                if (data.canChangeMemberRoles)
+                if (onManageSecurity != null)
+                  const PopupMenuItem(
+                    value: 'security',
+                    child: Text('الجلسات والأجهزة والحظر الأمني'),
+                  ),
+                if (!member.isOwner && data.canChangeMemberRoles)
                   const PopupMenuItem(
                     value: 'role',
                     child: Text('تغيير الدور'),
                   ),
-                if (data.canChangeMemberStatus &&
+                if (!member.isOwner && data.canChangeMemberStatus &&
                     member.status != 'SUSPENDED')
                   const PopupMenuItem(
                     value: 'suspend',
                     child: Text('تعليق العضوية'),
                   ),
-                if (data.canChangeMemberStatus &&
+                if (!member.isOwner && data.canChangeMemberStatus &&
                     member.status == 'SUSPENDED')
                   const PopupMenuItem(
                     value: 'activate',
                     child: Text('إعادة تفعيل العضوية'),
                   ),
-                if (data.canRemoveNetworkMembers)
+                if (!member.isOwner && data.canRemoveNetworkMembers)
                   const PopupMenuItem(
                     value: 'remove',
                     child: Text('إنهاء العضوية'),

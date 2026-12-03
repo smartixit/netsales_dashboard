@@ -22,6 +22,13 @@ abstract final class AppPermissions {
   // 1. الأمان والجلسات (auth)
   static const String authView = 'auth.view';
   static const String authManage = 'auth.manage';
+  static const String authViewSessions = 'auth.view_sessions';
+  static const String authViewDevices = 'auth.view_devices';
+  static const String authBanUser = 'auth.ban_user';
+  static const String authBanDevice = 'auth.ban_device';
+  static const String authUnbanUser = 'auth.unban_user';
+  static const String authUnbanDevice = 'auth.unban_device';
+  static const String authTerminateSession = 'auth.terminate_session';
 
   // 2. المستخدمون (users)
   static const String usersView = 'users.view';

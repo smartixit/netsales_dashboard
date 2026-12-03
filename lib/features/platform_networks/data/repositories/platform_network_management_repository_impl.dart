@@ -4,6 +4,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_management_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 
 class PlatformNetworkManagementRepositoryImpl
     implements PlatformNetworkManagementRepository {
@@ -15,7 +16,33 @@ class PlatformNetworkManagementRepositoryImpl
   Future<PlatformNetworkDirectoryPageEntity> getTrashedNetworks({
     String? cursor,
     String? search,
-  }) => _remote.getTrashedNetworks(cursor: cursor, search: search);
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
+  }) => _remote.getTrashedNetworks(
+    cursor: cursor,
+    search: search,
+    columnFilters: columnFilters,
+    sorts: sorts,
+  );
+
+  @override
+  Future<OperationResult<void>> bulkSetNetworkStatus({
+    required List<int> networkIds,
+    required String status,
+    required String reason,
+  }) => _remote.bulkSetNetworkStatus(
+    networkIds: networkIds,
+    status: status,
+    reason: reason,
+  );
+
+  @override
+  Future<OperationResult<void>> bulkDeleteNetworks(List<int> networkIds) =>
+      _remote.bulkDeleteNetworks(networkIds);
+
+  @override
+  Future<OperationResult<void>> bulkRestoreNetworks(List<int> networkIds) =>
+      _remote.bulkRestoreNetworks(networkIds);
 
   @override
   Future<PlatformNetworkMembersPageEntity> getMembers({

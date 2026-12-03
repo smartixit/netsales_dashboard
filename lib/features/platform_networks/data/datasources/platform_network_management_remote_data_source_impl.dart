@@ -9,6 +9,7 @@ import 'package:netsales_dashboard/features/platform_networks/data/models/platfo
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 
 class PlatformNetworkManagementRemoteDataSourceImpl
     implements PlatformNetworkManagementRemoteDataSource {
@@ -18,6 +19,8 @@ class PlatformNetworkManagementRemoteDataSourceImpl
   Future<PlatformNetworkDirectoryPageEntity> getTrashedNetworks({
     String? cursor,
     String? search,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
   }) async {
     final response = await ApiService.instance
         .getList<PlatformNetworkDirectoryModel>(
@@ -27,6 +30,10 @@ class PlatformNetworkManagementRemoteDataSourceImpl
           queryParameters: {
             if (search != null && search.trim().isNotEmpty)
               'search': search.trim(),
+            if (columnFilters.isNotEmpty)
+              'column_filters': [for (final filter in columnFilters) filter.toQueryMap()],
+            if (sorts.isNotEmpty)
+              'sorts': [for (final sort in sorts) sort.toQueryMap()],
           },
           fromJson: PlatformNetworkDirectoryModel.fromJson,
         );
@@ -42,6 +49,58 @@ class PlatformNetworkManagementRemoteDataSourceImpl
       nextCursor: response.nextCursor,
       previousCursor: response.prevCursor,
     );
+  }
+
+  @override
+  Future<OperationResult<void>> bulkSetNetworkStatus({
+    required List<int> networkIds,
+    required String status,
+    required String reason,
+  }) async {
+    final response = await ApiService.instance.post<dynamic>(
+      ApiConstants.platformNetworksBatchStatus,
+      data: {'ids': networkIds, 'status': status, 'reason': reason},
+    );
+    if (!response.success) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذر تطبيق الحالة على الشبكات المحددة.',
+      );
+    }
+    return OperationResult(message: response.message);
+  }
+
+  @override
+  Future<OperationResult<void>> bulkDeleteNetworks(List<int> networkIds) async {
+    final response = await ApiService.instance.post<dynamic>(
+      ApiConstants.platformNetworksBatchDelete,
+      data: {'ids': networkIds},
+    );
+    if (!response.success) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذر حذف الشبكات المحددة.',
+      );
+    }
+    return OperationResult(message: response.message);
+  }
+
+  @override
+  Future<OperationResult<void>> bulkRestoreNetworks(List<int> networkIds) async {
+    final response = await ApiService.instance.post<dynamic>(
+      ApiConstants.platformNetworksBatchRestore,
+      data: {'ids': networkIds},
+    );
+    if (!response.success) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذرت استعادة الشبكات المحددة.',
+      );
+    }
+    return OperationResult(message: response.message);
   }
 
   @override

@@ -123,7 +123,16 @@ class AppDataGrid<T> extends StatelessWidget {
   final VoidCallback? noResultsAction;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: source.columnLayoutVersion,
+    builder: (context, _, _) => _buildGrid(context),
+  );
+
+  Widget _buildGrid(BuildContext context) {
+    final isCursorBased =
+        pagination.mode == AppDataGridPaginationMode.cursorBased;
+    final isRemoteData =
+        features.dataMode == AppDataGridDataMode.remote || isCursorBased;
     final selectedGridRows = source.rows
         .where((row) {
           final item = source.itemForRow(row);
@@ -161,7 +170,7 @@ class AppDataGrid<T> extends StatelessWidget {
               itemCount: source.items.length,
               selectedCount: selectedCount,
               selectedRows: selectedGridRows,
-              isRemote: features.dataMode == AppDataGridDataMode.remote,
+              isRemote: isRemoteData,
             ),
           Expanded(child: _buildBody(context)),
           if (viewState == AppDataGridViewState.success && pagination.isEnabled)
@@ -227,14 +236,15 @@ class AppDataGrid<T> extends StatelessWidget {
                                 page - 1,
                               )
                               .then<void>((changed) {
-                                if (changed) pagination.onPageChanged?.call(page);
+                                if (changed) {
+                                  pagination.onPageChanged?.call(page);
+                                }
                               }),
                         );
                       }
                     : pagination.onPageChanged,
               ),
-          if (viewState == AppDataGridViewState.success &&
-              features.dataMode == AppDataGridDataMode.remote)
+          if (viewState == AppDataGridViewState.success && isRemoteData)
             Padding(
               padding: EdgeInsetsDirectional.only(
                 start: AppSpacing.md,
@@ -242,7 +252,9 @@ class AppDataGrid<T> extends StatelessWidget {
                 bottom: AppSpacing.xs,
               ),
               child: Text(
-                'يتم تطبيق الفرز والتصفية على الخادم لضمان صحة نتائج الصفحات.',
+                features.dataMode == AppDataGridDataMode.remote
+                    ? 'يتم تطبيق الفرز والتصفية على الخادم لضمان صحة نتائج الصفحات.'
+                    : 'الفرز وفلاتر الأعمدة يطبقان على الصفحة المحمّلة فقط؛ البحث العام يجلب النتائج من الخادم.',
                 style: AppTypography.caption.copyWith(
                   color: context.colors.onSurfaceVariant,
                 ),
@@ -266,7 +278,7 @@ class AppDataGrid<T> extends StatelessWidget {
               itemCount: 6,
               maxColumns: 2,
               minItemWidth: 180,
-              cardHeight: 116,
+              cardHeight: 50,
             ),
           ),
         );
@@ -324,7 +336,9 @@ class AppDataGrid<T> extends StatelessWidget {
             .map((column) => column.toGridColumn(context))
             .toList();
         return ClipRRect(
-          key: const ValueKey('data-grid-desktop'),
+          key: ValueKey(
+            'data-grid-desktop-${source.columnLayoutVersion.value}',
+          ),
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: NetSalesDataGridThemeAdapter.wrap(
             context: context,
@@ -402,7 +416,10 @@ class AppDataGrid<T> extends StatelessWidget {
                     }
                   : null,
               onColumnResizeEnd: features.allowColumnResizing
-                  ? features.onColumnResizeEnd
+                  ? (details) {
+                      features.onColumnResizeEnd?.call(details);
+                      source.commitColumnLayout();
+                    }
                   : null,
               allowColumnsDragging: features.allowColumnDragging,
               onColumnDragging: features.allowColumnDragging
@@ -889,8 +906,8 @@ class _GridPaginationBar extends StatelessWidget {
             children: [
               CustomButton.icon(
                 icon: Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_right_rounded
-                    : Icons.chevron_right_rounded,
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_left_rounded,
                 tooltip: 'السابق',
                 size: AppButtonSize.small,
                 enabled:

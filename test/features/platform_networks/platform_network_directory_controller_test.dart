@@ -11,6 +11,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_directory_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_agreements_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_directory_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
@@ -106,6 +107,50 @@ void main() {
       expect(controller.viewData.isTrashView, isTrue);
       controller.exitTrash();
       expect(controller.viewData.isTrashView, isFalse);
+
+      controller.onClose();
+    });
+
+    test('allows optional column visibility changes but protects identity and status actions', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      controller.toggleColumnVisibility('owner');
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'owner')
+            .visible,
+        isFalse,
+      );
+
+      controller
+        ..toggleColumnVisibility('owner')
+        ..toggleColumnVisibility('network')
+        ..toggleColumnVisibility('status');
+
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'owner')
+            .visible,
+        isTrue,
+      );
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'network')
+            .visible,
+        isTrue,
+      );
+      expect(
+        controller.gridSource.columns
+            .singleWhere((column) => column.name == 'status')
+            .visible,
+        isTrue,
+      );
+      expect(
+        controller.gridSource.columns.any((column) => column.name == 'actions'),
+        isFalse,
+      );
 
       controller.onClose();
     });
@@ -380,6 +425,8 @@ class _FakePlatformNetworkDirectoryRepository
     String? cursor,
     String? search,
     String? status,
+    List<PlatformNetworkGridFilter> columnFilters = const [],
+    List<PlatformNetworkGridSort> sorts = const [],
   }) async =>
       const PlatformNetworkDirectoryPageEntity(
         items: [],
