@@ -138,6 +138,69 @@ void main() {
   );
 
   testWidgets(
+    'shows the restore action inside each network identity in the recycle bin',
+    (tester) async {
+      final source = PlatformNetworkDirectoryGridSource()
+        ..configureActions(
+          onOpen: null,
+          onStatus: null,
+          onEdit: null,
+          onDelete: null,
+          onRestore: (_) async {},
+          trashView: true,
+        )
+        ..replaceRows([
+          const PlatformNetworkDirectoryEntity(
+            id: 902,
+            name: 'شبكة محذوفة',
+            networkUuid: 'network-902',
+            status: 'INACTIVE',
+            statusLabel: 'غير نشطة',
+            holderName: 'المالك',
+            phoneNumber: '777000001',
+            email: null,
+            address: null,
+            governorate: null,
+            directorate: null,
+            createdAt: '2026-12-03',
+            logoUrl: null,
+          ),
+        ]);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(1440, 900),
+          minTextAdapt: true,
+          builder: (context, child) => MaterialApp(
+            theme: AppThemes.light,
+            home: Scaffold(
+              body: SizedBox(
+                width: 1440,
+                height: 520,
+                child: AppDataGrid<PlatformNetworkDirectoryEntity>(
+                  source: source,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('إدارة الشبكة'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('استعادة الشبكة'), findsOneWidget);
+      expect(find.text('فتح ملف الشبكة'), findsNothing);
+      expect(find.byTooltip('تغيير الحالة'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      source.disposeColumnLayoutNotifier();
+    },
+  );
+
+  testWidgets(
     'hides the direct-management menu when no authorized action is available',
     (tester) async {
       await tester.pumpWidget(
