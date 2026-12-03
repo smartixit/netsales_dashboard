@@ -1,7 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
-import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/coordinators/platform_network_review_dialog_coordinator.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_overview_content.dart';
@@ -51,20 +50,20 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 : 'المعروض في الصفحة',
             value: directoryData.currentPageCount.toString(),
             icon: directoryData.isTrashView
-                ? FLucideIcons.trash2
-                : FLucideIcons.network,
+                ? Icons.delete_sweep_outlined
+                : Icons.dns_rounded,
           ),
           if (!directoryData.isTrashView)
             DashboardPageHeaderMetric(
               label: 'نشطة في الصفحة',
               value: directoryData.activeOnPage.toString(),
-              icon: FLucideIcons.badgeCheck,
+              icon: Icons.verified_rounded,
             ),
           if (!directoryData.isTrashView)
             DashboardPageHeaderMetric(
               label: 'قيد المراجعة',
               value: directoryData.pendingOnPage.toString(),
-              icon: FLucideIcons.clock3,
+              icon: Icons.pending_actions_rounded,
             ),
         ]);
         if (directoryData.canViewTrash) {
@@ -84,8 +83,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 children: [
                   Icon(
                     directoryData.isTrashView
-                        ? FLucideIcons.arrowLeft
-                        : FLucideIcons.trash2,
+                        ? Icons.arrow_back_rounded
+                        : Icons.delete_sweep_outlined,
                     size: 16,
                   ),
                   const SizedBox(width: 7),
@@ -105,13 +104,13 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
           DashboardPageHeaderMetric(
             label: 'طلبات معلقة بالمنصة',
             value: controller.pendingNetworkCount.toString(),
-            icon: FLucideIcons.pending,
+            icon: Icons.pending_actions_rounded,
           ),
           DashboardPageHeaderMetric(
             label: 'المعروض في الصفحة',
             value: controller.networkReviewController.pendingNetworks.length
                 .toString(),
-            icon: FLucideIcons.inbox,
+            icon: Icons.inbox_outlined,
           ),
         ]);
         pageHeaderActions.addAll([
@@ -124,7 +123,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(FLucideIcons.refreshCw, size: 16),
+                Icon(Icons.refresh_rounded, size: 16),
                 SizedBox(width: 7),
                 Text('تحديث قائمة الانتظار'),
               ],
@@ -137,7 +136,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(FLucideIcons.layoutDashboard, size: 16),
+                Icon(Icons.dashboard_outlined, size: 16),
                 SizedBox(width: 7),
                 Text('العودة للوحة التحكم'),
               ],
