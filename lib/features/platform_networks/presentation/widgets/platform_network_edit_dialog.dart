@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
-import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
@@ -13,84 +11,82 @@ Future<Map<String, dynamic>?> showPlatformNetworkEditDialog(
 ) async {
   final name = TextEditingController(text: network.name);
   final address = TextEditingController(text: network.address ?? '');
-  final result = await showDialog<Map<String, dynamic>>(
+  final formKey = GlobalKey<FormState>();
+  final result = await showFDialog<Map<String, dynamic>>(
     context: context,
-    builder: (dialogContext) => Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        width: 520,
-        padding: EdgeInsets.all(AppSpacing.xl),
-        decoration: BoxDecoration(
-          color: dialogContext.colors.surface,
-          borderRadius: AppRadius.xlRadius,
-          border: Border.all(color: dialogContext.colors.outlineVariant),
-          boxShadow: AppElevation.level3(dialogContext),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'تعديل بيانات الشبكة',
-              style: AppTypography.titleLarge.copyWith(
-                color: dialogContext.colors.onSurface,
-              ),
-            ),
-            SizedBox(height: AppSpacing.xs),
-            Text(
-              'تعديل الحقول المسموح بها في عقد الشبكات المركزي.',
-              style: AppTypography.bodySmall.copyWith(
-                color: dialogContext.colors.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(height: AppSpacing.lg),
-            TextField(
-              controller: name,
-              maxLength: 50,
-              decoration: const InputDecoration(
-                labelText: 'اسم الشبكة',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: AppSpacing.sm),
-            TextField(
-              controller: address,
-              maxLength: 150,
-              decoration: const InputDecoration(
-                labelText: 'عنوان الشبكة',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: ForuiButton(
-                    variant: ForuiButtonVariant.outline,
-                    onPress: () => Navigator.of(dialogContext).pop(),
-                    child: const Text('إلغاء'),
-                  ),
+    useSafeArea: true,
+    style: const .delta(maxWidth: 560),
+    builder: (context, style, animation) => FDialog(
+      style: style,
+      animation: animation,
+      builder: (context, style) => Form(
+        key: formKey,
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'تعديل بيانات الشبكة',
+                style: AppTypography.headlineSmall.copyWith(
+                  color: context.colors.onSurface,
                 ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ForuiButton(
-                    onPress: () {
-                      final value = name.text.trim();
-                      if (value.isNotEmpty) {
-                        Navigator.of(dialogContext).pop({
-                          'network_name': value,
-                          'network_address': address.text.trim().isEmpty
-                              ? null
-                              : address.text.trim(),
-                        });
-                      }
-                    },
-                    child: const Text('حفظ التعديلات'),
-                  ),
+              ),
+              SizedBox(height: AppSpacing.xs),
+              Text(
+                'تُحدّث الحقول المسموح بها فقط؛ لا يتم تغيير المالك أو بيانات حسابه من هنا.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
-              ],
-            ),
-          ],
+              ),
+              SizedBox(height: AppSpacing.lg),
+              ForuiTextFormField(
+                control: ForuiTextFieldControl.managed(controller: name),
+                label: const Text('اسم الشبكة'),
+                hint: 'اسم ظاهر في دليل المنصة',
+                maxLength: 50,
+                validator: (value) => value?.trim().isEmpty ?? true
+                    ? 'اسم الشبكة مطلوب.'
+                    : null,
+              ),
+              SizedBox(height: AppSpacing.md),
+              ForuiTextFormField(
+                control: ForuiTextFieldControl.managed(controller: address),
+                label: const Text('عنوان الشبكة'),
+                hint: 'العنوان أو وصف الموقع (اختياري)',
+                maxLength: 150,
+              ),
+              SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: ForuiButton(
+                      variant: ForuiButtonVariant.outline,
+                      onPress: () => Navigator.of(context).pop(),
+                      child: const Text('إلغاء'),
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ForuiButton(
+                      onPress: () {
+                        if (formKey.currentState?.validate() ?? false) {
+                          Navigator.of(context).pop({
+                            'network_name': name.text.trim(),
+                            'network_address': address.text.trim().isEmpty
+                                ? null
+                                : address.text.trim(),
+                          });
+                        }
+                      },
+                      child: const Text('حفظ التعديلات'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),
