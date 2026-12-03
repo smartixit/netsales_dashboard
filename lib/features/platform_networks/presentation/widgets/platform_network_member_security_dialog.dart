@@ -163,7 +163,6 @@ class PlatformNetworkMemberSecurityDialog extends StatelessWidget {
         'devices' => _DevicesSection(
             key: const ValueKey('security-devices'),
             controller: controller,
-            onRefreshMembers: onRefreshMembers,
           ),
         _ => _BansSection(
             key: const ValueKey('security-bans'),
@@ -580,7 +579,6 @@ class _DeviceTile extends StatelessWidget {
                   _BanHistoryLine(
                     ban: ban,
                     canLift: controller.canUnbanDevice,
-                    isDeviceBan: true,
                     onLift: () => _confirmUnban(context, controller, ban, true),
                   ),
               ],
@@ -592,10 +590,12 @@ class _DeviceTile extends StatelessWidget {
 class _BansSection extends StatelessWidget {
   const _BansSection({
     required this.controller,
+    required this.onRefreshMembers,
     super.key,
   });
 
   final PlatformNetworkMemberSecurityController controller;
+  final Future<void> Function() onRefreshMembers;
 
   @override
   Widget build(BuildContext context) {
@@ -647,12 +647,16 @@ class _BansSection extends StatelessWidget {
                             context,
                             controller,
                             title: 'حظر حساب المستخدم',
-                            onConfirm: (type, reason, endAt) =>
-                                controller.banSelectedUser(
-                              banType: type,
-                              reason: reason,
-                              endAt: endAt,
-                            ),
+                            onConfirm: (type, reason, endAt) async {
+                              await controller.banSelectedUser(
+                                banType: type,
+                                reason: reason,
+                                endAt: endAt,
+                              );
+                              if (controller.operationMessage.value != null) {
+                                await onRefreshMembers();
+                              }
+                            },
                           ),
                   ),
                 ],
@@ -678,8 +682,15 @@ class _BansSection extends StatelessWidget {
                 _BanHistoryLine(
                   ban: ban,
                   canLift: controller.canUnbanUser,
-                  isDeviceBan: false,
-                  onLift: () => _confirmUnban(context, controller, ban, false),
+                  onLift: () async {
+                    final lifted = await _confirmUnban(
+                      context,
+                      controller,
+                      ban,
+                      false,
+                    );
+                    if (lifted) await onRefreshMembers();
+                  },
                 ),
           ],
           if (controller.canViewDevices &&
@@ -698,7 +709,6 @@ class _BansSection extends StatelessWidget {
                 _BanHistoryLine(
                   ban: ban,
                   canLift: controller.canUnbanDevice,
-                  isDeviceBan: true,
                   onLift: () => _confirmUnban(context, controller, ban, true),
                 ),
           ],
@@ -718,13 +728,11 @@ class _BanHistoryLine extends StatelessWidget {
   const _BanHistoryLine({
     required this.ban,
     required this.canLift,
-    required this.isDeviceBan,
     required this.onLift,
   });
 
   final PlatformSecurityBanEntity ban;
   final bool canLift;
-  final bool isDeviceBan;
   final VoidCallback onLift;
 
   @override
@@ -807,7 +815,7 @@ class _BanHistoryLine extends StatelessWidget {
   }
 }
 
-Future<void> _confirmUnban(
+Future<bool> _confirmUnban(
   BuildContext context,
   PlatformNetworkMemberSecurityController controller,
   PlatformSecurityBanEntity ban,
@@ -832,12 +840,14 @@ Future<void> _confirmUnban(
       ],
     ),
   );
-  if (confirmed != true) return;
+  if (confirmed != true) return false;
   if (isDeviceBan) {
     await controller.unbanDevice(ban);
   } else {
     await controller.unbanUser(ban);
   }
+  return controller.operationError.value == null &&
+      controller.operationMessage.value != null;
 }
 
 Future<void> _showBanDraft(
