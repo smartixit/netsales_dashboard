@@ -53,8 +53,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
   final String? previousCursor;
   final ValueChanged<int> onSelectNetwork;
   final VoidCallback onRefresh;
-  final VoidCallback onNextPage;
-  final VoidCallback onPreviousPage;
+  final Future<void> Function() onNextPage;
+  final Future<void> Function() onPreviousPage;
 
   @override
   Widget build(BuildContext context) {
