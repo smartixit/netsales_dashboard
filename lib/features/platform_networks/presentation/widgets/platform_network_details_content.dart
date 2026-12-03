@@ -301,7 +301,7 @@ class _NetworkProfilePanel extends StatelessWidget {
   });
 
   final PlatformNetworkDirectoryEntity network;
-  final dynamic statusPresentation;
+  final EnumPresentation statusPresentation;
 
   @override
   Widget build(BuildContext context) {
