@@ -123,7 +123,12 @@ class AppDataGrid<T> extends StatelessWidget {
   final VoidCallback? noResultsAction;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: source.columnLayoutVersion,
+    builder: (context, _, _) => _buildGrid(context),
+  );
+
+  Widget _buildGrid(BuildContext context) {
     final selectedGridRows = source.rows
         .where((row) {
           final item = source.itemForRow(row);
@@ -402,7 +407,10 @@ class AppDataGrid<T> extends StatelessWidget {
                     }
                   : null,
               onColumnResizeEnd: features.allowColumnResizing
-                  ? features.onColumnResizeEnd
+                  ? (details) {
+                      features.onColumnResizeEnd?.call(details);
+                      source.commitColumnLayout();
+                    }
                   : null,
               allowColumnsDragging: features.allowColumnDragging,
               onColumnDragging: features.allowColumnDragging
