@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_directory_controller.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_directory_content.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
@@ -13,6 +14,8 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
   @override
   Widget build(BuildContext context) {
     final dashboard = Get.find<PlatformDashboardController>();
+    final memberSecurityController =
+        Get.find<PlatformNetworkMemberSecurityController>();
 
     return Obx(() {
       final viewData = controller.viewData;
@@ -57,6 +60,7 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
         child: PlatformNetworkDirectoryContent(
           data: viewData,
           callbacks: controller.viewCallbacks,
+          memberSecurityController: memberSecurityController,
         ),
       );
     });
