@@ -661,7 +661,8 @@ class _BansSection extends StatelessWidget {
                                 await onRefreshMembers();
                               }
                             },
-                          ),
+                          )
+                        : null,
                   ),
                 ],
               ),
