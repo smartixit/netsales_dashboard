@@ -430,6 +430,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     previousCursor.value = null;
     _currentCursor = null;
     _requestGeneration++;
+    errorMessage.value = null;
     isLoading.value = true;
     unawaited(loadNetworks());
   }
@@ -451,6 +452,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     if (search.value == value.text) return;
 
     search.value = value.text;
+    errorMessage.value = null;
     isLoading.value = true;
     nextCursor.value = null;
     previousCursor.value = null;
@@ -507,6 +509,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     previousCursor.value = null;
     _currentCursor = null;
     _requestGeneration++;
+    errorMessage.value = null;
     _searchDebounce?.cancel();
     _searchDebounce = null;
     isLoading.value = true;
