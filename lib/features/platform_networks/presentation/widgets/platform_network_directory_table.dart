@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
-import 'package:netsales_dashboard/core/themes/app_breakpoints.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_gradients.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
@@ -372,9 +372,9 @@ class _NetworkDirectoryHero extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.hub_rounded,
-                          color: Color(0xFFFFE7B0),
+                          color: colors.executiveGoldAccent,
                           size: 17,
                         ),
                         SizedBox(width: AppSpacing.xs),
@@ -615,7 +615,7 @@ class _NetworkMobileTile extends StatelessWidget {
                     size: 48,
                     fallbackText: network.name.isEmpty
                         ? 'N'
-                        : network.name.characters.first,
+                        : network.name.substring(0, 1),
                   ),
                 ),
                 SizedBox(width: AppSpacing.md),
