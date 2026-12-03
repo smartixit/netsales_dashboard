@@ -6,6 +6,7 @@ import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_features.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/widgets/buttons/custom_button.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
@@ -137,27 +138,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                   : 'لا توجد طلبات شبكات بانتظار المراجعة حالياً.',
               noResultsQuery: searchQuery,
               noResultsAction: () => onSearchChanged(''),
-              features: const AppDataGridFeatures(
-                dataMode: AppDataGridDataMode.local,
-                allowSorting: true,
-                allowMultiColumnSorting: true,
-                allowTriStateSorting: true,
-                allowFiltering: true,
-                allowSelection: true,
-                allowMultiSelection: false,
-                allowColumnResizing: true,
-                allowColumnDragging: true,
-                allowEditing: false,
-                allowGrouping: false,
-                allowPullToRefresh: false,
-                allowSwiping: false,
-                highlightRowOnHover: true,
-                rowHeight: 70,
-                headerRowHeight: 50,
-                showSortNumbers: true,
-                showColumnHeaderIconOnHover: true,
-                isScrollbarAlwaysShown: true,
-              ),
+              features: platformNetworkReviewGridFeatures,
+
               selectedItems: selectedItems,
               selectedCount: selectedItems.length,
               onSelectionChanged: (selected, deselected) {
