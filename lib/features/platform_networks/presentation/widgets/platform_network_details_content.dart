@@ -239,13 +239,7 @@ class _NetworkDossierCommandBar extends StatelessWidget {
               if (data.canDeleteNetwork)
                 PlatformNetworkRowActionsMenu(
                   onDelete: () async {
-                    final confirmed =
-                        await showPlatformNetworkDeleteConfirmation(
-                          context: context,
-                        );
-                    if (context.mounted && confirmed) {
-                      callbacks.onNetworkDeleteRequested(network);
-                    }
+                    callbacks.onNetworkDeleteRequested(network);
                   },
                   canEdit: false,
                   canDelete: true,
