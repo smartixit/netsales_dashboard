@@ -77,6 +77,37 @@ void main() {
       controller.onClose();
     });
 
+    test('clears stale detail while the newly selected network is loading', () async {
+      permissions.updateAccess(
+        roleKey: 'SUPER_ADMIN',
+        permissions: const [AppPermissions.networksView],
+        isPlatformContext: true,
+      );
+      final repository = _FakePlatformNetworkReviewRepository();
+      final olderResponse = Completer<PlatformNetworkReviewEntity>();
+      final newerResponse = Completer<PlatformNetworkReviewEntity>();
+      repository.detailResponses
+        ..add(olderResponse.future)
+        ..add(newerResponse.future);
+      final controller = createController(repository);
+
+      final olderRequest = controller.selectNetwork(1);
+      expect(controller.selectedNetwork.value, isNull);
+      final newerRequest = controller.selectNetwork(2);
+      expect(controller.selectedNetwork.value, isNull);
+
+      newerResponse.complete(_network(2, 'الشبكة الجديدة'));
+      await newerRequest;
+      olderResponse.complete(_network(1, 'الشبكة القديمة'));
+      await olderRequest;
+
+      expect(controller.selectedNetwork.value?.id, 2);
+      expect(controller.selectedNetwork.value?.name, 'الشبكة الجديدة');
+      expect(controller.isDetailLoading.value, isFalse);
+
+      controller.onClose();
+    });
+
     test('preserves backend operation message after network approval', () async {
       permissions.updateAccess(
         roleKey: 'SUPER_ADMIN',
@@ -159,6 +190,7 @@ PlatformNetworkReviewEntity _network(int id, String name, {
 class _FakePlatformNetworkReviewRepository
     implements PlatformNetworkReviewRepository {
   final List<Future<PlatformNetworkReviewPageEntity>> pendingResponses = [];
+  final List<Future<PlatformNetworkReviewEntity>> detailResponses = [];
   int pendingCalls = 0;
   int? approvedNetworkId;
   int? rejectedNetworkId;
@@ -176,12 +208,13 @@ class _FakePlatformNetworkReviewRepository
   }
 
   @override
-  Future<PlatformNetworkReviewEntity> getNetwork(int networkId) async {
+  Future<PlatformNetworkReviewEntity> getNetwork(int networkId) {
+    if (detailResponses.isNotEmpty) return detailResponses.removeAt(0);
     final selected = network;
     if (selected == null || selected.id != networkId) {
       throw StateError('Unexpected network id: $networkId');
     }
-    return selected;
+    return Future.value(selected);
   }
 
   @override
