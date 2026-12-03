@@ -56,6 +56,7 @@ class NetSalesDataGridSource<T> extends DataGridSource {
   Object? _pendingEditValue;
   bool _isLoadingMore = false;
   bool _hasMore = true;
+  final ValueNotifier<int> columnLayoutVersion = ValueNotifier<int>(0);
 
   List<AppDataGridColumn<T>> get columns => List.unmodifiable(_columns);
   List<T> get items => List.unmodifiable(_items);
@@ -140,6 +141,16 @@ class NetSalesDataGridSource<T> extends DataGridSource {
               column.name == name ? column.copyWith(width: width) : column,
         )
         .toList(growable: true);
+  }
+
+  /// Notify the grid host to rebuild its column definitions after a resize
+  /// gesture has completed. During the gesture Syncfusion manages live width.
+  void commitColumnLayout() {
+    columnLayoutVersion.value++;
+  }
+
+  void disposeColumnLayoutNotifier() {
+    columnLayoutVersion.dispose();
   }
 
   void _validateColumns(List<AppDataGridColumn<T>> columns) {
