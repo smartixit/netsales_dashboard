@@ -5,6 +5,7 @@ import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_gradients.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
@@ -132,7 +133,7 @@ class _NetworkIdentityHero extends StatelessWidget {
   });
 
   final PlatformNetworkDirectoryEntity network;
-  final dynamic statusPresentation;
+  final EnumPresentation statusPresentation;
 
   @override
   Widget build(BuildContext context) {
