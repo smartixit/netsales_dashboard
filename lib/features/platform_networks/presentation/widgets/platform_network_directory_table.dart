@@ -34,11 +34,11 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     data.gridSource.configureActions(
-      onOpen: callbacks.onOpenNetwork,
-      onStatus: data.canChangeNetworkStatus
+      onOpen: data.isTrashView ? null : callbacks.onOpenNetwork,
+      onStatus: !data.isTrashView && data.canChangeNetworkStatus
           ? callbacks.onNetworkStatusRequested
           : null,
-      onEdit: data.canEditNetwork
+      onEdit: !data.isTrashView && data.canEditNetwork
           ? (network) async {
               final fields = await showPlatformNetworkEditDialog(
                 context,
@@ -49,12 +49,16 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
               }
             }
           : null,
-      onDelete: data.canDeleteNetwork
+      onDelete: !data.isTrashView && data.canDeleteNetwork
           ? callbacks.onNetworkDeleteRequested
           : null,
+      onRestore: data.isTrashView && data.canRestoreNetwork
+          ? callbacks.onRestoreNetwork
+          : null,
+      trashView: data.isTrashView,
     );
-    final hasFilters =
-        data.searchInput.text.trim().isNotEmpty || data.statusFilter != null;
+    final hasFilters = data.searchInput.text.trim().isNotEmpty ||
+        (!data.isTrashView && data.statusFilter != null);
     final gridHeight = (MediaQuery.sizeOf(context).height * 0.58)
         .clamp(460.0, 700.0)
         .toDouble();
@@ -72,6 +76,32 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _NetworkDirectoryHero(data: data),
+            if (data.canViewTrash)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: ForuiButton(
+                  size: .sm,
+                  variant: ForuiButtonVariant.outline,
+                  onPress: data.isLoading
+                      ? null
+                      : data.isTrashView
+                          ? callbacks.onExitTrash
+                          : callbacks.onOpenTrash,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        data.isTrashView
+                            ? Icons.arrow_back_rounded
+                            : Icons.delete_sweep_outlined,
+                        size: 16,
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                      Text(data.isTrashView ? 'العودة إلى الدليل النشط' : 'سلة المحذوفات'),
+                    ],
+                  ),
+                ),
+              ),
             if (data.errorMessage != null && !data.isEmpty) ...[
               SizedBox(height: AppSpacing.md),
               ForuiAlert(
@@ -109,14 +139,16 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'تصفية سجل الشبكات',
+                                data.isTrashView ? 'سلة الشبكات المحذوفة' : 'تصفية سجل الشبكات',
                                 style: AppTypography.titleMedium.copyWith(
                                   color: colors.onSurface,
                                 ),
                               ),
                               SizedBox(height: AppSpacing.xxs),
                               Text(
-                                'تُطبق معايير البحث والحالة على الخادم قبل إرجاع كل صفحة.',
+                                data.isTrashView
+                                    ? 'تُعرض الشبكات المحذوفة مؤقتاً ويمكن استعادتها دون إعادة تفعيلها.'
+                                    : 'تُطبق معايير البحث والحالة على الخادم قبل إرجاع كل صفحة.',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: colors.onSurfaceVariant,
                                 ),
@@ -188,10 +220,11 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       },
                     ),
                     SizedBox(height: AppSpacing.lg),
-                    _NetworkStatusFilters(
-                      selected: data.statusFilter,
-                      onChanged: callbacks.onStatusChanged,
-                    ),
+                    if (!data.isTrashView)
+                      _NetworkStatusFilters(
+                        selected: data.statusFilter,
+                        onChanged: callbacks.onStatusChanged,
+                      ),
                   ],
                 ),
               ),
@@ -222,14 +255,16 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'سجل الكيانات',
+                                data.isTrashView ? 'سلة المحذوفات' : 'سجل الكيانات',
                                 style: AppTypography.headlineSmall.copyWith(
                                   color: colors.onSurface,
                                 ),
                               ),
                               SizedBox(height: AppSpacing.xxs),
                               Text(
-                                'تظهر تفاصيل الشبكة وعلاقاتها التشغيلية عند فتح السجل.',
+                                data.isTrashView
+                                    ? 'استعد الشبكة لإعادتها إلى الدليل النشط؛ لا يؤدي ذلك إلى تغيير حالتها التشغيلية.'
+                                    : 'تظهر تفاصيل الشبكة وعلاقاتها التشغيلية عند فتح السجل.',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: colors.onSurfaceVariant,
                                 ),
@@ -258,8 +293,10 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       errorMessage: data.errorMessage ??
                           'تعذر تحميل سجل الشبكات. أعد المحاولة.',
                       onRetry: callbacks.onRetry,
-                      emptyTitle: 'لا توجد شبكات مسجلة',
-                      emptyMessage: 'سيظهر سجل الشبكات هنا عند توفر كيانات مسجلة في المنصة.',
+                      emptyTitle: data.isTrashView ? 'سلة المحذوفات فارغة' : 'لا توجد شبكات مسجلة',
+                      emptyMessage: data.isTrashView
+                          ? 'لن تظهر هنا إلا الشبكات التي نُقلت إلى الحذف المؤقت.'
+                          : 'سيظهر سجل الشبكات هنا عند توفر كيانات مسجلة في المنصة.',
                       emptyActionLabel: hasFilters ? 'مسح معايير البحث' : null,
                       onEmptyAction: hasFilters ? callbacks.onClearFilters : null,
                       noResultsQuery: data.searchInput.text.isEmpty
@@ -291,38 +328,47 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         onNext: callbacks.onNextPage,
                         pageLabel: 'تصفح سجل الشبكات',
                       ),
-                      onCellTap: callbacks.onNetworkCellTap,
+                      onCellTap: data.isTrashView ? null : callbacks.onNetworkCellTap,
                       mobileItemBuilder: (context, network) =>
                           _NetworkMobileTile(
                             network: network,
                             onTap: () => callbacks.onOpenNetwork(network),
-                            actions: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PlatformNetworkStatusActionMenu(
-                                  network: network,
-                                  availableStatuses:
-                                      data.gridSource.onStatusRequested == null
-                                          ? const []
-                                          : data.gridSource.availableTransitionsFor(network),
-                                  onStatusChanged: (status, reason) =>
-                                      data.gridSource.onStatusRequested?.call(
-                                        network,
-                                        status,
-                                        reason,
+                            actions: data.isTrashView
+                                ? PlatformNetworkRowActionsMenu(
+                                    onRestore: () async =>
+                                        data.gridSource.onRestoreRequested?.call(network),
+                                    canEdit: false,
+                                    canDelete: false,
+                                    canRestore: data.gridSource.onRestoreRequested != null,
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      PlatformNetworkStatusActionMenu(
+                                        network: network,
+                                        availableStatuses:
+                                            data.gridSource.onStatusRequested == null
+                                                ? const []
+                                                : data.gridSource.availableTransitionsFor(network),
+                                        onStatusChanged: (status, reason) =>
+                                            data.gridSource.onStatusRequested?.call(
+                                              network,
+                                              status,
+                                              reason,
+                                            ),
                                       ),
-                                ),
-                                PlatformNetworkRowActionsMenu(
-                                  onOpen: () => callbacks.onOpenNetwork(network),
-                                  onEdit: () async =>
-                                      data.gridSource.onEditRequested?.call(network),
-                                  onDelete: () async =>
-                                      data.gridSource.onDeleteRequested?.call(network),
-                                  canEdit: data.gridSource.onEditRequested != null,
-                                  canDelete: data.gridSource.onDeleteRequested != null,
-                                ),
-                              ],
-                            ),
+                                      PlatformNetworkRowActionsMenu(
+                                        onOpen: () => callbacks.onOpenNetwork(network),
+                                        onEdit: () async =>
+                                            data.gridSource.onEditRequested?.call(network),
+                                        onDelete: () async =>
+                                            data.gridSource.onDeleteRequested?.call(network),
+                                        canEdit: data.gridSource.onEditRequested != null,
+                                        canDelete: data.gridSource.onDeleteRequested != null,
+                                        canRestore: false,
+                                      ),
+                                    ],
+                                  ),
                           ),
                     ),
                   ),
