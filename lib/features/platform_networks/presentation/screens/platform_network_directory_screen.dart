@@ -29,10 +29,21 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
         sidebarCollapsed: dashboard.sidebarCollapsed.value,
         onSidebarCollapsedChanged: dashboard.setSidebarCollapsed,
         selectedNavigationId: 'networks-directory',
-        pageTitle: viewData.section == PlatformNetworkDirectorySection.directory
-            ? 'دليل الشبكات'
-            : viewData.selectedNetwork?.name ?? 'تفاصيل الشبكة',
-        pageDescription: 'إدارة الكيانات على مستوى المنصة',
+        pageTitle: isNetworkDetails
+            ? viewData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+            : viewData.isTrashView
+                ? 'سلة الشبكات المحذوفة'
+                : 'دليل الشبكات',
+        pageDescription: isNetworkDetails
+            ? 'ملف الشبكة وإدارتها وعلاقاتها التشغيلية وسجل قراراتها'
+            : viewData.isTrashView
+                ? 'إدارة الشبكات المحذوفة مؤقتاً واستعادتها دون تغيير حالتها التشغيلية'
+                : 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة',
+        pageHeaderEyebrow: isNetworkDetails
+            ? 'PLATFORM NETWORK DOSSIER'
+            : viewData.isTrashView
+                ? 'PLATFORM NETWORK ARCHIVE'
+                : 'PLATFORM ENTITY REGISTRY',
         showNetworkManagement: dashboard.canViewNetworkManagement,
         onOverviewSelected: dashboard.navigateToOverview,
         onNetworkDirectorySelected: controller.backToDirectory,
