@@ -146,6 +146,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           _NetworkStatusFilters(
                             selected: data.statusFilter,
                             onChanged: callbacks.onStatusChanged,
+                            scrollController: data.statusFilterScrollController,
                           ),
                         CustomButton.icon(
                           icon: Icons.refresh_rounded,
@@ -328,10 +329,12 @@ class _NetworkStatusFilters extends StatelessWidget {
   const _NetworkStatusFilters({
     required this.selected,
     required this.onChanged,
+    required this.scrollController,
   });
 
   final String? selected;
   final ValueChanged<String?> onChanged;
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -385,9 +388,17 @@ class _NetworkStatusFilters extends StatelessWidget {
                 ),
                 SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const ClampingScrollPhysics(),
+                  child: Scrollbar(
+                    controller: scrollController,
+                    thumbVisibility: true,
+                    trackVisibility: true,
+                    interactive: true,
+                    thickness: 4,
+                    radius: const Radius.circular(8),
+                    child: SingleChildScrollView(
+                      controller: scrollController,
+                      scrollDirection: Axis.horizontal,
+                      physics: const ClampingScrollPhysics(),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -416,6 +427,7 @@ class _NetworkStatusFilters extends StatelessWidget {
                           );
                         }),
                       ],
+                      ),
                     ),
                   ),
                 ),
