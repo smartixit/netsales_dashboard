@@ -68,8 +68,17 @@ class PlatformNetworkDirectoryGridSource
       name: 'network',
       label: 'الشبكة',
       valueGetter: (item) => item.name,
-      cellBuilder: (context, item, value) => Row(
-        children: [
+      cellBuilder: (context, item, value) => MouseRegion(
+        cursor: onOpenRequested == null
+            ? MouseCursor.defer
+            : SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onOpenRequested == null
+              ? null
+              : () => onOpenRequested!.call(item),
+          child: Row(
+            children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(11),
             child: CustomCachedImage.logo(
@@ -107,7 +116,9 @@ class PlatformNetworkDirectoryGridSource
               ],
             ),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
       width: 260,
       allowSorting: true,
