@@ -63,6 +63,14 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               network: network,
               statusPresentation: data.networkStatusPresentation,
             ),
+            if (data.detailErrorMessage != null) ...[
+              SizedBox(height: AppSpacing.md),
+              ForuiAlert(
+                variant: ForuiAlertVariant.destructive,
+                title: const Text('تعذر تحديث تفاصيل العلاقة'),
+                subtitle: Text(data.detailErrorMessage!),
+              ),
+            ],
             SizedBox(height: AppSpacing.lg),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -548,10 +556,27 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
               )
             else if (data.detailErrorMessage != null &&
                 data.relationships.isEmpty)
-              ForuiAlert(
-                variant: ForuiAlertVariant.destructive,
-                title: const Text('تعذر تحميل العلاقات'),
-                subtitle: Text(data.detailErrorMessage!),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ForuiAlert(
+                    variant: ForuiAlertVariant.destructive,
+                    title: const Text('تعذر تحميل العلاقات'),
+                    subtitle: Text(data.detailErrorMessage!),
+                  ),
+                  SizedBox(height: AppSpacing.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: ForuiButton(
+                      variant: ForuiButtonVariant.outline,
+                      size: .sm,
+                      onPress: data.isLoadingRelationships
+                          ? null
+                          : callbacks.onRetryRelationships,
+                      child: const Text('إعادة تحميل العلاقات'),
+                    ),
+                  ),
+                ],
               )
             else if (data.relationships.isEmpty)
               const ForuiAlert(
