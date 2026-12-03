@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/enums/membership_status.dart';
+import 'package:netsales_dashboard/core/enums/user_status.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_elevation.dart';
@@ -490,10 +491,28 @@ class _MemberRow extends StatelessWidget {
               ],
             ),
           ),
-          CustomStatusBadge.fromPresentation(
-            presentation,
-            isCompact: true,
-            showDot: true,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              CustomStatusBadge.fromPresentation(
+                presentation,
+                isCompact: true,
+                showDot: true,
+              ),
+              SizedBox(height: AppSpacing.xxs),
+              Text(
+                'حساب المستخدم',
+                style: AppTypography.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              CustomStatusBadge.fromPresentation(
+                EnumPresentationRegistry.resolveUserStatus(
+                  UserStatus.fromWire(member.userStatus),
+                ),
+                isCompact: true,
+              ),
+            ],
           ),
           if (!member.isOwner && !data.isProcessingManagement)
             PopupMenuButton<String>(
