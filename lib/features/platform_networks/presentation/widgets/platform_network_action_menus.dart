@@ -172,13 +172,15 @@ Future<String?> showPlatformNetworkStatusReasonDialog({
   final result = await showFDialog<String>(
     context: context,
     useSafeArea: true,
-    style: const .delta(maxWidth: 520),
+    style: const .delta(),
     builder: (context, style, animation) => FDialog(
       style: style,
       animation: animation,
-      builder: (context, style) => Form(
-        key: formKey,
-        child: Padding(
+      builder: (context, style) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Form(
+          key: formKey,
+          child: Padding(
           padding: EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -201,7 +203,7 @@ Future<String?> showPlatformNetworkStatusReasonDialog({
               ForuiAlert(
                 variant: targetStatus == NetworkStatus.banned
                     ? ForuiAlertVariant.destructive
-                    : ForuiAlertVariant.defaultVariant,
+                    : ForuiAlertVariant.primary,
                 title: const Text('تأكيد الأثر الإداري'),
                 subtitle: Text(_networkActionImpact(targetStatus)),
               ),
@@ -259,16 +261,18 @@ Future<bool> showPlatformNetworkDeleteConfirmation({
   final confirmed = await showFDialog<bool>(
     context: context,
     useSafeArea: true,
-    style: const .delta(maxWidth: 460),
+    style: const .delta(),
     builder: (context, style, animation) => FDialog(
       style: style,
       animation: animation,
-      builder: (context, style) => Padding(
-        padding: EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      builder: (context, style) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               'نقل الشبكة إلى سلة المحذوفات؟',
               style: AppTypography.headlineSmall.copyWith(
