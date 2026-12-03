@@ -1,9 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_column.dart';
+import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 
 class PlatformNetworkDirectoryGridSource
     extends NetSalesDataGridSource<PlatformNetworkDirectoryEntity> {
@@ -19,7 +23,48 @@ class PlatformNetworkDirectoryGridSource
       name: 'network',
       label: 'الشبكة',
       valueGetter: (item) => item.name,
-      width: 230,
+      cellBuilder: (context, item, value) => Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: CustomCachedImage.logo(
+              url: item.logoUrl,
+              size: 40,
+              fallbackText: item.name.isEmpty ? 'N' : item.name.characters.first,
+              fallbackTextStyle: AppTypography.titleMedium.copyWith(
+                color: context.colors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleSmall.copyWith(
+                    color: context.colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  item.networkUuid.isEmpty ? 'معرف الشبكة غير متاح' : item.networkUuid,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      width: 260,
       allowSorting: false,
       allowFiltering: false,
     ),
@@ -35,16 +80,16 @@ class PlatformNetworkDirectoryGridSource
       name: 'phone',
       label: 'رقم التواصل',
       valueGetter: (item) => item.phoneNumber ?? '—',
-      width: 150,
+      width: 145,
       allowSorting: false,
       allowFiltering: false,
     ),
     AppDataGridColumn<PlatformNetworkDirectoryEntity>(
       name: 'location',
-      label: 'الموقع',
+      label: 'النطاق الجغرافي',
       valueGetter: (item) =>
           item.locationLabel.isEmpty ? '—' : item.locationLabel,
-      width: 210,
+      width: 220,
       allowSorting: false,
       allowFiltering: false,
     ),
@@ -58,8 +103,9 @@ class PlatformNetworkDirectoryGridSource
           serverLabel: item.statusLabel,
         ),
         isCompact: true,
+        showDot: true,
       ),
-      width: 145,
+      width: 140,
       allowSorting: false,
       allowFiltering: false,
     ),
@@ -67,7 +113,7 @@ class PlatformNetworkDirectoryGridSource
       name: 'created',
       label: 'تاريخ التسجيل',
       valueGetter: (item) => item.createdAt ?? '—',
-      width: 165,
+      width: 170,
       allowSorting: false,
       allowFiltering: false,
     ),
