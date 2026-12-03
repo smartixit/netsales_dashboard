@@ -29,6 +29,21 @@ void main() {
       expect(breadcrumbs.last.id, isNull);
     });
 
+    test('shows the archive as the current directory location', () {
+      final breadcrumbs = buildPlatformDashboardBreadcrumbs(
+        selectedNavigationId: 'networks-directory',
+        isNetworkDetails: false,
+        isTrashView: true,
+      );
+
+      expect(breadcrumbs.map((item) => item.label), [
+        'الرئيسية',
+        'إدارة الكيانات',
+        'سلة المحذوفات',
+      ]);
+      expect(breadcrumbs.last.id, isNull);
+    });
+
     test('makes the directory parent actionable from network details', () {
       final breadcrumbs = buildPlatformDashboardBreadcrumbs(
         selectedNavigationId: 'networks-directory',
