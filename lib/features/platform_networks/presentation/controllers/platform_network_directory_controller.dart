@@ -342,6 +342,9 @@ class PlatformNetworkDirectoryController extends GetxController {
     isTrashView.value = true;
     status.value = null;
     _currentCursor = null;
+    networks.clear();
+    gridSource.replaceRows(const []);
+    errorMessage.value = null;
     _requestGeneration++;
     unawaited(loadTrashedNetworks());
   }
@@ -350,6 +353,9 @@ class PlatformNetworkDirectoryController extends GetxController {
     if (!isTrashView.value) return;
     isTrashView.value = false;
     _currentCursor = null;
+    networks.clear();
+    gridSource.replaceRows(const []);
+    errorMessage.value = null;
     _requestGeneration++;
     unawaited(loadNetworks());
   }
@@ -402,6 +408,9 @@ class PlatformNetworkDirectoryController extends GetxController {
       gridSource.replaceRows(networks);
       membersOperationMessage.value = result.message;
       await loadTrashedNetworks(cursor: _currentCursor);
+      if (networks.isEmpty && _currentCursor != null) {
+        await loadTrashedNetworks();
+      }
     });
   }
 
