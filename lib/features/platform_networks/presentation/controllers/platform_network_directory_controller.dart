@@ -328,7 +328,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   void toggleColumnVisibility(String name) {
     final columns = gridSource.columns;
     final index = columns.indexWhere((column) => column.name == name);
-    if (index < 0 || name == 'network' || name == 'actions') return;
+    if (index < 0 || name == 'network' || name == 'status') return;
 
     final target = columns[index];
     final visibleCount = columns.where((column) => column.visible).length;
