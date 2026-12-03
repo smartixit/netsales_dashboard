@@ -30,6 +30,7 @@ class PlatformNetworkDirectoryViewData {
     required this.pendingOnPage,
     required this.rejectedOnPage,
     required this.gridSource,
+    required this.selectedNetworks,
     required this.isLoading,
     required this.isEmpty,
     required this.errorMessage,
@@ -96,6 +97,7 @@ class PlatformNetworkDirectoryViewData {
   final int rejectedOnPage;
 
   final PlatformNetworkDirectoryGridSource gridSource;
+  final List<PlatformNetworkDirectoryEntity> selectedNetworks;
   final bool isLoading;
   final bool isEmpty;
   final String? errorMessage;
