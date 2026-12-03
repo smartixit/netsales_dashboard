@@ -92,6 +92,7 @@ Future<Map<String, dynamic>?> showPlatformNetworkEditDialog(
         ),
       ),
     ),
+    ),
   );
   name.dispose();
   address.dispose();
