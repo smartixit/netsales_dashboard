@@ -816,8 +816,19 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
             SizedBox(height: AppSpacing.lg),
             if (data.isLoadingRelationships && data.relationships.isEmpty)
               const Padding(
-                padding: EdgeInsets.all(28),
-                child: Center(child: ForuiCircularProgress()),
+                padding: EdgeInsets.all(20),
+                child: CustomStateView.loading(
+                  title: 'جارٍ تحميل علاقات الشبكة',
+                  subtitle: 'نسترجع نقاط البيع والارتباطات التجارية المرتبطة بهذه الشبكة.',
+                  presentation: CustomStatePresentation.skeletonOnly,
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 4,
+                    cardHeight: 76,
+                    hasLeading: true,
+                    hasTrailing: true,
+                  ),
+                ),
               )
             else if (data.detailErrorMessage != null &&
                 data.relationships.isEmpty)
