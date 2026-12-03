@@ -10,28 +10,37 @@ class PlatformNetworkMemberSecurityRepositoryImpl
   final PlatformNetworkMemberSecurityRemoteDataSource _remote;
 
   @override
-  Future<List<PlatformSecuritySessionEntity>> getSessions(int userId) =>
-      _remote.getSessions(userId);
+  Future<List<PlatformSecuritySessionEntity>> getSessions(int networkId, int userId) =>
+      _remote.getSessions(networkId, userId);
 
   @override
-  Future<List<PlatformSecurityDeviceEntity>> getDevices(int userId) =>
-      _remote.getDevices(userId);
+  Future<List<PlatformSecurityDeviceEntity>> getDevices(int networkId, int userId) =>
+      _remote.getDevices(networkId, userId);
 
   @override
-  Future<List<PlatformSecurityBanEntity>> getUserBans(int userId) =>
-      _remote.getUserBans(userId);
+  Future<List<PlatformSecurityBanEntity>> getUserBans(int networkId, int userId) =>
+      _remote.getUserBans(networkId, userId);
 
   @override
-  Future<OperationResult<void>> terminateSession(int sessionId) =>
-      _remote.terminateSession(sessionId);
+  Future<OperationResult<void>> terminateSession({
+    required int networkId,
+    required int userId,
+    required int sessionId,
+  }) => _remote.terminateSession(
+    networkId: networkId,
+    userId: userId,
+    sessionId: sessionId,
+  );
 
   @override
   Future<OperationResult<void>> banUser({
+    required int networkId,
     required int userId,
     required String banType,
     required String reason,
     String? endAt,
   }) => _remote.banUser(
+    networkId: networkId,
     userId: userId,
     banType: banType,
     reason: reason,
@@ -40,11 +49,15 @@ class PlatformNetworkMemberSecurityRepositoryImpl
 
   @override
   Future<OperationResult<void>> banDevice({
+    required int networkId,
+    required int userId,
     required int deviceId,
     required String banType,
     required String reason,
     String? endAt,
   }) => _remote.banDevice(
+    networkId: networkId,
+    userId: userId,
     deviceId: deviceId,
     banType: banType,
     reason: reason,
@@ -52,10 +65,24 @@ class PlatformNetworkMemberSecurityRepositoryImpl
   );
 
   @override
-  Future<OperationResult<void>> unbanUser(int banId) =>
-      _remote.unbanUser(banId);
+  Future<OperationResult<void>> unbanUser({
+    required int networkId,
+    required int userId,
+    required int banId,
+  }) => _remote.unbanUser(
+    networkId: networkId,
+    userId: userId,
+    banId: banId,
+  );
 
   @override
-  Future<OperationResult<void>> unbanDevice(int banId) =>
-      _remote.unbanDevice(banId);
+  Future<OperationResult<void>> unbanDevice({
+    required int networkId,
+    required int userId,
+    required int banId,
+  }) => _remote.unbanDevice(
+    networkId: networkId,
+    userId: userId,
+    banId: banId,
+  );
 }
