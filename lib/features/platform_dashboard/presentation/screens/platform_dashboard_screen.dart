@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:netsales_dashboard/widgets/dashboard_layout/dashboard_layout.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/coordinators/platform_network_review_dialog_coordinator.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_overview_content.dart';
@@ -33,6 +34,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 ? 'network-review'
                 : 'overview',
         isNetworkDetails: isNetworkDetails,
+        isTrashView: directoryData?.isTrashView ?? false,
         networkName: directoryData?.selectedNetwork?.name,
       );
       final pageHeaderMetrics = <DashboardPageHeaderMetric>[];
@@ -157,16 +159,20 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 ? 'network-review'
                 : 'overview',
         pageTitle: isDirectoryOpen
-            ? directoryData!.section == PlatformNetworkDirectorySection.directory
-                ? 'دليل الشبكات'
-                : directoryData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+            ? directoryData!.isTrashView
+                ? 'سلة الشبكات المحذوفة'
+                : directoryData.section == PlatformNetworkDirectorySection.directory
+                    ? 'دليل الشبكات'
+                    : directoryData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
             : isReviewOpen
                 ? 'مراجعة الشبكات'
                 : 'لوحة تحكم المنصة',
         pageDescription: isNetworkDetails
             ? 'ملف الشبكة وإدارتها وعلاقاتها التشغيلية وسجل قراراتها'
             : isDirectoryOpen
-                ? 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة'
+                ? directoryData!.isTrashView
+                    ? 'إدارة الشبكات المحذوفة مؤقتاً واستعادتها دون تغيير حالتها التشغيلية'
+                    : 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة'
                 : isReviewOpen
                     ? 'مراجعة ملفات التسجيل واتخاذ قرارات الاعتماد أو الرفض وفق صلاحيات المنصة'
                     : 'ملخص الأداء والعمليات الفعلية في NetSales',
