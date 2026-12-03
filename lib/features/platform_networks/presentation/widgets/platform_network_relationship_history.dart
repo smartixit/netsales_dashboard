@@ -87,6 +87,27 @@ class PlatformNetworkRelationshipHistory extends StatelessWidget {
                 ),
               ],
             ),
+            if (data.detailErrorMessage != null) ...[
+              SizedBox(height: AppSpacing.md),
+              ForuiAlert(
+                variant: ForuiAlertVariant.destructive,
+                title: const Text('تعذر تحميل سجل العلاقة'),
+                subtitle: Text(data.detailErrorMessage!),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: ForuiButton(
+                  variant: ForuiButtonVariant.outline,
+                  size: .sm,
+                  onPress: data.isLoadingAgreements || data.isLoadingEvents
+                      ? null
+                      : data.selectedHistoryTabIndex == 0
+                          ? callbacks.onRetryAgreements
+                          : callbacks.onRetryEvents,
+                  child: const Text('إعادة تحميل السجل'),
+                ),
+              ),
+            ],
             SizedBox(height: AppSpacing.lg),
             ForuiTabs(
               key: ValueKey(data.selectedHistoryTabIndex),
