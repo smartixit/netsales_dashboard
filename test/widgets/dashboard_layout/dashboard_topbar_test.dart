@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
@@ -54,9 +53,7 @@ void main() {
         const ValueKey<String>('platform-account-trigger'),
       );
       final triggerSizeBeforeHover = tester.getSize(accountTrigger);
-      await tester.sendEventToBinding(
-        PointerHoverEvent(position: tester.getCenter(accountTrigger)),
-      );
+      await tester.sendMouseMoveTo(tester.getCenter(accountTrigger));
       await tester.pump();
       expect(tester.getSize(accountTrigger), triggerSizeBeforeHover);
       final hoverSurface = tester.widget<AnimatedContainer>(
@@ -142,9 +139,7 @@ void main() {
         const ValueKey<String>('dashboard-quick-navigation-trigger'),
       );
       final sizeBeforeHover = tester.getSize(trigger);
-      await tester.sendEventToBinding(
-        PointerHoverEvent(position: tester.getCenter(trigger)),
-      );
+      await tester.sendMouseMoveTo(tester.getCenter(trigger));
       await tester.pump();
       expect(tester.getSize(trigger), sizeBeforeHover);
 
