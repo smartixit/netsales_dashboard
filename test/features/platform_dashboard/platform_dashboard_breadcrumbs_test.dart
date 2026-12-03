@@ -12,22 +12,30 @@ void main() {
       expect(breadcrumbs, isEmpty);
     });
 
-    test('does not render a home button on the network directory', () {
+    test('shows the entity-management path on the network directory', () {
       final breadcrumbs = buildPlatformDashboardBreadcrumbs(
         selectedNavigationId: 'networks-directory',
         isNetworkDetails: false,
       );
 
-      expect(breadcrumbs, isEmpty);
+      expect(breadcrumbs.map((item) => item.label), [
+        'إدارة الكيانات',
+        'دليل الشبكات',
+      ]);
+      expect(breadcrumbs.any((item) => item.label == 'الرئيسية'), isFalse);
     });
 
-    test('does not render a home button on the review workspace', () {
+    test('shows the entity-management path on the review workspace', () {
       final breadcrumbs = buildPlatformDashboardBreadcrumbs(
         selectedNavigationId: 'network-review',
         isNetworkDetails: false,
       );
 
-      expect(breadcrumbs, isEmpty);
+      expect(breadcrumbs.map((item) => item.label), [
+        'إدارة الكيانات',
+        'مراجعة الشبكات',
+      ]);
+      expect(breadcrumbs.any((item) => item.label == 'الرئيسية'), isFalse);
     });
 
     test('shows the directory parent when viewing a network dossier', () {
@@ -37,9 +45,10 @@ void main() {
         networkName: 'شبكة الأفق',
       );
 
-      expect(breadcrumbs, hasLength(2));
-      expect(breadcrumbs.first.label, 'دليل الشبكات');
-      expect(breadcrumbs.first.id, 'networks-directory');
+      expect(breadcrumbs, hasLength(3));
+      expect(breadcrumbs.first.label, 'إدارة الكيانات');
+      expect(breadcrumbs[1].label, 'دليل الشبكات');
+      expect(breadcrumbs[1].id, 'networks-directory');
       expect(breadcrumbs.last.label, 'شبكة الأفق');
       expect(breadcrumbs.last.id, isNull);
     });
@@ -60,9 +69,10 @@ void main() {
         isTrashView: true,
       );
 
-      expect(breadcrumbs, hasLength(2));
-      expect(breadcrumbs.first.label, 'دليل الشبكات');
-      expect(breadcrumbs.first.id, 'networks-directory');
+      expect(breadcrumbs, hasLength(3));
+      expect(breadcrumbs.first.label, 'إدارة الكيانات');
+      expect(breadcrumbs[1].label, 'دليل الشبكات');
+      expect(breadcrumbs[1].id, 'networks-directory');
       expect(breadcrumbs.last.label, 'سلة المحذوفات');
       expect(breadcrumbs.last.id, isNull);
     });
