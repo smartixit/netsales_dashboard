@@ -102,6 +102,21 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                   ),
                 ),
               ),
+            if (data.membersOperationMessage != null) ...[
+              SizedBox(height: AppSpacing.md),
+              ForuiAlert(
+                title: const Text('تم تنفيذ الإجراء الإداري'),
+                subtitle: Text(data.membersOperationMessage!),
+              ),
+            ],
+            if (data.membersOperationError != null) ...[
+              SizedBox(height: AppSpacing.md),
+              ForuiAlert(
+                variant: ForuiAlertVariant.destructive,
+                title: const Text('تعذر تنفيذ الإجراء الإداري'),
+                subtitle: Text(data.membersOperationError!),
+              ),
+            ],
             if (data.errorMessage != null && !data.isEmpty) ...[
               SizedBox(height: AppSpacing.md),
               ForuiAlert(
