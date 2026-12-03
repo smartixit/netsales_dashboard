@@ -735,6 +735,7 @@ class PlatformDashboardController extends GetxController {
   void onClose() {
     _requestGeneration++;
     activitySearchController.dispose();
+    activitySource.disposeColumnLayoutNotifier();
     super.onClose();
   }
 }
