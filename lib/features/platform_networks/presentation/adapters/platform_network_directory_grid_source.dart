@@ -39,7 +39,7 @@ class PlatformNetworkDirectoryGridSource
     onDeleteRequested = onDelete;
   }
 
-  List<NetworkStatus> _availableTransitions(
+  List<NetworkStatus> availableTransitionsFor(
     PlatformNetworkDirectoryEntity network,
   ) => switch (NetworkStatus.fromWire(network.status)) {
     NetworkStatus.active => const [
@@ -174,7 +174,7 @@ class PlatformNetworkDirectoryGridSource
             network: item,
             availableStatuses: onStatusRequested == null
                 ? const []
-                : _availableTransitions(item),
+                : availableTransitionsFor(item),
             onStatusChanged: (status, reason) =>
                 onStatusRequested?.call(item, status, reason),
           ),
