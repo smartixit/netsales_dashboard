@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
-import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_row_actions.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -20,20 +20,41 @@ class PlatformNetworkDirectoryGridSource
     updateColumns(_buildColumns());
   }
 
-  void Function(PlatformNetworkDirectoryEntity, NetworkStatus)? onStatusRequested;
+  void Function(PlatformNetworkDirectoryEntity, NetworkStatus, String)?
+      onStatusRequested;
+  void Function(PlatformNetworkDirectoryEntity)? onOpenRequested;
   void Function(PlatformNetworkDirectoryEntity)? onEditRequested;
   void Function(PlatformNetworkDirectoryEntity)? onDeleteRequested;
 
   void configureActions({
-    required void Function(PlatformNetworkDirectoryEntity, NetworkStatus)?
+    required void Function(PlatformNetworkDirectoryEntity)? onOpen,
+    required void Function(PlatformNetworkDirectoryEntity, NetworkStatus, String)?
         onStatus,
     required void Function(PlatformNetworkDirectoryEntity)? onEdit,
     required void Function(PlatformNetworkDirectoryEntity)? onDelete,
   }) {
+    onOpenRequested = onOpen;
     onStatusRequested = onStatus;
     onEditRequested = onEdit;
     onDeleteRequested = onDelete;
   }
+
+  List<NetworkStatus> _availableTransitions(
+    PlatformNetworkDirectoryEntity network,
+  ) => switch (NetworkStatus.fromWire(network.status)) {
+    NetworkStatus.active => const [
+      NetworkStatus.inactive,
+      NetworkStatus.banned,
+    ],
+    NetworkStatus.inactive => const [
+      NetworkStatus.active,
+      NetworkStatus.banned,
+    ],
+    NetworkStatus.banned => const [NetworkStatus.inactive],
+    NetworkStatus.pending ||
+    NetworkStatus.rejected ||
+    NetworkStatus.unknown => const [],
+  };
 
   static final List<AppDataGridColumn<PlatformNetworkDirectoryEntity>>
   _baseColumns = [
@@ -146,11 +167,25 @@ class PlatformNetworkDirectoryGridSource
       width: 205,
       allowSorting: false,
       allowFiltering: false,
-      cellBuilder: (context, item, value) => PlatformNetworkRowActions(
-        network: item,
-        onStatusRequested: onStatusRequested,
-        onEditRequested: onEditRequested,
-        onDeleteRequested: onDeleteRequested,
+      cellBuilder: (context, item, value) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PlatformNetworkStatusActionMenu(
+            network: item,
+            availableStatuses: onStatusRequested == null
+                ? const []
+                : _availableTransitions(item),
+            onStatusChanged: (status, reason) =>
+                onStatusRequested?.call(item, status, reason),
+          ),
+          PlatformNetworkRowActionsMenu(
+            onOpen: () => onOpenRequested?.call(item),
+            onEdit: () async => onEditRequested?.call(item),
+            onDelete: () async => onDeleteRequested?.call(item),
+            canEdit: onEditRequested != null,
+            canDelete: onDeleteRequested != null,
+          ),
+        ],
       ),
     ),
   ];
