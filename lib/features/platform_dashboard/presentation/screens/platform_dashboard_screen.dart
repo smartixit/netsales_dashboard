@@ -218,6 +218,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             .selectedNetwork.value,
                         searchQuery: controller.networkReviewController
                             .searchQuery.value,
+                        searchController: controller.networkReviewController
+                            .searchController,
                         onSearchChanged: controller.updateQueueSearch,
                         isQueueLoading: controller.networkReviewController
                             .isQueueLoading.value,
