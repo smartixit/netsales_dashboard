@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_grid_query_mapper.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_review_grid_source.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
@@ -50,6 +53,8 @@ class PlatformNetworkReviewController extends GetxController {
   final RxString rejectionReason = ''.obs;
   final RxString searchQuery = ''.obs;
   final TextEditingController searchController = TextEditingController();
+  final List<PlatformNetworkGridFilter> _columnFilters = [];
+  final List<PlatformNetworkGridSort> _sorts = [];
   late final Worker _searchWorker;
 
   late final PlatformNetworkReviewGridSource gridSource =
@@ -97,7 +102,48 @@ class PlatformNetworkReviewController extends GetxController {
       );
     }
     errorMessage.value = null;
+    _currentCursor = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
     isQueueLoading.value = true;
+  }
+
+  void onGridSortRequested(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) {
+    _sorts
+      ..clear()
+      ..addAll(
+        PlatformNetworkGridQueryMapper.updateSorts(
+          current: _sorts,
+          next: next,
+          previous: previous,
+        ),
+      );
+    _reloadQueueFromFirstPage();
+  }
+
+  void onGridFilterRequested(DataGridFilterChangeDetails details) {
+    _columnFilters
+      ..clear()
+      ..addAll(
+        PlatformNetworkGridQueryMapper.replaceColumnFilters(
+          current: _columnFilters,
+          details: details,
+        ),
+      );
+    _reloadQueueFromFirstPage();
+  }
+
+  void _reloadQueueFromFirstPage() {
+    _currentCursor = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    isQueueLoading.value = true;
+    errorMessage.value = null;
+    _queueGeneration++;
+    unawaited(loadPendingNetworks());
   }
 
   void toggleGridColumnVisibility(String name) {
@@ -135,6 +181,8 @@ class PlatformNetworkReviewController extends GetxController {
       final page = await _getPendingNetworks.execute(
         cursor: cursor,
         search: searchQuery.value.trim().isEmpty ? null : searchQuery.value.trim(),
+        columnFilters: List.unmodifiable(_columnFilters),
+        sorts: List.unmodifiable(_sorts),
       );
       if (isClosed || generation != _queueGeneration) return;
 
