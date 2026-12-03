@@ -71,6 +71,19 @@ abstract final class AppPermissions {
   static const String networksRestore = 'networks.restore';
   static const String networksApprove = 'networks.approve';
   static const String networksReject = 'networks.reject';
+  static const String networksPlatformEdit = 'networks.platform_edit';
+  static const String networksPlatformSetStatus = 'networks.platform_set_status';
+  static const String networksPlatformDelete = 'networks.platform_delete';
+  static const String networksPlatformRestore = 'networks.platform_restore';
+
+  static const String networkMembersPlatformView = 'network_members.platform_view';
+  static const String networkMembersPlatformCreate = 'network_members.platform_create';
+  static const String networkMembersPlatformChangeRole =
+      'network_members.platform_change_role';
+  static const String networkMembersPlatformChangeStatus =
+      'network_members.platform_change_status';
+  static const String networkMembersPlatformDelete = 'network_members.platform_delete';
+
   static const String networksReport = 'networks.report';
   static const String networksExport = 'networks.export';
 
