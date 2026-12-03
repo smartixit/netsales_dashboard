@@ -14,6 +14,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/manage_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_agreements_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_directory_use_case.dart';
@@ -50,6 +51,10 @@ class PlatformNetworkDirectoryController extends GetxController {
       PlatformNetworkDetailTab.overview.obs;
   final RxList<PlatformNetworkDirectoryEntity> networks =
       <PlatformNetworkDirectoryEntity>[].obs;
+  final RxList<PlatformNetworkDirectoryEntity> selectedNetworks =
+      <PlatformNetworkDirectoryEntity>[].obs;
+  final List<PlatformNetworkGridFilter> _columnFilters = [];
+  final List<PlatformNetworkGridSort> _sorts = [];
   final RxList<PlatformNetworkRelationshipEntity> relationships =
       <PlatformNetworkRelationshipEntity>[].obs;
   final RxList<PlatformNetworkAgreementEntity> agreements =
@@ -203,6 +208,7 @@ class PlatformNetworkDirectoryController extends GetxController {
         pendingOnPage: pendingOnPage,
         rejectedOnPage: rejectedOnPage,
         gridSource: gridSource,
+        selectedNetworks: selectedNetworks.toList(growable: false),
         isLoading: isLoading.value,
         isEmpty: networks.isEmpty,
         errorMessage: errorMessage.value,
@@ -253,6 +259,9 @@ class PlatformNetworkDirectoryController extends GetxController {
       PlatformNetworkDirectoryCallbacks(
         onSearchChanged: onGridSearchChanged,
         onStatusChanged: onStatusChanged,
+        onSortRequested: onGridSortRequested,
+        onFilterRequested: onGridFilterRequested,
+        onSelectionChanged: onGridSelectionChanged,
         onClearFilters: clearFilters,
         onRefresh: refresh,
         onRetry: () => unawaited(loadNetworks()),
@@ -323,6 +332,98 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   void commitGridColumnLayout() => gridSource.commitColumnLayout();
 
+  void onGridSelectionChanged(
+    List<PlatformNetworkDirectoryEntity> selected,
+    List<PlatformNetworkDirectoryEntity> deselected,
+  ) {
+    selectedNetworks.assignAll(selected);
+  }
+
+  void onGridSortRequested(
+    SortColumnDetails? next,
+    SortColumnDetails? previous,
+  ) {
+    if (previous != null) {
+      _sorts.removeWhere((sort) => sort.field == previous.name);
+    }
+    if (next != null) {
+      _sorts.removeWhere((sort) => sort.field == next.name);
+      _sorts.add(
+        PlatformNetworkGridSort(
+          field: next.name,
+          direction: next.sortDirection == SortDirection.ascending
+              ? 'asc'
+              : 'desc',
+        ),
+      );
+    }
+    _reloadFromFirstPage();
+  }
+
+  void onGridFilterRequested(DataGridFilterChangeDetails details) {
+    final field = details.column.columnName;
+    if (field == 'actions') return;
+    _columnFilters.removeWhere((filter) => filter.field == field);
+    for (final condition in details.filterConditions) {
+      final operator = _remoteFilterOperator(condition.type);
+      if (operator == null) continue;
+      _columnFilters.add(
+        PlatformNetworkGridFilter(
+          field: field,
+          operator: operator,
+          value: _remoteFilterValue(field, condition.value),
+          logic: condition.filterOperator.name,
+        ),
+      );
+    }
+    _reloadFromFirstPage();
+  }
+
+  String? _remoteFilterOperator(FilterType type) => switch (type) {
+    FilterType.contains => 'contains',
+    FilterType.doesNotContain => 'not_contains',
+    FilterType.beginsWith => 'starts_with',
+    FilterType.doesNotBeginWith => 'not_starts_with',
+    FilterType.endsWith => 'ends_with',
+    FilterType.doesNotEndsWith => 'not_ends_with',
+    FilterType.equals => 'equals',
+    FilterType.notEqual => 'not_equals',
+    FilterType.lessThan => 'less_than',
+    FilterType.lessThanOrEqual => 'less_than_or_equal',
+    FilterType.greaterThan => 'greater_than',
+    FilterType.greaterThanOrEqual => 'greater_than_or_equal',
+  };
+
+  String _remoteFilterValue(String field, Object? value) {
+    if (field == 'status' && value is String) {
+      for (final status in NetworkStatus.values.where((item) => item.isKnown)) {
+        if (status.label == value) return status.wireValue;
+      }
+    }
+    if (value is DateTime) {
+      final year = value.year.toString().padLeft(4, '0');
+      final month = value.month.toString().padLeft(2, '0');
+      final day = value.day.toString().padLeft(2, '0');
+      return '$year-$month-$day';
+    }
+    return value?.toString() ?? '';
+  }
+
+  void _reloadFromFirstPage() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
+    _currentCursor = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    selectedNetworks.clear();
+    _requestGeneration++;
+    isLoading.value = true;
+    errorMessage.value = null;
+    unawaited(
+      isTrashView.value ? loadTrashedNetworks() : loadNetworks(),
+    );
+  }
+
   Future<void> loadNetworks({String? cursor}) async {
     if (isTrashView.value) return loadTrashedNetworks(cursor: cursor);
     if (!canViewNetworks || isClosed) return;
@@ -338,6 +439,8 @@ class PlatformNetworkDirectoryController extends GetxController {
         cursor: cursor,
         search: search.value.trim().isEmpty ? null : search.value.trim(),
         status: status.value,
+        columnFilters: List.unmodifiable(_columnFilters),
+        sorts: List.unmodifiable(_sorts),
       );
       if (isClosed || generation != _requestGeneration) return;
       networks.assignAll(page.items);
@@ -372,6 +475,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   void openTrash() {
     if (!canViewTrash || isLoading.value) return;
     isTrashView.value = true;
+    selectedNetworks.clear();
     status.value = null;
     _currentCursor = null;
     networks.clear();
@@ -384,6 +488,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   void exitTrash() {
     if (!isTrashView.value) return;
     isTrashView.value = false;
+    selectedNetworks.clear();
     _currentCursor = null;
     networks.clear();
     gridSource.replaceRows(const []);
@@ -406,6 +511,8 @@ class PlatformNetworkDirectoryController extends GetxController {
       final page = await useCase.getTrashedNetworks(
         cursor: cursor,
         search: search.value.trim().isEmpty ? null : search.value.trim(),
+        columnFilters: List.unmodifiable(_columnFilters),
+        sorts: List.unmodifiable(_sorts),
       );
       if (isClosed || generation != _requestGeneration || !isTrashView.value) {
         return;
@@ -453,6 +560,9 @@ class PlatformNetworkDirectoryController extends GetxController {
     searchInput.value = TextEditingValue.empty;
     searchController.clear();
     status.value = null;
+    _columnFilters.clear();
+    _sorts.clear();
+    selectedNetworks.clear();
     nextCursor.value = null;
     previousCursor.value = null;
     _currentCursor = null;
@@ -476,6 +586,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     if (search.value == value.text) return;
 
     search.value = value.text;
+    selectedNetworks.clear();
     errorMessage.value = null;
     isLoading.value = true;
     nextCursor.value = null;
@@ -536,6 +647,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     if (status.value == value) return;
 
     status.value = value;
+    selectedNetworks.clear();
     nextCursor.value = null;
     previousCursor.value = null;
     _currentCursor = null;
