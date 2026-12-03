@@ -103,7 +103,7 @@ class PlatformNetworkReviewController extends GetxController {
   void toggleGridColumnVisibility(String name) {
     final columns = gridSource.columns;
     final index = columns.indexWhere((column) => column.name == name);
-    if (index < 0) return;
+    if (index < 0 || name == 'network') return;
 
     final target = columns[index];
     final visibleCount = columns.where((column) => column.visible).length;
