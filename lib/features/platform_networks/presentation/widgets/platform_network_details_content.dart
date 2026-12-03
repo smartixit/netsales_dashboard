@@ -373,10 +373,7 @@ class _NetworkDossierNavigation extends StatelessWidget {
       compact: true,
       items: [
         for (final tab in tabs)
-          CustomSegmentItem(
-            label: tab.label,
-            icon: tab.icon,
-          ),
+          CustomSegmentItem(label: tab.label, icon: tab.icon),
       ],
       onSegmentChanged: (index) {
         if (index >= 0 && index < tabs.length) {
@@ -845,11 +842,10 @@ class _NetworkRelationshipsPanel extends StatelessWidget {
                 ],
               )
             else if (data.relationships.isEmpty)
-              const ForuiAlert(
-                title: Text('لا توجد نقاط بيع مرتبطة'),
-                subtitle: Text(
-                  'لم يُرجع الخادم أي علاقة نشطة أو محفوظة لهذه الشبكة.',
-                ),
+              const CustomStateView.notFound(
+                title: 'لا توجد نقاط بيع مرتبطة',
+                subtitle:
+                    'لم يُرجع الخادم أي علاقة نشطة أو محفوظة لهذه الشبكة.',
               )
             else
               Column(
