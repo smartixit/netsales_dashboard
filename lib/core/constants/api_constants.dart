@@ -113,6 +113,9 @@ abstract final class ApiConstants {
   static const String platformBillingCurrencies = '/platform/billing/currencies';
   static const String platformBillingPlans = '/platform/billing/plans';
   static const String platformBillingSubscriptions = '/platform/billing/subscriptions';
+  static const String platformBillingInvoices = '/platform/billing/invoices';
+  static const String platformBillingPayments = '/platform/billing/payments';
+  static const String platformBillingRefunds = '/platform/billing/refunds';
   static String platformBillingSubscription(int subscriptionId) =>
       '/platform/billing/subscriptions/$subscriptionId';
   static String platformTrialRedemptionApprove(int redemptionId) =>
