@@ -366,7 +366,7 @@ class _NetworkDirectoryToolbar extends StatelessWidget {
               columns: data.gridSource.columns
                   .where(
                     (column) =>
-                        column.name != 'network' && column.name != 'actions',
+                        column.name != 'network' && column.name != 'status',
                   )
                   .toList(growable: false),
               onVisibilityChanged: callbacks.onColumnVisibilityChanged,
