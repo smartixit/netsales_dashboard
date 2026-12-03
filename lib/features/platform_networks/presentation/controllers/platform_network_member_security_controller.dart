@@ -88,9 +88,12 @@ class PlatformNetworkMemberSecurityController extends GetxController {
 
     try {
       final results = await Future.wait<dynamic>([
-        if (canViewSessions) _manageSecurity.getSessions(member.userId),
-        if (canViewDevices) _manageSecurity.getDevices(member.userId),
-        if (canViewUserBans) _manageSecurity.getUserBans(member.userId),
+        if (canViewSessions)
+          _manageSecurity.getSessions(member.networkId, member.userId),
+        if (canViewDevices)
+          _manageSecurity.getDevices(member.networkId, member.userId),
+        if (canViewUserBans)
+          _manageSecurity.getUserBans(member.networkId, member.userId),
       ]);
 
       if (isClosed ||
@@ -183,8 +186,14 @@ class PlatformNetworkMemberSecurityController extends GetxController {
 
   Future<void> terminateSession(PlatformSecuritySessionEntity session) async {
     if (!canTerminateSession || session.isCurrent || isProcessing.value) return;
+    final member = selectedMember.value;
+    if (member == null) return;
     await _runOperation(
-      () => _manageSecurity.terminateSession(session.id),
+      () => _manageSecurity.terminateSession(
+        networkId: member.networkId,
+        userId: member.userId,
+        sessionId: session.id,
+      ),
     );
   }
 
@@ -203,6 +212,7 @@ class PlatformNetworkMemberSecurityController extends GetxController {
 
     await _runOperation(
       () => _manageSecurity.banUser(
+        networkId: member.networkId,
         userId: member.userId,
         banType: banType,
         reason: reason.trim(),
@@ -227,6 +237,8 @@ class PlatformNetworkMemberSecurityController extends GetxController {
 
     await _runOperation(
       () => _manageSecurity.banDevice(
+        networkId: selectedMember.value!.networkId,
+        userId: selectedMember.value!.userId,
         deviceId: device.id,
         banType: banType,
         reason: reason.trim(),
@@ -243,7 +255,15 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       return;
     }
 
-    await _runOperation(() => _manageSecurity.unbanUser(ban.id));
+    final member = selectedMember.value;
+    if (member == null) return;
+    await _runOperation(
+      () => _manageSecurity.unbanUser(
+        networkId: member.networkId,
+        userId: member.userId,
+        banId: ban.id,
+      ),
+    );
   }
 
   Future<void> unbanDevice(PlatformSecurityBanEntity ban) async {
@@ -254,7 +274,15 @@ class PlatformNetworkMemberSecurityController extends GetxController {
       return;
     }
 
-    await _runOperation(() => _manageSecurity.unbanDevice(ban.id));
+    final member = selectedMember.value;
+    if (member == null) return;
+    await _runOperation(
+      () => _manageSecurity.unbanDevice(
+        networkId: member.networkId,
+        userId: member.userId,
+        banId: ban.id,
+      ),
+    );
   }
 
   bool _validBanInput(String type, String reason, String? endAt) {
