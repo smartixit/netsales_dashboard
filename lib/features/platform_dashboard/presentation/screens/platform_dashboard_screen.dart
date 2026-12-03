@@ -224,6 +224,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                         onSearchChanged: controller.updateQueueSearch,
                         onToggleColumnVisibility: controller.networkReviewController.toggleGridColumnVisibility,
                         onColumnsReordered: controller.networkReviewController.commitGridColumnLayout,
+                        onSortRequested: controller.networkReviewController.onGridSortRequested,
+                        onFilterRequested: controller.networkReviewController.onGridFilterRequested,
                         isQueueLoading: controller.networkReviewController
                             .isQueueLoading.value,
                         isDetailLoading: controller.networkReviewController
