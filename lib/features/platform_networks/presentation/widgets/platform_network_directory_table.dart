@@ -670,47 +670,31 @@ class _NetworkStatusChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ChoiceChip(
-      selected: isSelected,
-      onSelected: (_) => onSelected(),
-      showCheckmark: false,
-      visualDensity: VisualDensity.compact,
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      padding: EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.xs,
-        0,
-        AppSpacing.xs,
-        0,
-      ),
-      labelPadding: EdgeInsetsDirectional.fromSTEB(
-        icon == null ? 2 : 0,
-        0,
-        2,
-        0,
-      ),
-      avatar: icon == null
-          ? null
-          : Icon(
+    return ForuiButton(
+      size: .sm,
+      variant: isSelected
+          ? ForuiButtonVariant.primary
+          : ForuiButtonVariant.outline,
+      onPress: onSelected,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(
               icon,
-              size: 13,
-              color: isSelected
-                  ? colors.onPrimaryContainer
-                  : colors.onSurfaceVariant,
+              size: 14,
+              color: isSelected ? colors.onPrimary : colors.onSurfaceVariant,
             ),
-      label: Text(label),
-      labelStyle: AppTypography.labelSmall.copyWith(
-        color: isSelected ? colors.onPrimaryContainer : colors.onSurface,
-        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-      ),
-      selectedColor: colors.primaryContainer,
-      backgroundColor: colors.surfaceContainerLowest,
-      side: BorderSide(
-        color: isSelected
-            ? colors.primary.withValues(alpha: 0.45)
-            : colors.outlineVariant.withValues(alpha: 0.7),
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.fullRadius,
+            SizedBox(width: AppSpacing.xs),
+          ],
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              color: isSelected ? colors.onPrimary : colors.onSurfaceVariant,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
