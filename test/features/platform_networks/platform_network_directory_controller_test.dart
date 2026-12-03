@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show TextEditingValue;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_agreement_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_page_entity.dart';
@@ -46,6 +46,70 @@ void main() {
   }
 
   group('PlatformNetworkDirectoryController', () {
+    test('exposes only safe lifecycle transitions for each network state', () {
+      permissions.updateAccess(
+        roleKey: AppRoles.superAdmin,
+        permissions: const [
+          AppPermissions.networksView,
+          AppPermissions.networksPlatformSetStatus,
+        ],
+        isPlatformContext: true,
+      );
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      expect(
+        controller.statusTransitionsFor('ACTIVE'),
+        [NetworkStatus.inactive, NetworkStatus.banned],
+      );
+      expect(
+        controller.statusTransitionsFor('INACTIVE'),
+        [NetworkStatus.active, NetworkStatus.banned],
+      );
+      expect(
+        controller.statusTransitionsFor('BANNED'),
+        [NetworkStatus.inactive],
+      );
+      expect(controller.statusTransitionsFor('PENDING'), isEmpty);
+      expect(controller.statusTransitionsFor('REJECTED'), isEmpty);
+      expect(controller.statusTransitionsFor('FUTURE_STATE'), isEmpty);
+
+      controller.onClose();
+    });
+
+    test('does not expose lifecycle transitions without platform permission', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      expect(controller.statusTransitionsFor('ACTIVE'), isEmpty);
+
+      controller.onClose();
+    });
+
+    test('exposes recycle-bin navigation only to restore-capable platform roles', () {
+      permissions.updateAccess(
+        roleKey: AppRoles.superAdmin,
+        permissions: const [
+          AppPermissions.networksView,
+          AppPermissions.networksPlatformRestore,
+        ],
+        isPlatformContext: true,
+      );
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      expect(controller.viewData.canViewTrash, isTrue);
+      controller.openTrash();
+      expect(controller.viewData.isTrashView, isTrue);
+      controller.exitTrash();
+      expect(controller.viewData.isTrashView, isFalse);
+
+      controller.onClose();
+    });
+
     test('uses the central network-status presentation with the server label', () {
       final controller = createController(
         _FakePlatformNetworkDirectoryRepository(),
@@ -99,6 +163,29 @@ void main() {
         ..previousCursor.value = 'previous-from-search-result'
         ..onStatusChanged('ACTIVE');
 
+      expect(controller.nextCursor.value, isNull);
+      expect(controller.previousCursor.value, isNull);
+
+      controller.onClose();
+    });
+
+    test('clears both server filters and pagination when filters are reset', () async {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+      controller
+        ..search.value = 'شبكة'
+        ..searchInput.value = const TextEditingValue(text: 'شبكة')
+        ..status.value = 'PENDING'
+        ..nextCursor.value = 'next'
+        ..previousCursor.value = 'previous';
+
+      controller.clearFilters();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.search.value, isEmpty);
+      expect(controller.searchInput.value, TextEditingValue.empty);
+      expect(controller.status.value, isNull);
       expect(controller.nextCursor.value, isNull);
       expect(controller.previousCursor.value, isNull);
 

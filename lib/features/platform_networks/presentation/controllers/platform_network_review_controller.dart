@@ -6,6 +6,7 @@ import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
+import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
@@ -77,7 +78,7 @@ class PlatformNetworkReviewController extends GetxController {
         _currentCursor = null;
         loadPendingNetworks();
       },
-      time: const Duration(milliseconds: 350),
+      time: AppMotion.searchDebounce,
     );
   }
 
@@ -126,6 +127,10 @@ class PlatformNetworkReviewController extends GetxController {
 
     final generation = ++_detailGeneration;
     isDetailLoading.value = true;
+    selectedNetwork.value = null;
+    commercialController.clear();
+    rejectionReasonController.clear();
+    rejectionReason.value = '';
     operationError.value = null;
     operationMessage.value = null;
 
@@ -133,14 +138,9 @@ class PlatformNetworkReviewController extends GetxController {
       final network = await _getNetwork.execute(networkId);
       if (isClosed || generation != _detailGeneration) return;
       selectedNetwork.value = network;
-      rejectionReasonController.clear();
-      rejectionReason.value = '';
       if (network.status == NetworkStatus.active && canViewBilling) {
         unawaited(commercialController.load(network.id));
-      } else {
-        commercialController.clear();
       }
-      rejectionReason.value = '';
     } catch (error) {
       if (isClosed || generation != _detailGeneration) return;
       operationError.value = AppException.sanitizeMessage(

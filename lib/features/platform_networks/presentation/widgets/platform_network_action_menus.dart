@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
@@ -34,7 +33,7 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
     if (availableStatuses.isEmpty) return badge;
 
     return ForuiPopoverMenu(
-      style: const .delta(maxWidth: 270),
+      style: const .delta(),
       faded: null,
       divider: .full,
       menu: [
@@ -93,15 +92,23 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
 
 class PlatformNetworkRowActionsMenu extends StatelessWidget {
   const PlatformNetworkRowActionsMenu({
-    required this.onOpen,
-    required this.onDelete,
+    this.onOpen,
+    this.onEdit,
+    this.onDelete,
+    this.onRestore,
+    required this.canEdit,
     required this.canDelete,
+    required this.canRestore,
     super.key,
   });
 
-  final VoidCallback onOpen;
-  final Future<void> Function() onDelete;
+  final VoidCallback? onOpen;
+  final Future<void> Function()? onEdit;
+  final Future<void> Function()? onDelete;
+  final Future<void> Function()? onRestore;
+  final bool canEdit;
   final bool canDelete;
+  final bool canRestore;
 
   @override
   Widget build(BuildContext context) => ForuiPopoverMenu(
@@ -111,18 +118,34 @@ class PlatformNetworkRowActionsMenu extends StatelessWidget {
     menu: [
       .group(
         children: [
-          .item(
-            title: const Text('فتح ملف الشبكة'),
-            onPress: onOpen,
-          ),
-          if (canDelete)
+          if (onOpen != null)
+            .item(
+              title: const Text('فتح ملف الشبكة'),
+              onPress: onOpen!,
+            ),
+          if (canEdit && onEdit != null)
+            .item(
+              title: const Text('تعديل بيانات الشبكة'),
+              onPress: onEdit!,
+            ),
+          if (canDelete && onDelete != null)
             .item(
               title: const Text('نقل إلى سلة المحذوفات'),
               onPress: () async {
                 final confirmed = await showPlatformNetworkDeleteConfirmation(
                   context: context,
                 );
-                if (confirmed) await onDelete();
+                if (confirmed) await onDelete!();
+              },
+            ),
+          if (canRestore && onRestore != null)
+            .item(
+              title: const Text('استعادة الشبكة'),
+              onPress: () async {
+                final confirmed = await showPlatformNetworkRestoreConfirmation(
+                  context: context,
+                );
+                if (confirmed) await onRestore!();
               },
             ),
         ],
@@ -149,13 +172,15 @@ Future<String?> showPlatformNetworkStatusReasonDialog({
   final result = await showFDialog<String>(
     context: context,
     useSafeArea: true,
-    style: const .delta(maxWidth: 520),
+    style: const .delta(),
     builder: (context, style, animation) => FDialog(
       style: style,
       animation: animation,
-      builder: (context, style) => Form(
-        key: formKey,
-        child: Padding(
+      builder: (context, style) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Form(
+          key: formKey,
+          child: Padding(
           padding: EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -178,7 +203,7 @@ Future<String?> showPlatformNetworkStatusReasonDialog({
               ForuiAlert(
                 variant: targetStatus == NetworkStatus.banned
                     ? ForuiAlertVariant.destructive
-                    : ForuiAlertVariant.defaultVariant,
+                    : ForuiAlertVariant.primary,
                 title: const Text('تأكيد الأثر الإداري'),
                 subtitle: Text(_networkActionImpact(targetStatus)),
               ),
@@ -225,6 +250,7 @@ Future<String?> showPlatformNetworkStatusReasonDialog({
         ),
       ),
     ),
+    ),
   );
   controller.dispose();
   return result;
@@ -236,16 +262,18 @@ Future<bool> showPlatformNetworkDeleteConfirmation({
   final confirmed = await showFDialog<bool>(
     context: context,
     useSafeArea: true,
-    style: const .delta(maxWidth: 460),
+    style: const .delta(),
     builder: (context, style, animation) => FDialog(
       style: style,
       animation: animation,
-      builder: (context, style) => Padding(
-        padding: EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      builder: (context, style) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               'نقل الشبكة إلى سلة المحذوفات؟',
               style: AppTypography.headlineSmall.copyWith(
@@ -275,6 +303,63 @@ Future<bool> showPlatformNetworkDeleteConfirmation({
                     variant: ForuiButtonVariant.destructive,
                     onPress: () => Navigator.of(context).pop(true),
                     child: const Text('نقل إلى المحذوفات'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+    ),
+  );
+  return confirmed == true;
+}
+
+Future<bool> showPlatformNetworkRestoreConfirmation({
+  required BuildContext context,
+}) async {
+  final confirmed = await showFDialog<bool>(
+    context: context,
+    useSafeArea: true,
+    style: const .delta(),
+    builder: (context, style, animation) => FDialog(
+      style: style,
+      animation: animation,
+      builder: (context, style) => Padding(
+        padding: EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'استعادة الشبكة إلى الدليل النشط؟',
+              style: AppTypography.headlineSmall.copyWith(
+                color: context.colors.onSurface,
+              ),
+            ),
+            SizedBox(height: AppSpacing.md),
+            const ForuiAlert(
+              title: Text('استعادة دون إعادة تفعيل'),
+              subtitle: Text(
+                'ستعود الشبكة إلى الدليل النشط بالحالة التشغيلية المسجلة قبل الحذف. إذا كانت موقوفة أو محظورة فلن يتم تجاوز ذلك.',
+              ),
+            ),
+            SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: ForuiButton(
+                    variant: ForuiButtonVariant.outline,
+                    onPress: () => Navigator.of(context).pop(false),
+                    child: const Text('إلغاء'),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: ForuiButton(
+                    onPress: () => Navigator.of(context).pop(true),
+                    child: const Text('استعادة الشبكة'),
                   ),
                 ),
               ],

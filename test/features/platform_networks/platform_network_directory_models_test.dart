@@ -6,7 +6,7 @@ import 'package:netsales_dashboard/features/platform_networks/data/models/platfo
 
 void main() {
   group('Platform network directory response models', () {
-    test('maps the NetworkResource fields returned by Laravel', () {
+    test('maps NetworkResource identity, location and decision metadata', () {
       final model = PlatformNetworkDirectoryModel.fromJson({
         'network_id': 42,
         'network_uuid': 'NET-000042',
@@ -15,9 +15,12 @@ void main() {
         'network_phone_number': '777000000',
         'network_email': 'owner@example.test',
         'network_address': 'شارع الوحدة',
-        'status': 'ACTIVE',
-        'status_label': 'نشطة',
+        'status': 'REJECTED',
+        'status_label': 'مرفوضة',
         'created_at': '2026-12-01 10:00:00',
+        'approved_at': null,
+        'rejected_at': '2026-12-02 09:30:00',
+        'rejection_reason': 'بيانات التسجيل غير مكتملة',
         'governorate': {'governorate_name': 'صنعاء'},
         'directorate': {'directorate_name': 'السبعين'},
       });
@@ -29,7 +32,10 @@ void main() {
       expect(model.phoneNumber, '777000000');
       expect(model.locationLabel, 'صنعاء · السبعين · شارع الوحدة');
       expect(model.logoUrl, isNull);
-      expect(model.status, 'ACTIVE');
+      expect(model.status, 'REJECTED');
+      expect(model.rejectedAt, '2026-12-02 09:30:00');
+      expect(model.rejectionReason, 'بيانات التسجيل غير مكتملة');
+      expect(model.approvedAt, isNull);
     });
 
     test('maps NetworkPosResource and nested PosResource fields', () {

@@ -6,11 +6,14 @@ import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/exceptions/app_exception.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
+import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_agreement_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_event_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/manage_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_agreements_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_directory_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
@@ -22,23 +25,26 @@ import 'package:netsales_dashboard/features/platform_networks/presentation/adapt
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 
-
 class PlatformNetworkDirectoryController extends GetxController {
   PlatformNetworkDirectoryController(
     this._getNetworks,
     this._getRelationships,
     this._getAgreements,
-    this._getEvents,
+    this._getEvents, [
+      this._manageNetwork,
+    ]
   );
 
   final GetPlatformNetworkDirectoryUseCase _getNetworks;
   final GetPlatformNetworkRelationshipsUseCase _getRelationships;
   final GetPlatformNetworkAgreementsUseCase _getAgreements;
   final GetPlatformNetworkEventsUseCase _getEvents;
+  final ManagePlatformNetworkUseCase? _manageNetwork;
   final PermissionService _permissionService = PermissionService.to;
 
   final Rx<PlatformNetworkDirectorySection> section =
       PlatformNetworkDirectorySection.directory.obs;
+  final RxBool isTrashView = false.obs;
   final Rx<PlatformNetworkDetailTab> tab =
       PlatformNetworkDetailTab.overview.obs;
   final RxList<PlatformNetworkDirectoryEntity> networks =
@@ -49,6 +55,24 @@ class PlatformNetworkDirectoryController extends GetxController {
       <PlatformNetworkAgreementEntity>[].obs;
   final RxList<PlatformNetworkEventEntity> events =
       <PlatformNetworkEventEntity>[].obs;
+  final RxList<PlatformNetworkMemberEntity> members =
+      <PlatformNetworkMemberEntity>[].obs;
+  final RxList<PlatformNetworkAssignableRoleEntity> assignableRoles =
+      <PlatformNetworkAssignableRoleEntity>[].obs;
+  final RxnString membersNextCursor = RxnString();
+  final RxnString membersPreviousCursor = RxnString();
+  final RxnString membersErrorMessage = RxnString();
+  final RxnString membersOperationMessage = RxnString();
+  final RxnString membersOperationError = RxnString();
+  final RxString membersSearch = ''.obs;
+  final RxnString membersStatusFilter = RxnString();
+  final RxInt membersTotal = 0.obs;
+  final RxInt membersActive = 0.obs;
+  final RxInt membersSuspended = 0.obs;
+  final RxInt membersInvited = 0.obs;
+  final RxBool isLoadingMembers = false.obs;
+  final RxBool isLoadingMemberRoles = false.obs;
+  final RxBool isProcessingManagement = false.obs;
   final Rxn<PlatformNetworkDirectoryEntity> selectedNetwork = Rxn();
   final Rxn<PlatformNetworkRelationshipEntity> selectedRelationship = Rxn();
   final RxString search = ''.obs;
@@ -67,7 +91,11 @@ class PlatformNetworkDirectoryController extends GetxController {
   final RxnString detailErrorMessage = RxnString();
 
   Timer? _searchDebounce;
+  Timer? _membersSearchDebounce;
+  int _membersRequestGeneration = 0;
+  String? _membersCurrentCursor;
   int _requestGeneration = 0;
+  String? _currentCursor;
   int _relationshipsRequestGeneration = 0;
   int _agreementsRequestGeneration = 0;
   int _eventsRequestGeneration = 0;
@@ -78,6 +106,45 @@ class PlatformNetworkDirectoryController extends GetxController {
       _permissionService.canPlatform(AppPermissions.networkViewPosAgreements);
   bool get canViewEvents =>
       _permissionService.canPlatform(AppPermissions.networkViewPosLinkEvents);
+  bool get canEditNetwork =>
+      _permissionService.canPlatform(AppPermissions.networksPlatformEdit);
+  bool get canChangeNetworkStatus =>
+      _permissionService.canPlatform(AppPermissions.networksPlatformSetStatus);
+  bool get canDeleteNetwork =>
+      _permissionService.canPlatform(AppPermissions.networksPlatformDelete);
+  bool get canRestoreNetwork =>
+      _permissionService.canPlatform(AppPermissions.networksPlatformRestore);
+  bool get canViewTrash => canViewNetworks;
+  bool get canViewNetworkMembers =>
+      _permissionService.canPlatform(AppPermissions.networkMembersPlatformView);
+  bool get canAddNetworkMembers =>
+      _permissionService.canPlatform(AppPermissions.networkMembersPlatformCreate);
+  bool get canChangeMemberRoles =>
+      _permissionService.canPlatform(AppPermissions.networkMembersPlatformChangeRole);
+  bool get canChangeMemberStatus =>
+      _permissionService.canPlatform(AppPermissions.networkMembersPlatformChangeStatus);
+  bool get canRemoveNetworkMembers =>
+      _permissionService.canPlatform(AppPermissions.networkMembersPlatformDelete);
+
+  List<NetworkStatus> statusTransitionsFor(String rawStatus) {
+    if (!canChangeNetworkStatus) return const [];
+    return switch (NetworkStatus.fromWire(rawStatus)) {
+      NetworkStatus.active => const [NetworkStatus.inactive, NetworkStatus.banned],
+      NetworkStatus.inactive => const [NetworkStatus.active, NetworkStatus.banned],
+      NetworkStatus.banned => const [NetworkStatus.inactive],
+      NetworkStatus.pending || NetworkStatus.rejected || NetworkStatus.unknown =>
+        const [],
+    };
+  }
+
+  int get currentPageCount => networks.length;
+  int get activeOnPage => _countStatus(NetworkStatus.active);
+  int get pendingOnPage => _countStatus(NetworkStatus.pending);
+  int get rejectedOnPage => _countStatus(NetworkStatus.rejected);
+
+  int _countStatus(NetworkStatus expected) => networks
+      .where((network) => NetworkStatus.fromWire(network.status) == expected)
+      .length;
 
   List<PlatformNetworkHistoryItemViewData> get agreementHistoryItems =>
       agreements
@@ -116,9 +183,18 @@ class PlatformNetworkDirectoryController extends GetxController {
   PlatformNetworkDirectoryViewData get viewData =>
       PlatformNetworkDirectoryViewData(
         section: section.value,
+        isTrashView: isTrashView.value,
+        canViewTrash: canViewTrash,
+        canRestoreNetwork: canRestoreNetwork,
+        selectedTab: tab.value,
         selectedNetwork: selectedNetwork.value,
         networkStatusPresentation: _selectedNetworkStatusPresentation,
         searchInput: searchInput.value,
+        statusFilter: status.value,
+        currentPageCount: currentPageCount,
+        activeOnPage: activeOnPage,
+        pendingOnPage: pendingOnPage,
+        rejectedOnPage: rejectedOnPage,
         gridSource: gridSource,
         isLoading: isLoading.value,
         isEmpty: networks.isEmpty,
@@ -140,16 +216,51 @@ class PlatformNetworkDirectoryController extends GetxController {
         eventHistoryItems: eventHistoryItems,
         selectedHistoryTabIndex:
             tab.value == PlatformNetworkDetailTab.events ? 1 : 0,
+        members: members.toList(growable: false),
+        assignableRoles: assignableRoles.toList(growable: false),
+        isLoadingMembers: isLoadingMembers.value,
+        isLoadingMemberRoles: isLoadingMemberRoles.value,
+        isProcessingManagement: isProcessingManagement.value,
+        membersErrorMessage: membersErrorMessage.value,
+        membersOperationMessage: membersOperationMessage.value,
+        membersOperationError: membersOperationError.value,
+        membersSearch: membersSearch.value,
+        membersStatusFilter: membersStatusFilter.value,
+        membersNextCursor: membersNextCursor.value,
+        membersPreviousCursor: membersPreviousCursor.value,
+        membersTotal: membersTotal.value,
+        membersActive: membersActive.value,
+        membersSuspended: membersSuspended.value,
+        membersInvited: membersInvited.value,
+        canEditNetwork: canEditNetwork,
+        canChangeNetworkStatus: canChangeNetworkStatus,
+        canDeleteNetwork: canDeleteNetwork,
+        canViewNetworkMembers: canViewNetworkMembers,
+        canAddNetworkMembers: canAddNetworkMembers,
+        canChangeMemberRoles: canChangeMemberRoles,
+        canChangeMemberStatus: canChangeMemberStatus,
+        canRemoveNetworkMembers: canRemoveNetworkMembers,
       );
 
   PlatformNetworkDirectoryCallbacks get viewCallbacks =>
       PlatformNetworkDirectoryCallbacks(
         onSearchChanged: onSearchChanged,
+        onStatusChanged: onStatusChanged,
+        onClearFilters: clearFilters,
+        onRefresh: refresh,
         onRetry: () => unawaited(loadNetworks()),
         onPreviousPage: loadPreviousPage,
         onNextPage: loadNextPage,
         onNetworkCellTap: handleNetworkCellTap,
+        onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
+        onOpenTrash: openTrash,
+        onExitTrash: exitTrash,
+        onRestoreNetwork: (network) => unawaited(restoreNetwork(network)),
+        onDetailTabChanged: (value) => unawaited(selectTab(value)),
+        onRetryRelationships: () => unawaited(loadRelationships()),
+        onRetryAgreements: () => unawaited(loadAgreements()),
+        onRetryEvents: () => unawaited(loadEvents()),
         onSelectRelationship: (relationship) =>
             unawaited(selectRelationship(relationship)),
         onLoadMoreRelationships: () =>
@@ -157,12 +268,33 @@ class PlatformNetworkDirectoryController extends GetxController {
         onHistoryTabChanged: selectHistoryTab,
         onLoadMoreAgreements: () => unawaited(loadMoreAgreements()),
         onLoadMoreEvents: () => unawaited(loadMoreEvents()),
+        onNetworkStatusRequested: (network, status, reason) =>
+            unawaited(updateNetworkStatus(network, status, reason)),
+        onNetworkEditRequested: (network, fields) =>
+            unawaited(updateNetwork(network, fields)),
+        onNetworkDeleteRequested: (network) =>
+            unawaited(deleteNetwork(network)),
+        onMembersSearchChanged: onMembersSearchChanged,
+        onMembersStatusChanged: onMembersStatusChanged,
+        onMembersRefresh: refreshMembers,
+        onMembersRetry: () => unawaited(loadMembers()),
+        onMembersNextPage: loadNextMembersPage,
+        onMembersPreviousPage: loadPreviousMembersPage,
+        onAddMember: (phone, roleId, status) =>
+            unawaited(addMember(phone, roleId, status)),
+        onChangeMemberRole: (member, roleId, reason) =>
+            unawaited(updateMemberRole(member, roleId, reason)),
+        onChangeMemberStatus: (member, status, reason) =>
+            unawaited(updateMemberStatus(member, status, reason)),
+        onRemoveMember: (member, reason) =>
+            unawaited(removeMember(member, reason)),
       );
 
   late final PlatformNetworkDirectoryGridSource gridSource =
       PlatformNetworkDirectoryGridSource();
 
   Future<void> loadNetworks({String? cursor}) async {
+    if (isTrashView.value) return loadTrashedNetworks(cursor: cursor);
     if (!canViewNetworks || isClosed) return;
     if (cursor == null) {
       nextCursor.value = null;
@@ -174,7 +306,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     try {
       final page = await _getNetworks.execute(
         cursor: cursor,
-        search: search.value,
+        search: search.value.trim().isEmpty ? null : search.value.trim(),
         status: status.value,
       );
       if (isClosed || generation != _requestGeneration) return;
@@ -182,6 +314,7 @@ class PlatformNetworkDirectoryController extends GetxController {
       gridSource.replaceRows(page.items);
       nextCursor.value = page.nextCursor;
       previousCursor.value = page.previousCursor;
+      _currentCursor = cursor;
     } catch (error) {
       if (!isClosed && generation == _requestGeneration) {
         errorMessage.value = AppException.sanitizeMessage(
@@ -196,6 +329,106 @@ class PlatformNetworkDirectoryController extends GetxController {
     }
   }
 
+  @override
+  Future<void> refresh() async {
+    if (isLoading.value || isClosed) return;
+    if (isTrashView.value) {
+      await loadTrashedNetworks(cursor: _currentCursor);
+    } else {
+      await loadNetworks(cursor: _currentCursor);
+    }
+  }
+
+  void openTrash() {
+    if (!canViewTrash || isLoading.value) return;
+    isTrashView.value = true;
+    status.value = null;
+    _currentCursor = null;
+    networks.clear();
+    gridSource.replaceRows(const []);
+    errorMessage.value = null;
+    _requestGeneration++;
+    unawaited(loadTrashedNetworks());
+  }
+
+  void exitTrash() {
+    if (!isTrashView.value) return;
+    isTrashView.value = false;
+    _currentCursor = null;
+    networks.clear();
+    gridSource.replaceRows(const []);
+    errorMessage.value = null;
+    _requestGeneration++;
+    unawaited(loadNetworks());
+  }
+
+  Future<void> loadTrashedNetworks({String? cursor}) async {
+    final useCase = _manageNetwork;
+    if (!canViewTrash || useCase == null || isClosed) return;
+    if (cursor == null) {
+      nextCursor.value = null;
+      previousCursor.value = null;
+    }
+    final generation = ++_requestGeneration;
+    isLoading.value = true;
+    errorMessage.value = null;
+    try {
+      final page = await useCase.getTrashedNetworks(
+        cursor: cursor,
+        search: search.value.trim().isEmpty ? null : search.value.trim(),
+      );
+      if (isClosed || generation != _requestGeneration || !isTrashView.value) {
+        return;
+      }
+      networks.assignAll(page.items);
+      gridSource.replaceRows(page.items);
+      nextCursor.value = page.nextCursor;
+      previousCursor.value = page.previousCursor;
+      _currentCursor = cursor;
+    } catch (error) {
+      if (!isClosed && generation == _requestGeneration) {
+        errorMessage.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل سلة الشبكات المحذوفة.',
+        );
+      }
+    } finally {
+      if (!isClosed && generation == _requestGeneration) {
+        isLoading.value = false;
+      }
+    }
+  }
+
+  Future<void> restoreNetwork(PlatformNetworkDirectoryEntity network) async {
+    final useCase = _manageNetwork;
+    if (useCase == null || !canRestoreNetwork || isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.restoreNetwork(network.id);
+      networks.removeWhere((item) => item.id == network.id);
+      gridSource.replaceRows(networks);
+      membersOperationMessage.value = result.message;
+      await loadTrashedNetworks(cursor: _currentCursor);
+      if (networks.isEmpty && _currentCursor != null) {
+        await loadTrashedNetworks();
+      }
+    });
+  }
+
+  void clearFilters() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
+    search.value = '';
+    searchInput.value = TextEditingValue.empty;
+    status.value = null;
+    nextCursor.value = null;
+    previousCursor.value = null;
+    _currentCursor = null;
+    _requestGeneration++;
+    unawaited(loadNetworks());
+  }
+
   void onSearchChanged(TextEditingValue value) {
     searchInput.value = value;
     if (search.value == value.text) return;
@@ -203,10 +436,11 @@ class PlatformNetworkDirectoryController extends GetxController {
     search.value = value.text;
     nextCursor.value = null;
     previousCursor.value = null;
+    _currentCursor = null;
     _requestGeneration++;
     _searchDebounce?.cancel();
     _searchDebounce = Timer(
-      const Duration(milliseconds: 350),
+      AppMotion.searchDebounce,
       () => unawaited(loadNetworks()),
     );
   }
@@ -253,6 +487,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     status.value = value;
     nextCursor.value = null;
     previousCursor.value = null;
+    _currentCursor = null;
     _requestGeneration++;
     _searchDebounce?.cancel();
     _searchDebounce = null;
@@ -287,7 +522,11 @@ class PlatformNetworkDirectoryController extends GetxController {
     tab.value = PlatformNetworkDetailTab.overview;
     detailErrorMessage.value = null;
     section.value = PlatformNetworkDirectorySection.details;
-    await loadRelationships();
+    await Future.wait([
+      loadRelationships(),
+      if (canViewNetworkMembers) loadMembers(),
+      if (canViewNetworkMembers) loadAssignableRoles(),
+    ]);
   }
 
   void backToDirectory() {
@@ -300,6 +539,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     section.value = PlatformNetworkDirectorySection.directory;
     selectedNetwork.value = null;
     selectedRelationship.value = null;
+    _clearMembers();
   }
 
   Future<void> selectTab(PlatformNetworkDetailTab value) async {
@@ -318,6 +558,11 @@ class PlatformNetworkDirectoryController extends GetxController {
       case PlatformNetworkDetailTab.events:
         if (canViewEvents && selectedRelationship.value != null) {
           await loadEvents();
+        }
+        break;
+      case PlatformNetworkDetailTab.members:
+        if (canViewNetworkMembers && members.isEmpty) {
+          await loadMembers();
         }
         break;
     }
@@ -457,6 +702,319 @@ class PlatformNetworkDirectoryController extends GetxController {
     }
   }
 
+
+  Future<void> loadMembers({String? cursor}) async {
+    final network = selectedNetwork.value;
+    final useCase = _manageNetwork;
+    if (network == null || useCase == null || !canViewNetworkMembers) return;
+    final generation = ++_membersRequestGeneration;
+    isLoadingMembers.value = true;
+    membersErrorMessage.value = null;
+    try {
+      final page = await useCase.getMembers(
+        networkId: network.id,
+        cursor: cursor,
+        search: membersSearch.value.trim().isEmpty
+            ? null
+            : membersSearch.value.trim(),
+        status: membersStatusFilter.value,
+      );
+      if (isClosed ||
+          generation != _membersRequestGeneration ||
+          selectedNetwork.value?.id != network.id) {
+        return;
+      }
+      members.assignAll(page.items);
+      membersNextCursor.value = page.nextCursor;
+      membersPreviousCursor.value = page.previousCursor;
+      membersTotal.value = page.total;
+      membersActive.value = page.active;
+      membersSuspended.value = page.suspended;
+      membersInvited.value = page.invited;
+      _membersCurrentCursor = cursor;
+    } catch (error) {
+      if (!isClosed && generation == _membersRequestGeneration) {
+        membersErrorMessage.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل مستخدمي الشبكة.',
+        );
+      }
+    } finally {
+      if (!isClosed && generation == _membersRequestGeneration) {
+        isLoadingMembers.value = false;
+      }
+    }
+  }
+
+  Future<void> loadAssignableRoles() async {
+    final network = selectedNetwork.value;
+    final useCase = _manageNetwork;
+    if (network == null || useCase == null || !canViewNetworkMembers) return;
+    isLoadingMemberRoles.value = true;
+    try {
+      final roles = await useCase.getAssignableRoles(network.id);
+      if (isClosed || selectedNetwork.value?.id != network.id) return;
+      assignableRoles.assignAll(roles);
+    } catch (error) {
+      if (!isClosed) {
+        membersOperationError.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل الأدوار القابلة للإسناد.',
+        );
+      }
+    } finally {
+      if (!isClosed) isLoadingMemberRoles.value = false;
+    }
+  }
+
+  void onMembersSearchChanged(String value) {
+    membersSearch.value = value;
+    membersNextCursor.value = null;
+    membersPreviousCursor.value = null;
+    _membersCurrentCursor = null;
+    _membersRequestGeneration++;
+    _membersSearchDebounce?.cancel();
+    _membersSearchDebounce = Timer(
+      AppMotion.searchDebounce,
+      () => unawaited(loadMembers()),
+    );
+  }
+
+  void onMembersStatusChanged(String? value) {
+    if (membersStatusFilter.value == value) return;
+    membersStatusFilter.value = value;
+    membersNextCursor.value = null;
+    membersPreviousCursor.value = null;
+    _membersCurrentCursor = null;
+    _membersRequestGeneration++;
+    _membersSearchDebounce?.cancel();
+    _membersSearchDebounce = null;
+    unawaited(loadMembers());
+  }
+
+  Future<void> refreshMembers() async {
+    if (isLoadingMembers.value) return;
+    await loadMembers(cursor: _membersCurrentCursor);
+  }
+
+  Future<void> loadNextMembersPage() async {
+    final cursor = membersNextCursor.value;
+    if (cursor == null || isLoadingMembers.value) return;
+    await loadMembers(cursor: cursor);
+  }
+
+  Future<void> loadPreviousMembersPage() async {
+    final cursor = membersPreviousCursor.value;
+    if (cursor == null || isLoadingMembers.value) return;
+    await loadMembers(cursor: cursor);
+  }
+
+  Future<void> updateNetworkStatus(
+    PlatformNetworkDirectoryEntity network,
+    NetworkStatus target,
+    String reason,
+  ) async {
+    final useCase = _manageNetwork;
+    if (useCase == null ||
+        !canChangeNetworkStatus ||
+        reason.trim().length < 3 ||
+        statusTransitionsFor(network.status).contains(target) == false ||
+        isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.updateNetworkStatus(
+        networkId: network.id,
+        status: target.wireValue,
+        reason: reason.trim(),
+      );
+      _replaceNetwork(result.data!);
+      membersOperationMessage.value = result.message;
+    });
+  }
+
+  Future<void> updateNetwork(
+    PlatformNetworkDirectoryEntity network,
+    Map<String, dynamic> fields,
+  ) async {
+    final useCase = _manageNetwork;
+    if (useCase == null || !canEditNetwork || isProcessingManagement.value) return;
+    await _runManagementOperation(() async {
+      final result = await useCase.updateNetwork(
+        networkId: network.id,
+        fields: fields,
+      );
+      _replaceNetwork(result.data!);
+      membersOperationMessage.value = result.message;
+    });
+  }
+
+  Future<void> deleteNetwork(PlatformNetworkDirectoryEntity network) async {
+    final useCase = _manageNetwork;
+    if (useCase == null || !canDeleteNetwork || isProcessingManagement.value) return;
+    await _runManagementOperation(() async {
+      final result = await useCase.deleteNetwork(network.id);
+      networks.removeWhere((item) => item.id == network.id);
+      gridSource.replaceRows(networks);
+      if (selectedNetwork.value?.id == network.id) {
+        backToDirectory();
+      }
+      membersOperationMessage.value = result.message;
+    });
+  }
+
+  Future<void> addMember(String phoneNumber, int roleId, String status) async {
+    final network = selectedNetwork.value;
+    final useCase = _manageNetwork;
+    if (network == null ||
+        useCase == null ||
+        !canAddNetworkMembers ||
+        phoneNumber.trim().isEmpty ||
+        roleId <= 0 ||
+        isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.addMember(
+        networkId: network.id,
+        phoneNumber: phoneNumber.trim(),
+        roleId: roleId,
+        status: status,
+      );
+      membersOperationMessage.value = result.message;
+      await loadMembers();
+    });
+  }
+
+  Future<void> updateMemberRole(
+    PlatformNetworkMemberEntity member,
+    int roleId,
+    String reason,
+  ) async {
+    final network = selectedNetwork.value;
+    final useCase = _manageNetwork;
+    if (network == null ||
+        useCase == null ||
+        !canChangeMemberRoles ||
+        member.isOwner ||
+        roleId <= 0 ||
+        reason.trim().length < 3 ||
+        isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.updateMemberRole(
+        networkId: network.id,
+        userId: member.userId,
+        roleId: roleId,
+        reason: reason.trim(),
+      );
+      membersOperationMessage.value = result.message;
+      await loadMembers(cursor: _membersCurrentCursor);
+    });
+  }
+
+  Future<void> updateMemberStatus(
+    PlatformNetworkMemberEntity member,
+    String status,
+    String reason,
+  ) async {
+    final network = selectedNetwork.value;
+    final useCase = _manageNetwork;
+    if (network == null ||
+        useCase == null ||
+        !canChangeMemberStatus ||
+        member.isOwner ||
+        reason.trim().length < 3 ||
+        isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.updateMemberStatus(
+        networkId: network.id,
+        userId: member.userId,
+        status: status,
+        reason: reason.trim(),
+      );
+      membersOperationMessage.value = result.message;
+      await loadMembers(cursor: _membersCurrentCursor);
+    });
+  }
+
+  Future<void> removeMember(
+    PlatformNetworkMemberEntity member,
+    String reason,
+  ) async {
+    final network = selectedNetwork.value;
+    final useCase = _manageNetwork;
+    if (network == null ||
+        useCase == null ||
+        !canRemoveNetworkMembers ||
+        member.isOwner ||
+        reason.trim().length < 3 ||
+        isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.removeMember(
+        networkId: network.id,
+        userId: member.userId,
+        reason: reason.trim(),
+      );
+      membersOperationMessage.value = result.message;
+      await loadMembers(cursor: _membersCurrentCursor);
+    });
+  }
+
+  Future<void> _runManagementOperation(Future<void> Function() operation) async {
+    try {
+      isProcessingManagement.value = true;
+      membersOperationError.value = null;
+      membersOperationMessage.value = null;
+      await operation();
+    } catch (error) {
+      if (!isClosed) {
+        membersOperationError.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تنفيذ العملية الإدارية.',
+        );
+      }
+    } finally {
+      if (!isClosed) isProcessingManagement.value = false;
+    }
+  }
+
+  void _replaceNetwork(PlatformNetworkDirectoryEntity updated) {
+    final index = networks.indexWhere((item) => item.id == updated.id);
+    if (index >= 0) networks[index] = updated;
+    gridSource.replaceRows(networks);
+    if (selectedNetwork.value?.id == updated.id) {
+      selectedNetwork.value = updated;
+    }
+  }
+
+  void _clearMembers() {
+    _membersRequestGeneration++;
+    _membersSearchDebounce?.cancel();
+    _membersSearchDebounce = null;
+    members.clear();
+    assignableRoles.clear();
+    membersNextCursor.value = null;
+    membersPreviousCursor.value = null;
+    membersErrorMessage.value = null;
+    membersOperationMessage.value = null;
+    membersOperationError.value = null;
+    membersSearch.value = '';
+    membersStatusFilter.value = null;
+    membersTotal.value = 0;
+    membersActive.value = 0;
+    membersSuspended.value = 0;
+    membersInvited.value = 0;
+    _membersCurrentCursor = null;
+    isLoadingMembers.value = false;
+    isLoadingMemberRoles.value = false;
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -470,6 +1028,8 @@ class PlatformNetworkDirectoryController extends GetxController {
     _agreementsRequestGeneration++;
     _eventsRequestGeneration++;
     _searchDebounce?.cancel();
+    _membersRequestGeneration++;
+    _membersSearchDebounce?.cancel();
     super.onClose();
   }
 }

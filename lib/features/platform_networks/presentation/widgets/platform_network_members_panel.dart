@@ -1,0 +1,672 @@
+import 'package:flutter/material.dart';
+import 'package:netsales_dashboard/core/constants/app_radius.dart';
+import 'package:netsales_dashboard/core/constants/app_spacing.dart';
+import 'package:netsales_dashboard/core/enums/membership_status.dart';
+import 'package:netsales_dashboard/core/enums/user_status.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales_dashboard/core/themes/app_colors.dart';
+import 'package:netsales_dashboard/core/themes/app_elevation.dart';
+import 'package:netsales_dashboard/core/themes/app_typography.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_member_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
+import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
+import 'package:netsales_dashboard/widgets/forui/forui.dart';
+
+class PlatformNetworkMembersPanel extends StatelessWidget {
+  const PlatformNetworkMembersPanel({
+    required this.data,
+    required this.callbacks,
+    super.key,
+  });
+
+  final PlatformNetworkDirectoryViewData data;
+  final PlatformNetworkDirectoryCallbacks callbacks;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: AppRadius.xlRadius,
+        border: Border.all(color: colors.outlineVariant),
+        boxShadow: AppElevation.level2(context),
+      ),
+      padding: EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [colors.primary, colors.secondary],
+                  ),
+                  borderRadius: AppRadius.mdRadius,
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.groups_2_outlined,
+                    color: Colors.white, size: 21),
+              ),
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('مستخدمو الشبكة',
+                        style: AppTypography.headlineSmall.copyWith(
+                          color: colors.onSurface,
+                        )),
+                    Text(
+                      'إدارة العضويات والأدوار والوصول التشغيلي بشكل مستقل عن مالك الشبكة.',
+                      style: AppTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (data.canAddNetworkMembers)
+                ForuiButton(
+                  onPress: data.isProcessingManagement ||
+                          data.isLoadingMemberRoles
+                      ? null
+                      : () => _addMember(context),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_add_alt_1_rounded, size: 17),
+                      SizedBox(width: 7),
+                      Text('إضافة مستخدم'),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.lg),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              _MemberMetric(label: 'إجمالي الأعضاء', value: data.membersTotal),
+              _MemberMetric(label: 'نشطون', value: data.membersActive),
+              _MemberMetric(label: 'معلّقون', value: data.membersSuspended),
+              _MemberMetric(label: 'دعوات', value: data.membersInvited),
+            ],
+          ),
+          SizedBox(height: AppSpacing.lg),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 330,
+                child: TextField(
+                  onChanged: callbacks.onMembersSearchChanged,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search_rounded),
+                    labelText: 'البحث في أعضاء الشبكة',
+                    hintText: 'الاسم أو رقم الهاتف أو البريد',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              ...<({String? value, String label})>[
+                (value: null, label: 'الكل'),
+                (value: 'ACTIVE', label: 'نشط'),
+                (value: 'SUSPENDED', label: 'معلّق'),
+                (value: 'INVITED', label: 'مدعو'),
+              ].map((filter) {
+                final selected = data.membersStatusFilter == filter.value;
+                return ForuiButton(
+                  size: .sm,
+                  variant: selected
+                      ? ForuiButtonVariant.primary
+                      : ForuiButtonVariant.outline,
+                  onPress: () => callbacks.onMembersStatusChanged(filter.value),
+                  child: Text(filter.label),
+                );
+              }),
+              ForuiButton(
+                size: .sm,
+                variant: ForuiButtonVariant.ghost,
+                onPress: data.isLoadingMembers
+                    ? null
+                    : callbacks.onMembersRefresh,
+                child: const Icon(Icons.refresh_rounded, size: 18),
+              ),
+            ],
+          ),
+          if (data.membersOperationMessage != null) ...[
+            SizedBox(height: AppSpacing.md),
+            ForuiAlert(
+              title: const Text('تم تنفيذ العملية'),
+              subtitle: Text(data.membersOperationMessage!),
+            ),
+          ],
+          if (data.membersOperationError != null) ...[
+            SizedBox(height: AppSpacing.md),
+            ForuiAlert(
+              variant: ForuiAlertVariant.destructive,
+              title: const Text('تعذر تنفيذ العملية'),
+              subtitle: Text(data.membersOperationError!),
+            ),
+          ],
+          if (data.membersErrorMessage != null) ...[
+            SizedBox(height: AppSpacing.md),
+            ForuiAlert(
+              variant: ForuiAlertVariant.destructive,
+              title: const Text('تعذر تحميل الأعضاء'),
+              subtitle: Text(data.membersErrorMessage!),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ForuiButton(
+                size: .sm,
+                variant: ForuiButtonVariant.outline,
+                onPress: callbacks.onMembersRetry,
+                child: const Text('إعادة المحاولة'),
+              ),
+            ),
+          ] else if (data.isLoadingMembers && data.members.isEmpty) ...[
+            SizedBox(height: AppSpacing.xl),
+            const Center(child: ForuiCircularProgress()),
+          ] else if (data.members.isEmpty) ...[
+            SizedBox(height: AppSpacing.md),
+            const ForuiAlert(
+              title: Text('لا توجد عضويات مطابقة'),
+              subtitle: Text('يمكن إضافة مستخدم جديد أو تعديل معايير البحث.'),
+            ),
+          ] else ...[
+            SizedBox(height: AppSpacing.md),
+            ...data.members.map(
+              (member) => Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _MemberRow(
+                  member: member,
+                  data: data,
+                  onChangeRole: () => _changeRole(context, member),
+                  onChangeStatus: (status) =>
+                      _changeStatus(context, member, status),
+                  onRemove: () => _remove(context, member),
+                ),
+              ),
+            ),
+          ],
+          if (data.membersPreviousCursor != null ||
+              data.membersNextCursor != null) ...[
+            SizedBox(height: AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ForuiButton(
+                  size: .sm,
+                  variant: ForuiButtonVariant.outline,
+                  onPress: data.isLoadingMembers ||
+                          data.membersPreviousCursor == null
+                      ? null
+                      : callbacks.onMembersPreviousPage,
+                  child: const Text('السابق'),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                ForuiButton(
+                  size: .sm,
+                  variant: ForuiButtonVariant.outline,
+                  onPress: data.isLoadingMembers ||
+                          data.membersNextCursor == null
+                      ? null
+                      : callbacks.onMembersNextPage,
+                  child: const Text('التالي'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addMember(BuildContext context) async {
+    final phone = TextEditingController();
+    int? selectedRole;
+    final result = await showDialog<(String, int)>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setState) => _ManagementDialog(
+          title: 'إضافة مستخدم إلى الشبكة',
+          description:
+              'أدخل رقم الهاتف واختر دوراً تشغيلياً مسموحاً به لهذه الشبكة.',
+          children: [
+            TextField(
+              controller: phone,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'رقم الهاتف المسجل للمستخدم',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: AppSpacing.md),
+            ...data.assignableRoles.map(
+              (role) => Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.xs),
+                child: ForuiButton(
+                  size: .sm,
+                  variant: selectedRole == role.id
+                      ? ForuiButtonVariant.primary
+                      : ForuiButtonVariant.outline,
+                  onPress: () => setState(() => selectedRole = role.id),
+                  child: Row(
+                    children: [
+                      Icon(
+                        selectedRole == role.id
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_off,
+                        size: 16,
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Text(role.name),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          confirmLabel: 'إضافة العضوية',
+          onCancel: () => Navigator.of(dialogContext).pop(),
+          onConfirm: () {
+            if (phone.text.trim().isNotEmpty && selectedRole != null) {
+              Navigator.of(dialogContext)
+                  .pop((phone.text.trim(), selectedRole!));
+            }
+          },
+        ),
+      ),
+    );
+    phone.dispose();
+    if (context.mounted && result != null) {
+      callbacks.onAddMember(result.$1, result.$2, 'ACTIVE');
+    }
+  }
+
+  Future<void> _changeRole(
+    BuildContext context,
+    PlatformNetworkMemberEntity member,
+  ) async {
+    int? selectedRole = member.roleId;
+    final reason = TextEditingController();
+    final result = await showDialog<(int, String)>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setState) => _ManagementDialog(
+          title: 'تغيير دور المستخدم',
+          description: 'سيُسجل تغيير الدور في سجل تدقيق عضويات الشبكة.',
+          children: [
+            ...data.assignableRoles.map(
+              (role) => Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.xs),
+                child: ForuiButton(
+                  size: .sm,
+                  variant: selectedRole == role.id
+                      ? ForuiButtonVariant.primary
+                      : ForuiButtonVariant.outline,
+                  onPress: () => setState(() => selectedRole = role.id),
+                  child: Row(
+                    children: [
+                      Icon(
+                        selectedRole == role.id
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_off,
+                        size: 16,
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Text(role.name),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: reason,
+              minLines: 2,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'سبب تغيير الدور',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+          confirmLabel: 'حفظ الدور',
+          onCancel: () => Navigator.of(dialogContext).pop(),
+          onConfirm: () {
+            if (selectedRole != null && reason.text.trim().length >= 3) {
+              Navigator.of(dialogContext)
+                  .pop((selectedRole!, reason.text.trim()));
+            }
+          },
+        ),
+      ),
+    );
+    reason.dispose();
+    if (context.mounted && result != null) {
+      callbacks.onChangeMemberRole(member, result.$1, result.$2);
+    }
+  }
+
+  Future<void> _changeStatus(
+    BuildContext context,
+    PlatformNetworkMemberEntity member,
+    String status,
+  ) async {
+    final reason = await _requestReason(context, 'سبب تغيير حالة العضوية');
+    if (context.mounted && reason != null) {
+      callbacks.onChangeMemberStatus(member, status, reason);
+    }
+  }
+
+  Future<void> _remove(
+    BuildContext context,
+    PlatformNetworkMemberEntity member,
+  ) async {
+    final reason = await _requestReason(context, 'سبب إنهاء العضوية');
+    if (context.mounted && reason != null) {
+      callbacks.onRemoveMember(member, reason);
+    }
+  }
+
+  Future<String?> _requestReason(BuildContext context, String title) async {
+    final reason = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => _ManagementDialog(
+        title: title,
+        description: 'يُحفظ السبب ضمن سجل التدقيق ولا يمكن تركه فارغاً.',
+        children: [
+          TextField(
+            controller: reason,
+            minLines: 2,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'السبب (3 أحرف على الأقل)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+        confirmLabel: 'تأكيد',
+        onCancel: () => Navigator.of(dialogContext).pop(),
+        onConfirm: () {
+          if (reason.text.trim().length >= 3) {
+            Navigator.of(dialogContext).pop(reason.text.trim());
+          }
+        },
+      ),
+    );
+    reason.dispose();
+    return result;
+  }
+}
+
+class _MemberRow extends StatelessWidget {
+  const _MemberRow({
+    required this.member,
+    required this.data,
+    required this.onChangeRole,
+    required this.onChangeStatus,
+    required this.onRemove,
+  });
+
+  final PlatformNetworkMemberEntity member;
+  final PlatformNetworkDirectoryViewData data;
+  final VoidCallback onChangeRole;
+  final ValueChanged<String> onChangeStatus;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final status = MembershipStatus.fromWire(member.status);
+    final presentation = EnumPresentationRegistry.resolveMembershipStatus(
+      status,
+      serverLabel: member.statusLabel,
+    );
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: AppRadius.lgRadius,
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 21,
+            backgroundColor: colors.primaryContainer,
+            child: Text(
+              member.userName.isEmpty ? '?' : member.userName.substring(0, 1),
+              style: AppTypography.titleSmall.copyWith(
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+          ),
+          SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(member.userName,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: colors.onSurface,
+                        )),
+                    if (member.isOwner)
+                      const Chip(
+                        label: Text('مالك الشبكة'),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.xxs),
+                Text(
+                  '${member.phoneNumber}  •  ${member.roleName}',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                if (member.email?.isNotEmpty == true)
+                  Text(
+                    member.email!,
+                    style: AppTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              CustomStatusBadge.fromPresentation(
+                presentation,
+                isCompact: true,
+                showDot: true,
+              ),
+              SizedBox(height: AppSpacing.xxs),
+              Text(
+                'حساب المستخدم',
+                style: AppTypography.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              CustomStatusBadge.fromPresentation(
+                EnumPresentationRegistry.resolveUserStatus(
+                  UserStatus.fromWire(member.userStatus),
+                ),
+                isCompact: true,
+              ),
+            ],
+          ),
+          if (!member.isOwner && !data.isProcessingManagement)
+            PopupMenuButton<String>(
+              tooltip: 'إجراءات العضوية',
+              onSelected: (value) {
+                switch (value) {
+                  case 'role':
+                    onChangeRole();
+                    break;
+                  case 'suspend':
+                    onChangeStatus('SUSPENDED');
+                    break;
+                  case 'activate':
+                    onChangeStatus('ACTIVE');
+                    break;
+                  case 'remove':
+                    onRemove();
+                    break;
+                }
+              },
+              itemBuilder: (context) => [
+                if (data.canChangeMemberRoles)
+                  const PopupMenuItem(
+                    value: 'role',
+                    child: Text('تغيير الدور'),
+                  ),
+                if (data.canChangeMemberStatus &&
+                    member.status != 'SUSPENDED')
+                  const PopupMenuItem(
+                    value: 'suspend',
+                    child: Text('تعليق العضوية'),
+                  ),
+                if (data.canChangeMemberStatus &&
+                    member.status == 'SUSPENDED')
+                  const PopupMenuItem(
+                    value: 'activate',
+                    child: Text('إعادة تفعيل العضوية'),
+                  ),
+                if (data.canRemoveNetworkMembers)
+                  const PopupMenuItem(
+                    value: 'remove',
+                    child: Text('إنهاء العضوية'),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemberMetric extends StatelessWidget {
+  const _MemberMetric({required this.label, required this.value});
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: AppRadius.mdRadius,
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$value',
+              style: AppTypography.titleLarge.copyWith(
+                color: colors.primary,
+              )),
+          Text(label,
+              style: AppTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+class _ManagementDialog extends StatelessWidget {
+  const _ManagementDialog({
+    required this.title,
+    required this.description,
+    required this.children,
+    required this.confirmLabel,
+    required this.onCancel,
+    required this.onConfirm,
+  });
+
+  final String title;
+  final String description;
+  final List<Widget> children;
+  final String confirmLabel;
+  final VoidCallback onCancel;
+  final VoidCallback onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 520),
+        padding: EdgeInsets.all(AppSpacing.xl),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: AppRadius.xlRadius,
+          border: Border.all(color: colors.outlineVariant),
+          boxShadow: AppElevation.level3(context),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title,
+                style: AppTypography.titleLarge.copyWith(
+                  color: colors.onSurface,
+                )),
+            SizedBox(height: AppSpacing.xs),
+            Text(description,
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.onSurfaceVariant,
+                )),
+            SizedBox(height: AppSpacing.lg),
+            ...children,
+            SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: ForuiButton(
+                    variant: ForuiButtonVariant.outline,
+                    onPress: onCancel,
+                    child: const Text('إلغاء'),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: ForuiButton(
+                    onPress: onConfirm,
+                    child: Text(confirmLabel),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

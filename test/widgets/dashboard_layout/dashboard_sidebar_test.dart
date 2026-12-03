@@ -1,7 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
-import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/core/themes/forui_themes.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/models/dashboard_navigation_item.dart';
 import 'package:netsales_dashboard/widgets/dashboard_layout/src/widgets/dashboard_sidebar.dart';
@@ -12,7 +11,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        ForuiTheme(
+        MaterialApp(
+          home: ForuiTheme(
           data: NetSalesForuiThemes.light,
           child: Directionality(
             textDirection: TextDirection.rtl,
@@ -53,13 +53,14 @@ void main() {
               ),
             ),
           ),
+          ),
         ),
       );
 
       await tester.pumpAndSettle();
 
       expect(find.text('إدارة الكيانات'), findsOneWidget);
-      expect(find.text('الشبكات'), findsOneWidget);
+      expect(find.text('الشبكات').hitTestable(), findsOneWidget);
       expect(find.text('مراجعة الشبكات'), findsOneWidget);
     });
 
@@ -67,7 +68,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        ForuiTheme(
+        MaterialApp(
+          home: ForuiTheme(
           data: NetSalesForuiThemes.light,
           child: Directionality(
             textDirection: TextDirection.rtl,
@@ -101,11 +103,12 @@ void main() {
               ),
             ),
           ),
+          ),
         ),
       );
 
       await tester.pumpAndSettle();
-      expect(find.text('الشبكات'), findsNothing);
+      expect(find.text('الشبكات').hitTestable(), findsNothing);
 
       await tester.tap(find.text('إدارة الكيانات'));
       await tester.pumpAndSettle();
@@ -113,14 +116,15 @@ void main() {
 
       await tester.tap(find.text('إدارة الكيانات'));
       await tester.pumpAndSettle();
-      expect(find.text('الشبكات'), findsNothing);
+      expect(find.text('الشبكات').hitTestable(), findsNothing);
     });
 
     testWidgets('keeps collapsed navigation icons inside the sidebar width', (
       tester,
     ) async {
       await tester.pumpWidget(
-        ForuiTheme(
+        MaterialApp(
+          home: ForuiTheme(
           data: NetSalesForuiThemes.light,
           child: Directionality(
             textDirection: TextDirection.rtl,
@@ -161,6 +165,7 @@ void main() {
                 onNavigationSelected: (_) {},
               ),
             ),
+          ),
           ),
         ),
       );

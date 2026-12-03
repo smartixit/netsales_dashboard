@@ -41,9 +41,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                 ? 'مراجعة الشبكات'
                 : 'لوحة تحكم المنصة',
         pageDescription: isDirectoryOpen
-            ? 'إدارة الكيانات على مستوى المنصة'
+            ? 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة'
             : isReviewOpen
-                ? 'مراجعة طلبات تسجيل الشبكات واعتمادها وفق الصلاحيات'
+                ? 'مراجعة ملفات التسجيل واتخاذ قرارات الاعتماد أو الرفض وفق صلاحيات المنصة'
                 : 'ملخص الأداء والعمليات الفعلية في NetSales',
         showNetworkManagement: controller.canViewNetworkManagement,
         onOverviewSelected: controller.navigateToOverview,
@@ -82,6 +82,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             .isDetailLoading.value,
                         isProcessing: controller.networkReviewController
                             .isProcessing.value,
+                        pendingCount: controller.pendingNetworkCount,
                         canApprove:
                             controller.networkReviewController.canApprove,
                         canReject:
@@ -92,7 +93,8 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
                             .networkReviewController.commercialController,
                         onCreateSubscriptionRequested:
                             dialogs.showSubscriptionPurchase,
-                        onApproveTrialRequested: dialogs.showTrialApproval,
+                        onApproveTrialRequested:
+                            dialogs.showTrialApproval,
                         queueError: controller.networkReviewController
                             .errorMessage.value,
                         operationError: controller.networkReviewController

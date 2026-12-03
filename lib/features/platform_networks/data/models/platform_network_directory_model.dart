@@ -16,6 +16,9 @@ class PlatformNetworkDirectoryModel extends PlatformNetworkDirectoryEntity {
     required super.directorate,
     required super.createdAt,
     required super.logoUrl,
+    super.approvedAt,
+    super.rejectedAt,
+    super.rejectionReason,
   });
 
   factory PlatformNetworkDirectoryModel.fromJson(dynamic value) {
@@ -37,6 +40,9 @@ class PlatformNetworkDirectoryModel extends PlatformNetworkDirectoryEntity {
       directorate: JsonParser.nullableString(directorate['directorate_name']),
       createdAt: JsonParser.nullableString(json['created_at']),
       logoUrl: JsonParser.nullableString(json['network_profile_logo']),
+      approvedAt: JsonParser.nullableString(json['approved_at']),
+      rejectedAt: JsonParser.nullableString(json['rejected_at']),
+      rejectionReason: JsonParser.nullableString(json['rejection_reason']),
     );
   }
 }
