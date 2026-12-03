@@ -129,6 +129,9 @@ class AppDataGrid<T> extends StatelessWidget {
   );
 
   Widget _buildGrid(BuildContext context) {
+    final isCursorBased = pagination.mode == AppDataGridPaginationMode.cursorBased;
+    final isRemoteData =
+        features.dataMode == AppDataGridDataMode.remote || isCursorBased;
     final selectedGridRows = source.rows
         .where((row) {
           final item = source.itemForRow(row);
@@ -166,7 +169,7 @@ class AppDataGrid<T> extends StatelessWidget {
               itemCount: source.items.length,
               selectedCount: selectedCount,
               selectedRows: selectedGridRows,
-              isRemote: features.dataMode == AppDataGridDataMode.remote,
+              isRemote: isRemoteData,
             ),
           Expanded(child: _buildBody(context)),
           if (viewState == AppDataGridViewState.success && pagination.isEnabled)
@@ -238,8 +241,7 @@ class AppDataGrid<T> extends StatelessWidget {
                       }
                     : pagination.onPageChanged,
               ),
-          if (viewState == AppDataGridViewState.success &&
-              features.dataMode == AppDataGridDataMode.remote)
+          if (viewState == AppDataGridViewState.success && isRemoteData)
             Padding(
               padding: EdgeInsetsDirectional.only(
                 start: AppSpacing.md,
@@ -247,7 +249,9 @@ class AppDataGrid<T> extends StatelessWidget {
                 bottom: AppSpacing.xs,
               ),
               child: Text(
-                'يتم تطبيق الفرز والتصفية على الخادم لضمان صحة نتائج الصفحات.',
+                features.dataMode == AppDataGridDataMode.remote
+                    ? 'يتم تطبيق الفرز والتصفية على الخادم لضمان صحة نتائج الصفحات.'
+                    : 'الفرز وفلاتر الأعمدة يطبقان على الصفحة المحمّلة فقط؛ البحث العام يجلب النتائج من الخادم.',
                 style: AppTypography.caption.copyWith(
                   color: context.colors.onSurfaceVariant,
                 ),
