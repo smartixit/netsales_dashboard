@@ -40,7 +40,7 @@ abstract final class PlatformNetworkGridQueryMapper {
       result.add(
         PlatformNetworkGridSort(
           field: next.name,
-          direction: next.sortDirection == SortDirection.ascending
+          direction: next.sortDirection == DataGridSortDirection.ascending
               ? 'asc'
               : 'desc',
         ),

@@ -10,6 +10,8 @@ import 'package:netsales_dashboard/features/platform_billing/domain/entities/pla
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_plan_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_price_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_invoice_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_record_entity.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_records_page_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_subscription_purchase_result_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_trial_eligibility_entity.dart';
@@ -19,6 +21,7 @@ import 'package:netsales_dashboard/features/platform_billing/domain/usecases/cre
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/create_platform_subscription_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_billing_accounts_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_subscriptions_use_case.dart';
+import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_financial_records_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_platform_billing_currencies_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_platform_subscription_details_use_case.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_published_billing_plans_use_case.dart';
@@ -44,6 +47,7 @@ void main() {
         CreatePlatformSubscriptionUseCase(repository),
         ApprovePlatformTrialRedemptionUseCase(repository),
         GetPlatformSubscriptionDetailsUseCase(repository),
+        GetNetworkFinancialRecordsUseCase(repository),
       );
 
   void bindPlatformPermissions({bool canPurchase = false}) {
@@ -183,6 +187,20 @@ class _FakePlatformBillingRepository implements PlatformBillingRepository {
     int networkId,
   ) async =>
       const [];
+
+  @override
+  Future<PlatformBillingRecordsPageEntity> getNetworkFinancialRecords({
+    required int networkId,
+    required PlatformBillingRecordType type,
+    String? cursor,
+    String? search,
+    String? status,
+  }) async =>
+      const PlatformBillingRecordsPageEntity(
+        items: [],
+        nextCursor: null,
+        previousCursor: null,
+      );
 
   @override
   Future<OperationResult<PlatformBillingAccountEntity>> createNetworkAccount({
