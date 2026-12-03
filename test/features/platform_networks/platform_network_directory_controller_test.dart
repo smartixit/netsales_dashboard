@@ -89,6 +89,28 @@ void main() {
       controller.onClose();
     });
 
+    test('exposes recycle-bin navigation only to restore-capable platform roles', () {
+      permissions.updateAccess(
+        roleKey: AppRoles.superAdmin,
+        permissions: const [
+          AppPermissions.networksView,
+          AppPermissions.networksPlatformRestore,
+        ],
+        isPlatformContext: true,
+      );
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+
+      expect(controller.viewData.canViewTrash, isTrue);
+      controller.openTrash();
+      expect(controller.viewData.isTrashView, isTrue);
+      controller.exitTrash();
+      expect(controller.viewData.isTrashView, isFalse);
+
+      controller.onClose();
+    });
+
     test('uses the central network-status presentation with the server label', () {
       final controller = createController(
         _FakePlatformNetworkDirectoryRepository(),
