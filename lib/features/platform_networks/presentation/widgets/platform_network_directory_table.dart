@@ -224,6 +224,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                                         onStatusChanged: (status, reason) =>
                                             data.gridSource.onStatusRequested
                                                 ?.call(network, status, reason),
+                                        showStatusBadge: false,
                                       ),
                                       PlatformNetworkRowActionsMenu(
                                         onOpen: () =>
