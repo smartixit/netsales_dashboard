@@ -14,6 +14,7 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_featur
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 
 class PlatformNetworkQueuePane extends StatelessWidget {
@@ -92,6 +93,21 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 subtitle: Text(errorMessage!),
               ),
             ),
+          if (isLoading && networks.isNotEmpty)
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                0,
+              ),
+              child: const CustomStateView.loading(
+                presentation: CustomStatePresentation.banner,
+                title: 'جارٍ تحديث نتائج البحث من الخادم…',
+                icon: Icons.sync_rounded,
+                showLoadingSkeleton: false,
+              ),
+            ),
           Expanded(
             child: AppDataGrid<PlatformNetworkReviewEntity>(
               source: source,
@@ -158,20 +174,6 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 network: network,
                 selected: network.id == selectedNetworkId,
                 onTap: () => onSelectNetwork(network.id),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.md,
-              AppSpacing.xs,
-              AppSpacing.md,
-              AppSpacing.sm,
-            ),
-            child: Text(
-              'البحث يجلب النتائج من الخادم؛ الفرز وفلاتر الأعمدة يطبقان على الصفحة المحمّلة فقط.',
-              style: AppTypography.caption.copyWith(
-                color: colors.onSurfaceVariant,
               ),
             ),
           ),
