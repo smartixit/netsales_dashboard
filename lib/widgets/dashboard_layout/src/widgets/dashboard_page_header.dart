@@ -8,12 +8,14 @@ class DashboardPageHeaderData {
     this.description,
     this.icon,
     this.actions = const [],
+    this.compact = false,
   });
 
   final String title;
   final String? description;
   final IconData? icon;
   final List<Widget> actions;
+  final bool compact;
 }
 
 class DashboardPageHeader extends StatelessWidget {
@@ -24,47 +26,107 @@ class DashboardPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        if (data.icon != null) ...[
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: theme.colors.secondary,
-              borderRadius: BorderRadius.circular(12),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = data.compact;
+        final narrow = constraints.maxWidth < 680;
+        final title = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              data.title,
+              maxLines: compact ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: (compact
+                      ? theme.typography.body.md
+                      : theme.typography.display.xl)
+                  .copyWith(
+                    color: theme.colors.foreground,
+                    fontSize: compact ? 22 : null,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
-            child: Icon(data.icon, color: theme.colors.secondaryForeground),
-          ),
-          const SizedBox(width: 14),
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            if (data.description != null) ...[
+              const SizedBox(height: 4),
               Text(
-                data.title,
-                style: theme.typography.display.xl.copyWith(
-                  color: theme.colors.foreground,
-                  fontWeight: FontWeight.w700,
+                data.description!,
+                maxLines: compact ? 2 : 3,
+                overflow: TextOverflow.ellipsis,
+                style: (compact
+                        ? theme.typography.body.xs
+                        : theme.typography.body.sm)
+                    .copyWith(color: theme.colors.mutedForeground),
+              ),
+            ],
+          ],
+        );
+
+        final identity = Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (data.icon != null) ...[
+              Container(
+                width: compact ? 38 : 44,
+                height: compact ? 38 : 44,
+                decoration: BoxDecoration(
+                  color: theme.colors.secondary,
+                  borderRadius: BorderRadius.circular(compact ? 11 : 12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  data.icon,
+                  size: compact ? 18 : 20,
+                  color: theme.colors.secondaryForeground,
                 ),
               ),
-              if (data.description != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  data.description!,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
-              ],
+              SizedBox(width: compact ? 11 : 14),
             ],
+            Expanded(child: title),
+          ],
+        );
+
+        final content = narrow && data.actions.isNotEmpty
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  identity,
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 8, runSpacing: 8, children: data.actions),
+                ],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: identity),
+                  if (data.actions.isNotEmpty) ...[
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.end,
+                          children: data.actions,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              );
+
+        if (!compact) return content;
+
+        return Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: theme.colors.border),
+            borderRadius: BorderRadius.circular(16),
           ),
-        ),
-        if (data.actions.isNotEmpty)
-          Wrap(spacing: 8, runSpacing: 8, children: data.actions),
-      ],
+          child: content,
+        );
+      },
     );
   }
 }
