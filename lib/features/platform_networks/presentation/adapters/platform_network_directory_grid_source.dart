@@ -33,7 +33,6 @@ class PlatformNetworkDirectoryGridSource
     onStatusRequested = onStatus;
     onEditRequested = onEdit;
     onDeleteRequested = onDelete;
-    updateColumns(_buildColumns());
   }
 
   static final List<AppDataGridColumn<PlatformNetworkDirectoryEntity>>
