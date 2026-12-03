@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
 import 'package:netsales_dashboard/core/constants/app_radius.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/enums/membership_status.dart';
@@ -99,49 +100,84 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 330,
-                child: TextField(
-                  onChanged: callbacks.onMembersSearchChanged,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search_rounded),
-                    labelText: 'البحث في أعضاء الشبكة',
-                    hintText: 'الاسم أو رقم الهاتف أو البريد',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final searchField = ForuiTextFormField(
+                control: ForuiTextFieldControl.lifted(
+                  value: TextEditingValue(
+                    text: data.membersSearch,
+                    selection: TextSelection.collapsed(
+                      offset: data.membersSearch.length,
+                    ),
                   ),
+                  onChange: (value) =>
+                      callbacks.onMembersSearchChanged(value.text),
                 ),
-              ),
-              ...<({String? value, String label})>[
-                (value: null, label: 'الكل'),
-                (value: 'ACTIVE', label: 'نشط'),
-                (value: 'SUSPENDED', label: 'معلّق'),
-                (value: 'INVITED', label: 'مدعو'),
-              ].map((filter) {
-                final selected = data.membersStatusFilter == filter.value;
-                return ForuiButton(
+                hint: 'الاسم أو رقم الهاتف أو البريد الإلكتروني',
+              );
+
+              final refreshAction = Tooltip(
+                message: 'تحديث العضويات',
+                child: ForuiButton(
                   size: .sm,
-                  variant: selected
-                      ? ForuiButtonVariant.primary
-                      : ForuiButtonVariant.outline,
-                  onPress: () => callbacks.onMembersStatusChanged(filter.value),
-                  child: Text(filter.label),
+                  variant: ForuiButtonVariant.outline,
+                  onPress: data.isLoadingMembers
+                      ? null
+                      : callbacks.onMembersRefresh,
+                  child: const Icon(Icons.refresh_rounded, size: 17),
+                ),
+              );
+
+              final statusFilters = _MemberStatusFilters(
+                selected: data.membersStatusFilter,
+                onChanged: callbacks.onMembersStatusChanged,
+              );
+
+              if (constraints.maxWidth >= 980) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 4, child: searchField),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(flex: 6, child: statusFilters),
+                    SizedBox(width: AppSpacing.sm),
+                    if (data.isLoadingMembers)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          end: AppSpacing.xs,
+                        ),
+                        child: const SizedBox.square(
+                          dimension: 18,
+                          child: ForuiCircularProgress(),
+                        ),
+                      ),
+                    refreshAction,
+                  ],
                 );
-              }),
-              ForuiButton(
-                size: .sm,
-                variant: ForuiButtonVariant.ghost,
-                onPress: data.isLoadingMembers
-                    ? null
-                    : callbacks.onMembersRefresh,
-                child: const Icon(Icons.refresh_rounded, size: 18),
-              ),
-            ],
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: searchField),
+                      SizedBox(width: AppSpacing.sm),
+                      if (data.isLoadingMembers) ...[
+                        const SizedBox.square(
+                          dimension: 18,
+                          child: ForuiCircularProgress(),
+                        ),
+                        SizedBox(width: AppSpacing.xs),
+                      ],
+                      refreshAction,
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.sm),
+                  statusFilters,
+                ],
+              );
+            },
           ),
           if (data.membersOperationMessage != null) ...[
             SizedBox(height: AppSpacing.md),
@@ -409,6 +445,62 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
     );
     reason.dispose();
     return result;
+  }
+}
+
+class _MemberStatusFilters extends StatelessWidget {
+  const _MemberStatusFilters({
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String? selected;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const filters = <({String? value, String label})>[
+      (value: null, label: 'كل العضويات'),
+      (value: 'ACTIVE', label: 'نشطة'),
+      (value: 'SUSPENDED', label: 'معلّقة'),
+      (value: 'INVITED', label: 'مدعوة'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'حالة العضوية',
+          style: AppTypography.labelSmall.copyWith(
+            color: context.colors.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final filter in filters)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: AppSpacing.xs),
+                  child: ForuiButton(
+                    size: .sm,
+                    variant: selected == filter.value
+                        ? ForuiButtonVariant.primary
+                        : ForuiButtonVariant.outline,
+                    onPress: () => onChanged(filter.value),
+                    child: Text(filter.label),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
