@@ -50,22 +50,6 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ForuiButton(
-                variant: ForuiButtonVariant.ghost,
-                onPress: callbacks.onBack,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.arrow_forward_rounded, size: 17),
-                    SizedBox(width: 7),
-                    Text('العودة إلى دليل الشبكات'),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.md),
             _NetworkIdentityHero(
               network: network,
               statusPresentation: data.networkStatusPresentation,
@@ -393,29 +377,33 @@ class _NetworkDossierNavigation extends StatelessWidget {
         border: Border.all(color: colors.outlineVariant),
         boxShadow: AppElevation.level1(context),
       ),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        children: tabs
-            .map((tab) {
-              final selected = data.selectedTab == tab.value;
-              return ForuiButton(
-                size: .sm,
-                variant: selected
-                    ? ForuiButtonVariant.primary
-                    : ForuiButtonVariant.ghost,
-                onPress: () => callbacks.onDetailTabChanged(tab.value),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(tab.icon, size: 16),
-                    SizedBox(width: AppSpacing.xs),
-                    Text(tab.label),
-                  ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var index = 0; index < tabs.length; index++) ...[
+              if (index > 0) SizedBox(width: AppSpacing.xs),
+              IntrinsicWidth(
+                child: ForuiButton(
+                  size: .sm,
+                  variant: data.selectedTab == tabs[index].value
+                      ? ForuiButtonVariant.primary
+                      : ForuiButtonVariant.ghost,
+                  onPress: () => callbacks.onDetailTabChanged(tabs[index].value),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(tabs[index].icon, size: 16),
+                      SizedBox(width: AppSpacing.xs),
+                      Text(tabs[index].label),
+                    ],
+                  ),
                 ),
-              );
-            })
-            .toList(growable: false),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
