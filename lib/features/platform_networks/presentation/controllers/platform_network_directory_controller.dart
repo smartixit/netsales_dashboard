@@ -79,6 +79,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   final RxString search = ''.obs;
   final Rx<TextEditingValue> searchInput = TextEditingValue.empty.obs;
   final TextEditingController searchController = TextEditingController();
+  final ScrollController statusFilterScrollController = ScrollController();
   final RxnString status = RxnString();
   final RxnString nextCursor = RxnString();
   final RxnString previousCursor = RxnString();
@@ -194,6 +195,7 @@ class PlatformNetworkDirectoryController extends GetxController {
         searchInput: searchInput.value,
         searchController: searchController,
         statusFilter: status.value,
+        statusFilterScrollController: statusFilterScrollController,
         currentPageCount: currentPageCount,
         activeOnPage: activeOnPage,
         pendingOnPage: pendingOnPage,
