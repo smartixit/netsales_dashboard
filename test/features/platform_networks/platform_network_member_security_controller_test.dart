@@ -78,6 +78,29 @@ void main() {
     controller.onClose();
   });
 
+  test('does not allow a global account ban for an inactive network user', () async {
+    permissions.updateAccess(
+      roleKey: AppRoles.superAdmin,
+      permissions: const [AppPermissions.authBanUser],
+      isPlatformContext: true,
+    );
+    final repository = _FakeSecurityRepository();
+    final controller = PlatformNetworkMemberSecurityController(
+      ManagePlatformNetworkMemberSecurityUseCase(repository),
+    );
+
+    await controller.load(_member(userStatus: 'INACTIVE'));
+    expect(controller.canBanSelectedUser, isFalse);
+
+    await controller.banSelectedUser(
+      banType: 'PERMANENT',
+      reason: 'Security review',
+    );
+
+    expect(repository.bannedUserId, isNull);
+    controller.onClose();
+  });
+
   test('temporary ban draft requires a future expiry and a valid reason', () {
     permissions.updateAccess(
       roleKey: AppRoles.superAdmin,
@@ -122,7 +145,7 @@ void main() {
   });
 }
 
-PlatformNetworkMemberEntity _member() => const PlatformNetworkMemberEntity(
+PlatformNetworkMemberEntity _member({String userStatus = 'ACTIVE'}) => PlatformNetworkMemberEntity(
   id: 91,
   networkId: 73,
   userId: 420,
@@ -133,7 +156,7 @@ PlatformNetworkMemberEntity _member() => const PlatformNetworkMemberEntity(
   userName: 'Network Member',
   phoneNumber: '777000420',
   email: null,
-  userStatus: 'ACTIVE',
+  userStatus: userStatus,
   roleName: 'مستخدم الشبكة',
   roleKey: 'NETWORK_USER',
   createdAt: '2026-12-03 10:00:00',
