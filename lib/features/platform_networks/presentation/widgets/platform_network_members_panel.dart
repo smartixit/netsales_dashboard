@@ -11,6 +11,8 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
+import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
+import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 
 class PlatformNetworkMembersPanel extends StatelessWidget {
@@ -210,9 +212,21 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
                 child: const Text('إعادة المحاولة'),
               ),
             ),
-          ] else if (data.isLoadingMembers && data.members.isEmpty) ...[
-            SizedBox(height: AppSpacing.xl),
-            const Center(child: ForuiCircularProgress()),
+          ] else if (data.isLoadingMembers) ...[
+            SizedBox(height: AppSpacing.md),
+            const CustomStateView.loading(
+              title: 'جارٍ تحديث أعضاء الشبكة…',
+              subtitle: 'نحدّث العضويات والأدوار وفق معايير البحث الحالية.',
+              presentation: CustomStatePresentation.skeletonOnly,
+              showLoadingSkeleton: true,
+              skeleton: CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 5,
+                cardHeight: 76,
+                hasLeading: true,
+                hasTrailing: true,
+              ),
+            ),
           ] else if (data.members.isEmpty) ...[
             SizedBox(height: AppSpacing.md),
             const ForuiAlert(
@@ -547,13 +561,18 @@ class _MemberRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 21,
-            backgroundColor: colors.primaryContainer,
-            child: Text(
-              member.userName.isEmpty ? '?' : member.userName.substring(0, 1),
-              style: AppTypography.titleSmall.copyWith(
+          ClipOval(
+            child: CustomCachedImage(
+              url: member.userProfileLogo,
+              width: 42,
+              height: 42,
+              fit: BoxFit.cover,
+              fallbackText: member.userName.isEmpty
+                  ? '?'
+                  : member.userName.substring(0, 1),
+              fallbackTextStyle: AppTypography.titleSmall.copyWith(
                 color: colors.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

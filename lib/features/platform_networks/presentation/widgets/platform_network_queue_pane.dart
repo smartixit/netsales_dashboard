@@ -63,7 +63,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
         .where((network) => network.id == selectedNetworkId)
         .toList(growable: false);
     final hasSearch = searchQuery.trim().isNotEmpty;
-    final viewState = isLoading && networks.isEmpty
+    final viewState = isLoading
         ? AppDataGridViewState.loading
         : errorMessage != null && networks.isEmpty
             ? AppDataGridViewState.error
@@ -96,21 +96,6 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 variant: ForuiAlertVariant.destructive,
                 title: const Text('تعذر تحديث قائمة الانتظار'),
                 subtitle: Text(errorMessage!),
-              ),
-            ),
-          if (isLoading && networks.isNotEmpty)
-            Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                0,
-              ),
-              child: const CustomStateView.loading(
-                presentation: CustomStatePresentation.banner,
-                title: 'جارٍ تحديث نتائج البحث من الخادم…',
-                icon: Icons.sync_rounded,
-                showLoadingSkeleton: false,
               ),
             ),
           Expanded(

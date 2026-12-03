@@ -11,6 +11,7 @@ class PlatformNetworkMemberEntity {
     required this.phoneNumber,
     required this.email,
     required this.userStatus,
+    this.userProfileLogo,
     required this.roleName,
     required this.roleKey,
     required this.createdAt,
@@ -27,6 +28,7 @@ class PlatformNetworkMemberEntity {
   final String phoneNumber;
   final String? email;
   final String userStatus;
+  final String? userProfileLogo;
   final String roleName;
   final String roleKey;
   final String? createdAt;

@@ -65,7 +65,6 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
     final gridHeight = (MediaQuery.sizeOf(context).height * 0.58)
         .clamp(460.0, 700.0)
         .toDouble();
-    final showGridRefreshState = data.isLoading && !data.isEmpty;
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -114,23 +113,8 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (showGridRefreshState)
-                    Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        AppSpacing.md,
-                        AppSpacing.sm,
-                        AppSpacing.md,
-                        0,
-                      ),
-                      child: const CustomStateView.loading(
-                        presentation: CustomStatePresentation.banner,
-                        title: 'جارٍ تحديث نتائج الدليل وفق معايير البحث والحالة…',
-                        icon: Icons.sync_rounded,
-                        showLoadingSkeleton: false,
-                      ),
-                    ),
                   SizedBox(
-                    height: gridHeight - (showGridRefreshState ? 48 : 0),
+                    height: gridHeight,
                     child: AppDataGrid<PlatformNetworkDirectoryEntity>(
                       source: data.gridSource,
                       headerActions: [
@@ -140,7 +124,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                         ),
                       ],
                       onColumnsReordered: callbacks.onColumnsReordered,
-                      viewState: data.isLoading && data.isEmpty
+                      viewState: data.isLoading
                           ? AppDataGridViewState.loading
                           : data.errorMessage != null && data.isEmpty
                               ? AppDataGridViewState.error
