@@ -43,6 +43,7 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   final Rx<PlatformNetworkDirectorySection> section =
       PlatformNetworkDirectorySection.directory.obs;
+  final RxBool isTrashView = false.obs;
   final Rx<PlatformNetworkDetailTab> tab =
       PlatformNetworkDetailTab.overview.obs;
   final RxList<PlatformNetworkDirectoryEntity> networks =
@@ -112,6 +113,7 @@ class PlatformNetworkDirectoryController extends GetxController {
       _permissionService.canPlatform(AppPermissions.networksPlatformDelete);
   bool get canRestoreNetwork =>
       _permissionService.canPlatform(AppPermissions.networksPlatformRestore);
+  bool get canViewTrash => canViewNetworks && canRestoreNetwork;
   bool get canViewNetworkMembers =>
       _permissionService.canPlatform(AppPermissions.networkMembersPlatformView);
   bool get canAddNetworkMembers =>
@@ -180,6 +182,9 @@ class PlatformNetworkDirectoryController extends GetxController {
   PlatformNetworkDirectoryViewData get viewData =>
       PlatformNetworkDirectoryViewData(
         section: section.value,
+        isTrashView: isTrashView.value,
+        canViewTrash: canViewTrash,
+        canRestoreNetwork: canRestoreNetwork,
         selectedTab: tab.value,
         selectedNetwork: selectedNetwork.value,
         networkStatusPresentation: _selectedNetworkStatusPresentation,
@@ -248,6 +253,9 @@ class PlatformNetworkDirectoryController extends GetxController {
         onNetworkCellTap: handleNetworkCellTap,
         onOpenNetwork: (network) => unawaited(openNetwork(network)),
         onBack: backToDirectory,
+        onOpenTrash: openTrash,
+        onExitTrash: exitTrash,
+        onRestoreNetwork: (network) => unawaited(restoreNetwork(network)),
         onDetailTabChanged: (value) => unawaited(selectTab(value)),
         onRetryRelationships: () => unawaited(loadRelationships()),
         onRetryAgreements: () => unawaited(loadAgreements()),
@@ -285,6 +293,7 @@ class PlatformNetworkDirectoryController extends GetxController {
       PlatformNetworkDirectoryGridSource();
 
   Future<void> loadNetworks({String? cursor}) async {
+    if (isTrashView.value) return loadTrashedNetworks(cursor: cursor);
     if (!canViewNetworks || isClosed) return;
     if (cursor == null) {
       nextCursor.value = null;
@@ -321,7 +330,79 @@ class PlatformNetworkDirectoryController extends GetxController {
 
   Future<void> refresh() async {
     if (isLoading.value || isClosed) return;
-    await loadNetworks(cursor: _currentCursor);
+    if (isTrashView.value) {
+      await loadTrashedNetworks(cursor: _currentCursor);
+    } else {
+      await loadNetworks(cursor: _currentCursor);
+    }
+  }
+
+  void openTrash() {
+    if (!canViewTrash || isLoading.value) return;
+    isTrashView.value = true;
+    status.value = null;
+    _currentCursor = null;
+    _requestGeneration++;
+    unawaited(loadTrashedNetworks());
+  }
+
+  void exitTrash() {
+    if (!isTrashView.value) return;
+    isTrashView.value = false;
+    _currentCursor = null;
+    _requestGeneration++;
+    unawaited(loadNetworks());
+  }
+
+  Future<void> loadTrashedNetworks({String? cursor}) async {
+    final useCase = _manageNetwork;
+    if (!canViewTrash || useCase == null || isClosed) return;
+    if (cursor == null) {
+      nextCursor.value = null;
+      previousCursor.value = null;
+    }
+    final generation = ++_requestGeneration;
+    isLoading.value = true;
+    errorMessage.value = null;
+    try {
+      final page = await useCase.getTrashedNetworks(
+        cursor: cursor,
+        search: search.value.trim().isEmpty ? null : search.value.trim(),
+      );
+      if (isClosed || generation != _requestGeneration || !isTrashView.value) {
+        return;
+      }
+      networks.assignAll(page.items);
+      gridSource.replaceRows(page.items);
+      nextCursor.value = page.nextCursor;
+      previousCursor.value = page.previousCursor;
+      _currentCursor = cursor;
+    } catch (error) {
+      if (!isClosed && generation == _requestGeneration) {
+        errorMessage.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل سلة الشبكات المحذوفة.',
+        );
+      }
+    } finally {
+      if (!isClosed && generation == _requestGeneration) {
+        isLoading.value = false;
+      }
+    }
+  }
+
+  Future<void> restoreNetwork(PlatformNetworkDirectoryEntity network) async {
+    final useCase = _manageNetwork;
+    if (useCase == null || !canRestoreNetwork || isProcessingManagement.value) {
+      return;
+    }
+    await _runManagementOperation(() async {
+      final result = await useCase.restoreNetwork(network.id);
+      networks.removeWhere((item) => item.id == network.id);
+      gridSource.replaceRows(networks);
+      membersOperationMessage.value = result.message;
+      await loadTrashedNetworks(cursor: _currentCursor);
+    });
   }
 
   void clearFilters() {
