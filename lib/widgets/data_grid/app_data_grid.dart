@@ -129,7 +129,8 @@ class AppDataGrid<T> extends StatelessWidget {
   );
 
   Widget _buildGrid(BuildContext context) {
-    final isCursorBased = pagination.mode == AppDataGridPaginationMode.cursorBased;
+    final isCursorBased =
+        pagination.mode == AppDataGridPaginationMode.cursorBased;
     final isRemoteData =
         features.dataMode == AppDataGridDataMode.remote || isCursorBased;
     final selectedGridRows = source.rows
@@ -235,7 +236,8 @@ class AppDataGrid<T> extends StatelessWidget {
                                 page - 1,
                               )
                               .then<void>((changed) {
-                                if (changed) pagination.onPageChanged?.call(page);
+                                if (changed)
+                                  pagination.onPageChanged?.call(page);
                               }),
                         );
                       }
@@ -275,7 +277,7 @@ class AppDataGrid<T> extends StatelessWidget {
               itemCount: 6,
               maxColumns: 2,
               minItemWidth: 180,
-              cardHeight: 116,
+              cardHeight: 50,
             ),
           ),
         );
@@ -333,7 +335,9 @@ class AppDataGrid<T> extends StatelessWidget {
             .map((column) => column.toGridColumn(context))
             .toList();
         return ClipRRect(
-          key: ValueKey('data-grid-desktop-${source.columnLayoutVersion.value}'),
+          key: ValueKey(
+            'data-grid-desktop-${source.columnLayoutVersion.value}',
+          ),
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: NetSalesDataGridThemeAdapter.wrap(
             context: context,
