@@ -9,6 +9,11 @@ import 'package:netsales_dashboard/features/platform_networks/domain/usecases/ge
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_relationships_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_directory_controller.dart';
+import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_management_remote_data_source.dart';
+import 'package:netsales_dashboard/features/platform_networks/data/datasources/platform_network_management_remote_data_source_impl.dart';
+import 'package:netsales_dashboard/features/platform_networks/data/repositories/platform_network_management_repository_impl.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_management_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/usecases/manage_platform_network_use_case.dart';
 
 class PlatformNetworkDirectoryBinding extends Bindings {
   @override
@@ -31,8 +36,18 @@ class PlatformNetworkDirectoryBinding extends Bindings {
     registerLazyIfAbsent<GetPlatformNetworkEventsUseCase>(
       () => GetPlatformNetworkEventsUseCase(Get.find()),
     );
+    registerLazyIfAbsent<PlatformNetworkManagementRemoteDataSource>(
+      () => const PlatformNetworkManagementRemoteDataSourceImpl(),
+    );
+    registerLazyIfAbsent<PlatformNetworkManagementRepository>(
+      () => PlatformNetworkManagementRepositoryImpl(Get.find()),
+    );
+    registerLazyIfAbsent<ManagePlatformNetworkUseCase>(
+      () => ManagePlatformNetworkUseCase(Get.find()),
+    );
     registerLazyIfAbsent<PlatformNetworkDirectoryController>(
       () => PlatformNetworkDirectoryController(
+        Get.find(),
         Get.find(),
         Get.find(),
         Get.find(),
