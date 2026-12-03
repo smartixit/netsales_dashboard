@@ -45,7 +45,7 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onRemoveMember,
   });
 
-  final ValueChanged<TextEditingValue> onSearchChanged;
+  final ValueChanged<String> onSearchChanged;
   final ValueChanged<String?> onStatusChanged;
   final VoidCallback onClearFilters;
   final Future<void> Function() onRefresh;
