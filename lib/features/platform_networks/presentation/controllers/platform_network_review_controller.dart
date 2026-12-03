@@ -268,6 +268,7 @@ class PlatformNetworkReviewController extends GetxController {
     _searchWorker.dispose();
     rejectionReasonController.dispose();
     searchController.dispose();
+    gridSource.disposeColumnLayoutNotifier();
     super.onClose();
   }
 }
