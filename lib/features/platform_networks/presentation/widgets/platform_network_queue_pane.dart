@@ -116,25 +116,14 @@ class PlatformNetworkQueuePane extends StatelessWidget {
           Expanded(
             child: AppDataGrid<PlatformNetworkReviewEntity>(
               source: source,
-              title: 'قائمة انتظار المراجعة',
-              subtitle:
-                  'الطلبات التي ما زالت بانتظار قرار المنصة؛ اختر صفاً لفتح ملف القرار.',
-              searchController: searchController,
-              searchHint: 'ابحث باسم الشبكة أو المالك أو رقم التواصل…',
-              onSearchChanged: onSearchChanged,
-              onClearSearch: () => onSearchChanged(''),
               headerActions: [
-                AppDataGridColumnChooser<PlatformNetworkReviewEntity>(
-                  columns: source.columns
-                      .where((column) => column.name != 'network')
-                      .toList(growable: false),
-                  onVisibilityChanged: onToggleColumnVisibility,
-                ),
-                CustomButton.icon(
-                  icon: Icons.refresh_rounded,
-                  tooltip: 'تحديث قائمة الانتظار',
-                  size: AppButtonSize.small,
-                  onPressed: isLoading ? null : onRefresh,
+                _PlatformNetworkQueueToolbar(
+                  searchController: searchController,
+                  source: source,
+                  isLoading: isLoading,
+                  onSearchChanged: onSearchChanged,
+                  onToggleColumnVisibility: onToggleColumnVisibility,
+                  onRefresh: onRefresh,
                 ),
               ],
               onColumnsReordered: onColumnsReordered,
@@ -324,3 +313,149 @@ class _QueueNetworkTile extends StatelessWidget {
     );
   }
 }
+
+class _PlatformNetworkQueueToolbar extends StatelessWidget {
+  const _PlatformNetworkQueueToolbar({
+    required this.searchController,
+    required this.source,
+    required this.isLoading,
+    required this.onSearchChanged,
+    required this.onToggleColumnVisibility,
+    required this.onRefresh,
+  });
+
+  final TextEditingController searchController;
+  final NetSalesDataGridSource<PlatformNetworkReviewEntity> source;
+  final bool isLoading;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onToggleColumnVisibility;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+
+        return Container(
+          width: width,
+          padding: EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [colors.surfaceContainerLow, colors.surface],
+            ),
+            borderRadius: AppRadius.xlRadius,
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.85),
+            ),
+            boxShadow: AppElevation.level1(context),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.10),
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    child: Icon(
+                      Icons.fact_check_outlined,
+                      size: 17,
+                      color: colors.primary,
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'قائمة انتظار المراجعة',
+                          style: AppTypography.labelLarge.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          'اختر طلبًا لفتح ملفه واتخاذ قرار المنصة',
+                          style: AppTypography.caption.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AppDataGridColumnChooser<PlatformNetworkReviewEntity>(
+                    columns: source.columns
+                        .where((column) => column.name != 'network')
+                        .toList(growable: false),
+                    onVisibilityChanged: onToggleColumnVisibility,
+                  ),
+                  CustomButton.icon(
+                    icon: Icons.refresh_rounded,
+                    tooltip: 'تحديث قائمة الانتظار',
+                    size: AppButtonSize.small,
+                    onPressed: isLoading ? null : onRefresh,
+                  ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.sm),
+              Container(
+                height: 46,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.xs,
+                  0,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLowest,
+                  borderRadius: AppRadius.lgRadius,
+                  border: Border.all(color: colors.outlineVariant),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                    SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ForuiTextFormField(
+                        control: ForuiTextFieldControl.lifted(
+                          value: searchController.value,
+                          onChange: (value) => onSearchChanged(value.text),
+                        ),
+                        hint: 'اسم الشبكة أو المالك أو رقم التواصل',
+                      ),
+                    ),
+                    if (searchController.text.isNotEmpty)
+                      CustomButton.icon(
+                        icon: Icons.close_rounded,
+                        tooltip: 'مسح البحث',
+                        size: AppButtonSize.small,
+                        onPressed: () => onSearchChanged(''),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
