@@ -80,6 +80,7 @@ class PlatformNetworkDirectoryController extends GetxController {
   final Rx<TextEditingValue> searchInput = TextEditingValue.empty.obs;
   final TextEditingController searchController = TextEditingController();
   final ScrollController statusFilterScrollController = ScrollController();
+  final ScrollController membersStatusScrollController = ScrollController();
   final RxnString status = RxnString();
   final RxnString nextCursor = RxnString();
   final RxnString previousCursor = RxnString();
@@ -196,6 +197,7 @@ class PlatformNetworkDirectoryController extends GetxController {
         searchController: searchController,
         statusFilter: status.value,
         statusFilterScrollController: statusFilterScrollController,
+        membersStatusScrollController: membersStatusScrollController,
         currentPageCount: currentPageCount,
         activeOnPage: activeOnPage,
         pendingOnPage: pendingOnPage,
@@ -1057,6 +1059,7 @@ class PlatformNetworkDirectoryController extends GetxController {
     searchController.dispose();
     gridSource.disposeColumnLayoutNotifier();
     statusFilterScrollController.dispose();
+    membersStatusScrollController.dispose();
     super.onClose();
   }
 }
