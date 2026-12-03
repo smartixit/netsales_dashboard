@@ -19,18 +19,21 @@ import 'package:netsales_dashboard/features/platform_networks/presentation/model
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_relationship_history.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_members_panel.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/controllers/platform_network_member_security_controller.dart';
 
 class PlatformNetworkDetailsContent extends StatelessWidget {
   const PlatformNetworkDetailsContent({
     required this.data,
     required this.callbacks,
     required this.network,
+    required this.memberSecurityController,
     super.key,
   });
 
   final PlatformNetworkDirectoryViewData data;
   final PlatformNetworkDirectoryCallbacks callbacks;
   final PlatformNetworkDirectoryEntity network;
+  final PlatformNetworkMemberSecurityController memberSecurityController;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +142,11 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
               _NetworkRelationshipsPanel(data: data, callbacks: callbacks),
             if (data.selectedTab == PlatformNetworkDetailTab.members &&
                 data.canViewNetworkMembers)
-              PlatformNetworkMembersPanel(data: data, callbacks: callbacks),
+              PlatformNetworkMembersPanel(
+                data: data,
+                callbacks: callbacks,
+                securityController: memberSecurityController,
+              ),
             if ((data.selectedTab == PlatformNetworkDetailTab.agreements ||
                     data.selectedTab == PlatformNetworkDetailTab.events) &&
                 data.selectedRelationship != null)
