@@ -13,12 +13,16 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
     required this.network,
     required this.availableStatuses,
     required this.onStatusChanged,
+    this.showStatusBadge = true,
+    this.triggerLabel = 'تغيير الحالة',
     super.key,
   });
 
   final PlatformNetworkDirectoryEntity network;
   final List<NetworkStatus> availableStatuses;
   final void Function(NetworkStatus status, String reason) onStatusChanged;
+  final bool showStatusBadge;
+  final String triggerLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,9 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
       isCompact: true,
       showDot: true,
     );
-    if (availableStatuses.isEmpty) return badge;
+    if (availableStatuses.isEmpty) {
+      return showStatusBadge ? badge : const SizedBox.shrink();
+    }
 
     return ForuiPopoverMenu(
       style: const .delta(),
@@ -56,7 +62,13 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            badge,
+            if (showStatusBadge)
+              badge
+            else ...[
+              const Icon(Icons.swap_horiz_rounded, size: 15),
+              const SizedBox(width: 5),
+              Text(triggerLabel),
+            ],
             const SizedBox(width: 5),
             const Icon(Icons.expand_more_rounded, size: 16),
           ],
