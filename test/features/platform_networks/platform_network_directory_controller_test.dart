@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
@@ -146,6 +149,56 @@ void main() {
             .visible,
         isTrue,
       );
+
+      controller.onClose();
+    });
+
+    test('does not open the network when the direct-management cell is tapped', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+      final network = _network(81, 'شبكة الإجراءات');
+      controller.gridSource.replaceRows([network]);
+
+      controller.handleNetworkCellTap(
+        DataGridCellTapDetails(
+          rowColumnIndex: RowColumnIndex(1, 6),
+          column: GridColumn(
+            columnName: 'actions',
+            label: const SizedBox.shrink(),
+          ),
+          globalPosition: Offset.zero,
+          localPosition: Offset.zero,
+          kind: PointerDeviceKind.mouse,
+        ),
+      );
+
+      expect(controller.selectedNetwork.value, isNull);
+
+      controller.onClose();
+    });
+
+    test('continues to open a network when a business cell is tapped', () {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+      final network = _network(82, 'شبكة التفاصيل');
+      controller.gridSource.replaceRows([network]);
+
+      controller.handleNetworkCellTap(
+        DataGridCellTapDetails(
+          rowColumnIndex: RowColumnIndex(1, 0),
+          column: GridColumn(
+            columnName: 'network',
+            label: const SizedBox.shrink(),
+          ),
+          globalPosition: Offset.zero,
+          localPosition: Offset.zero,
+          kind: PointerDeviceKind.mouse,
+        ),
+      );
+
+      expect(controller.selectedNetwork.value?.id, network.id);
 
       controller.onClose();
     });
