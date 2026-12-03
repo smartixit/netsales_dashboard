@@ -244,7 +244,7 @@ class _SecurityDialogHeader extends StatelessWidget {
               onPressed: controller.isLoading.value ||
                       controller.isProcessing.value
                   ? null
-                  : controller.refresh,
+                  : controller.reloadSecurityProfile,
             ),
           SizedBox(width: AppSpacing.xs),
           CustomButton.icon(
