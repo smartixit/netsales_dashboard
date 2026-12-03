@@ -13,6 +13,7 @@ import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_features.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagination.dart';
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
+import 'package:netsales_dashboard/widgets/data_grid/widgets/app_data_grid_column_chooser.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/feedback/custom_state_view.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
@@ -25,6 +26,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
     required this.searchQuery,
     required this.searchController,
     required this.onSearchChanged,
+    required this.onToggleColumnVisibility,
+    required this.onColumnsReordered,
     required this.isLoading,
     required this.errorMessage,
     required this.nextCursor,
@@ -42,6 +45,8 @@ class PlatformNetworkQueuePane extends StatelessWidget {
   final String searchQuery;
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onToggleColumnVisibility;
+  final VoidCallback onColumnsReordered;
   final bool isLoading;
   final String? errorMessage;
   final String? nextCursor;
@@ -119,6 +124,10 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               onSearchChanged: onSearchChanged,
               onClearSearch: () => onSearchChanged(''),
               headerActions: [
+                AppDataGridColumnChooser<PlatformNetworkReviewEntity>(
+                  columns: source.columns,
+                  onVisibilityChanged: onToggleColumnVisibility,
+                ),
                 CustomButton.icon(
                   icon: Icons.refresh_rounded,
                   tooltip: 'تحديث قائمة الانتظار',
@@ -126,6 +135,7 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                   onPressed: isLoading ? null : onRefresh,
                 ),
               ],
+              onColumnsReordered: onColumnsReordered,
               viewState: viewState,
               errorTitle: 'تعذر تحميل قائمة الانتظار',
               errorMessage: errorMessage ?? 'تعذر تحميل طلبات الشبكات.',
@@ -139,13 +149,13 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               features: const AppDataGridFeatures(
                 dataMode: AppDataGridDataMode.local,
                 allowSorting: true,
-                allowMultiColumnSorting: false,
+                allowMultiColumnSorting: true,
                 allowTriStateSorting: true,
                 allowFiltering: true,
                 allowSelection: true,
                 allowMultiSelection: false,
                 allowColumnResizing: true,
-                allowColumnDragging: false,
+                allowColumnDragging: true,
                 allowEditing: false,
                 allowGrouping: false,
                 allowPullToRefresh: false,
@@ -153,7 +163,9 @@ class PlatformNetworkQueuePane extends StatelessWidget {
                 highlightRowOnHover: true,
                 rowHeight: 70,
                 headerRowHeight: 50,
-                showSortNumbers: false,
+                showSortNumbers: true,
+                showColumnHeaderIconOnHover: false,
+                isScrollbarAlwaysShown: true,
               ),
               selectedItems: selectedItems,
               selectedCount: selectedItems.length,
