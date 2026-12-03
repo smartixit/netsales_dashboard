@@ -19,7 +19,7 @@ class ChartsTheme extends ThemeExtension<ChartsTheme> {
     this.cardRadius = 16,
     this.cardPadding = 18,
     this.cardElevation = const <BoxShadow>[],
-    this.axisLabelSize = 12,
+    this.axisLabelSize = 11,
     this.titleSize = 15,
     this.success = const Color(0xFF2E9D70),
     this.warning = const Color(0xFFE6A23C),

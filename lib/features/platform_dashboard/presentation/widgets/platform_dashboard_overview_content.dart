@@ -3,15 +3,13 @@ import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/charts/charting.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/domain/entities/platform_dashboard_overview_entity.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_attention_view_data.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_period_option.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_trend_metric.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_activity_section.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_attention_section.dart';
-import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_control_bar.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_distribution_section.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_metric_group.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_trend_chart.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_metric_view_data.dart';
 import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 
 class PlatformDashboardOverviewContent extends StatelessWidget {
@@ -28,16 +26,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.onPeriodChanged,
     required this.onRefresh,
     required this.activitySource,
-    required this.activityTotalCount,
-    required this.activityModuleCount,
-    required this.activitySearchController,
-    required this.activitySearchQuery,
-    required this.onActivitySearchChanged,
-    required this.onClearActivitySearch,
-    required this.selectedActivity,
-    required this.onActivitySelected,
-    required this.onClearActivitySelection,
     required this.canReviewNetworks,
+    required this.pendingNetworkCount,
     required this.onOpenNetworkReview,
     required this.trendChartDefinition,
     required this.trendChartController,
@@ -52,21 +42,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     required this.onShareTrendCsv,
     required this.chartExportMessage,
     required this.chartExportError,
-    required this.availableTrendMetrics,
-    required this.selectedTrendMetric,
-    required this.onTrendMetricChanged,
-    required this.latestTrendPoint,
-    required this.peakTrendPoint,
-    required this.selectedTrendPoint,
-    required this.onTrendPointTap,
-    required this.onClearSelectedTrendPoint,
     required this.distributionDefinition,
     required this.distributionChartController,
     required this.showDistributionDataTable,
     required this.onToggleDistributionDataTable,
-    required this.selectedDistributionPoint,
-    required this.onDistributionPointTap,
-    required this.onClearSelectedDistributionPoint,
   });
 
   final PlatformDashboardOverviewEntity? overview;
@@ -80,16 +59,8 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final ValueChanged<PlatformDashboardPeriod> onPeriodChanged;
   final VoidCallback onRefresh;
   final NetSalesDataGridSource<PlatformRecentActivityEntity> activitySource;
-  final int activityTotalCount;
-  final int activityModuleCount;
-  final TextEditingController activitySearchController;
-  final String activitySearchQuery;
-  final ValueChanged<String> onActivitySearchChanged;
-  final VoidCallback onClearActivitySearch;
-  final PlatformRecentActivityEntity? selectedActivity;
-  final ValueChanged<PlatformRecentActivityEntity> onActivitySelected;
-  final VoidCallback onClearActivitySelection;
   final bool canReviewNetworks;
+  final int pendingNetworkCount;
   final VoidCallback onOpenNetworkReview;
   final ChartDefinition trendChartDefinition;
   final ChartController trendChartController;
@@ -104,21 +75,10 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
   final VoidCallback? onShareTrendCsv;
   final String? chartExportMessage;
   final String? chartExportError;
-  final List<PlatformDashboardTrendMetric> availableTrendMetrics;
-  final PlatformDashboardTrendMetric selectedTrendMetric;
-  final ValueChanged<PlatformDashboardTrendMetric> onTrendMetricChanged;
-  final PlatformTrendPointEntity? latestTrendPoint;
-  final PlatformTrendPointEntity? peakTrendPoint;
-  final ChartPointInteraction? selectedTrendPoint;
-  final ValueChanged<ChartPointInteraction> onTrendPointTap;
-  final VoidCallback onClearSelectedTrendPoint;
   final ChartDefinition distributionDefinition;
   final ChartController distributionChartController;
   final bool showDistributionDataTable;
   final VoidCallback onToggleDistributionDataTable;
-  final ChartPointInteraction? selectedDistributionPoint;
-  final ValueChanged<ChartPointInteraction> onDistributionPointTap;
-  final VoidCallback onClearSelectedDistributionPoint;
 
   @override
   Widget build(BuildContext context) {
@@ -132,15 +92,40 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PlatformDashboardControlBar(
-          periodOptions: periodOptions,
-          selectedPeriod: selectedPeriod,
-          generatedAt: overview!.generatedAt,
-          periodStart: overview!.period.from,
-          periodEnd: overview!.period.to,
-          isRefreshing: isRefreshing,
-          onPeriodChanged: onPeriodChanged,
-          onRefresh: onRefresh,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (canReviewNetworks)
+              ForuiButton(
+                variant: ForuiButtonVariant.primary,
+                onPress: onOpenNetworkReview,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('مراجعة طلبات الشبكات'),
+                    if (pendingNetworkCount > 0) ...[
+                      const SizedBox(width: 8),
+                      ForuiBadge(
+                        variant: ForuiBadgeVariant.secondary,
+                        child: Text(pendingNetworkCount.toString()),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ...periodOptions.map(
+              (option) => ForuiButton(
+                variant: selectedPeriod == option.period
+                    ? ForuiButtonVariant.primary
+                    : ForuiButtonVariant.outline,
+                onPress: () => onPeriodChanged(option.period),
+                child: Text(option.label),
+              ),
+            ),
+          ],
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
@@ -154,12 +139,6 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           const SizedBox(height: 12),
           const ForuiProgress(),
         ],
-        const SizedBox(height: 18),
-        PlatformDashboardAttentionSection(
-          groups: attention,
-          canReviewNetworks: canReviewNetworks,
-          onOpenNetworkReview: onOpenNetworkReview,
-        ),
         if (entityMetrics.isNotEmpty) ...[
           const SizedBox(height: 22),
           PlatformDashboardMetricGroup(
@@ -181,7 +160,7 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
             subtitle: Text('لم يُرجع الخادم مؤشرات ضمن صلاحيات حسابك.'),
           ),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         PlatformDashboardTrendChart(
           definition: trendChartDefinition,
           chartController: trendChartController,
@@ -196,40 +175,63 @@ class PlatformDashboardOverviewContent extends StatelessWidget {
           onShareCsv: onShareTrendCsv,
           exportMessage: chartExportMessage,
           exportError: chartExportError,
-          availableMetrics: availableTrendMetrics,
-          selectedMetric: selectedTrendMetric,
-          onMetricChanged: onTrendMetricChanged,
-          latestPoint: latestTrendPoint,
-          peakPoint: peakTrendPoint,
-          selectedPoint: selectedTrendPoint,
-          onPointTap: onTrendPointTap,
-          onClearSelectedPoint: onClearSelectedTrendPoint,
         ),
-        if (distributionDefinition.hasData) ...[
-          const SizedBox(height: 24),
-          PlatformDashboardDistributionSection(
-            definition: distributionDefinition,
-            chartController: distributionChartController,
-            showDataTable: showDistributionDataTable,
-            onToggleDataTable: onToggleDistributionDataTable,
-            selectedPoint: selectedDistributionPoint,
-            onPointTap: onDistributionPointTap,
-            onClearSelectedPoint: onClearSelectedDistributionPoint,
+        if (distributionDefinition.hasData || attention.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (!distributionDefinition.hasData) {
+                return PlatformDashboardAttentionSection(groups: attention);
+              }
+              if (attention.isEmpty) {
+                return PlatformDashboardDistributionSection(
+                  definition: distributionDefinition,
+                  chartController: distributionChartController,
+                  showDataTable: showDistributionDataTable,
+                  onToggleDataTable: onToggleDistributionDataTable,
+                );
+              }
+              if (constraints.maxWidth < 960) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PlatformDashboardAttentionSection(groups: attention),
+                    const SizedBox(height: 16),
+                    PlatformDashboardDistributionSection(
+                      definition: distributionDefinition,
+                      chartController: distributionChartController,
+                      showDataTable: showDistributionDataTable,
+                      onToggleDataTable: onToggleDistributionDataTable,
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: PlatformDashboardAttentionSection(groups: attention),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 5,
+                    child: PlatformDashboardDistributionSection(
+                      definition: distributionDefinition,
+                      chartController: distributionChartController,
+                      showDataTable: showDistributionDataTable,
+                      onToggleDataTable: onToggleDistributionDataTable,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         PlatformDashboardActivitySection(
           source: activitySource,
           isEmpty: overview!.recentActivity.isEmpty,
-          totalCount: activityTotalCount,
-          moduleCount: activityModuleCount,
-          searchController: activitySearchController,
-          searchQuery: activitySearchQuery,
-          onSearchChanged: onActivitySearchChanged,
-          onClearSearch: onClearActivitySearch,
-          selectedActivity: selectedActivity,
-          onActivitySelected: onActivitySelected,
-          onClearSelection: onClearActivitySelection,
         ),
       ],
     );

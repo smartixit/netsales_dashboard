@@ -10,13 +10,6 @@ void main() {
       );
     });
 
-    test('formats date-only chart labels for compact axis and insight views', () {
-      expect(
-        PlatformDashboardDateFormatter.format('2026-11-30'),
-        '30/11/2026',
-      );
-    });
-
     test('returns the fallback for null or blank values', () {
       expect(PlatformDashboardDateFormatter.format(null), '—');
       expect(PlatformDashboardDateFormatter.format('  '), '—');

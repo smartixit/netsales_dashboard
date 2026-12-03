@@ -130,126 +130,123 @@ class AppDataGrid<T> extends StatelessWidget {
           return item != null && selectedItems.contains(item);
         })
         .toList(growable: false);
-    return Material(
-      type: MaterialType.transparency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (title != null ||
-              subtitle != null ||
-              searchController != null ||
-              headerActions.isNotEmpty ||
-              source.items.isNotEmpty ||
-              (!AppBreakpoints.isMobile(context) &&
-                  exportController != null &&
-                  viewState == AppDataGridViewState.success))
-            _GridToolbar(
-              title: title,
-              subtitle: subtitle,
-              searchController: searchController,
-              searchHint: searchHint,
-              onSearchChanged: onSearchChanged,
-              onClearSearch: onClearSearch,
-              actions: headerActions,
-              exportController:
-                  !AppBreakpoints.isMobile(context) &&
-                      viewState == AppDataGridViewState.success &&
-                      source.items.isNotEmpty
-                  ? exportController
-                  : null,
-              exportFileName: exportFileName,
-              itemCount: source.items.length,
-              selectedCount: selectedCount,
-              selectedRows: selectedGridRows,
-              isRemote: features.dataMode == AppDataGridDataMode.remote,
-            ),
-          Expanded(child: _buildBody(context)),
-          if (viewState == AppDataGridViewState.success && pagination.isEnabled)
-            if (pagination.mode == AppDataGridPaginationMode.pageBased &&
-                pagination.delegate != null &&
-                !AppBreakpoints.isMobile(context))
-              SfDataPagerTheme(
-                data: SfDataPagerThemeData(
-                  backgroundColor: context.colors.surfaceContainerHigh,
-                  itemColor: context.colors.surfaceContainerLowest,
-                  itemTextStyle: AppTypography.labelMedium.copyWith(
-                    color: context.colors.onSurface,
-                  ),
-                  selectedItemColor: context.colors.primary,
-                  selectedItemTextStyle: AppTypography.labelMedium.copyWith(
-                    color: context.colors.onPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  disabledItemColor: context.colors.surfaceContainerLow,
-                  disabledItemTextStyle: AppTypography.labelMedium.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                  itemBorderColor: context.colors.outlineVariant,
-                  itemBorderWidth: 0.6,
-                  itemBorderRadius: BorderRadius.circular(AppRadius.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null ||
+            subtitle != null ||
+            searchController != null ||
+            headerActions.isNotEmpty ||
+            source.items.isNotEmpty ||
+            (!AppBreakpoints.isMobile(context) &&
+                exportController != null &&
+                viewState == AppDataGridViewState.success))
+          _GridToolbar(
+            title: title,
+            subtitle: subtitle,
+            searchController: searchController,
+            searchHint: searchHint,
+            onSearchChanged: onSearchChanged,
+            onClearSearch: onClearSearch,
+            actions: headerActions,
+            exportController:
+                !AppBreakpoints.isMobile(context) &&
+                    viewState == AppDataGridViewState.success &&
+                    source.items.isNotEmpty
+                ? exportController
+                : null,
+            exportFileName: exportFileName,
+            itemCount: source.items.length,
+            selectedCount: selectedCount,
+            selectedRows: selectedGridRows,
+            isRemote: features.dataMode == AppDataGridDataMode.remote,
+          ),
+        Expanded(child: _buildBody(context)),
+        if (viewState == AppDataGridViewState.success && pagination.isEnabled)
+          if (pagination.mode == AppDataGridPaginationMode.pageBased &&
+              pagination.delegate != null &&
+              !AppBreakpoints.isMobile(context))
+            SfDataPagerTheme(
+              data: SfDataPagerThemeData(
+                backgroundColor: context.colors.surfaceContainerHigh,
+                itemColor: context.colors.surfaceContainerLowest,
+                itemTextStyle: AppTypography.labelMedium.copyWith(
+                  color: context.colors.onSurface,
                 ),
-                child: SfDataPager(
-                  key: ValueKey('data-grid-pager-${pagination.currentPage}'),
-                  delegate: pagination.delegate!,
-                  pageCount: pagination.totalPages.toDouble(),
-                  initialPageIndex: pagination.currentPage - 1,
-                  direction: Axis.horizontal,
-                  pageItemBuilder: (itemName) {
-                    final label = switch (itemName) {
-                      'First' => 'الأولى',
-                      'Previous' => 'السابق',
-                      'Next' => 'التالي',
-                      'Last' => 'الأخيرة',
-                      _ => itemName,
-                    };
-                    return Center(
-                      child: Text(
-                        label,
-                        style: AppTypography.labelMedium.copyWith(
-                          color: context.colors.onSurface,
-                        ),
-                      ),
-                    );
-                  },
-                  onPageNavigationStart: pagination.onPageNavigationStart,
-                  onPageNavigationEnd: pagination.onPageNavigationEnd,
+                selectedItemColor: context.colors.primary,
+                selectedItemTextStyle: AppTypography.labelMedium.copyWith(
+                  color: context.colors.onPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
-              )
-            else
-              _GridPaginationBar(
-                pagination: pagination,
-                onPageChanged: features.dataMode == AppDataGridDataMode.remote
-                    ? (page) {
-                        unawaited(
-                          source
-                              .handlePageChange(
-                                pagination.currentPage - 1,
-                                page - 1,
-                              )
-                              .then<void>((changed) {
-                                if (changed) pagination.onPageChanged?.call(page);
-                              }),
-                        );
-                      }
-                    : pagination.onPageChanged,
-              ),
-          if (viewState == AppDataGridViewState.success &&
-              features.dataMode == AppDataGridDataMode.remote)
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: AppSpacing.md,
-                end: AppSpacing.md,
-                bottom: AppSpacing.xs,
-              ),
-              child: Text(
-                'يتم تطبيق الفرز والتصفية على الخادم لضمان صحة نتائج الصفحات.',
-                style: AppTypography.caption.copyWith(
+                disabledItemColor: context.colors.surfaceContainerLow,
+                disabledItemTextStyle: AppTypography.labelMedium.copyWith(
                   color: context.colors.onSurfaceVariant,
                 ),
+                itemBorderColor: context.colors.outlineVariant,
+                itemBorderWidth: 0.6,
+                itemBorderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: SfDataPager(
+                key: ValueKey('data-grid-pager-${pagination.currentPage}'),
+                delegate: pagination.delegate!,
+                pageCount: pagination.totalPages.toDouble(),
+                initialPageIndex: pagination.currentPage - 1,
+                direction: Axis.horizontal,
+                pageItemBuilder: (itemName) {
+                  final label = switch (itemName) {
+                    'First' => 'الأولى',
+                    'Previous' => 'السابق',
+                    'Next' => 'التالي',
+                    'Last' => 'الأخيرة',
+                    _ => itemName,
+                  };
+                  return Center(
+                    child: Text(
+                      label,
+                      style: AppTypography.labelMedium.copyWith(
+                        color: context.colors.onSurface,
+                      ),
+                    ),
+                  );
+                },
+                onPageNavigationStart: pagination.onPageNavigationStart,
+                onPageNavigationEnd: pagination.onPageNavigationEnd,
+              ),
+            )
+          else
+            _GridPaginationBar(
+              pagination: pagination,
+              onPageChanged: features.dataMode == AppDataGridDataMode.remote
+                  ? (page) {
+                      unawaited(
+                        source
+                            .handlePageChange(
+                              pagination.currentPage - 1,
+                              page - 1,
+                            )
+                            .then<void>((changed) {
+                              if (changed) pagination.onPageChanged?.call(page);
+                            }),
+                      );
+                    }
+                  : pagination.onPageChanged,
+            ),
+        if (viewState == AppDataGridViewState.success &&
+            features.dataMode == AppDataGridDataMode.remote)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: AppSpacing.md,
+              end: AppSpacing.md,
+              bottom: AppSpacing.xs,
+            ),
+            child: Text(
+              'يتم تطبيق الفرز والتصفية على الخادم لضمان صحة نتائج الصفحات.',
+              style: AppTypography.caption.copyWith(
+                color: context.colors.onSurfaceVariant,
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
