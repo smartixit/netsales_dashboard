@@ -63,8 +63,8 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   final String? nextCursor;
   final String? previousCursor;
   final VoidCallback onRefresh;
-  final VoidCallback onNextPage;
-  final VoidCallback onPreviousPage;
+  final Future<void> Function() onNextPage;
+  final Future<void> Function() onPreviousPage;
   final ValueChanged<int> onSelectNetwork;
   final VoidCallback onApprove;
   final VoidCallback onReject;
