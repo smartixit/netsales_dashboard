@@ -15,14 +15,17 @@ void main() {
     PermissionService.instance.clear();
   });
 
-  test('resolves the directory controller with its registered management use case', () {
-    PlatformNetworkDirectoryBinding().dependencies();
+  test(
+    'resolves the directory controller with its registered management use case',
+    () {
+      PlatformNetworkDirectoryBinding().dependencies();
 
-    expect(Get.isRegistered<ManagePlatformNetworkUseCase>(), isTrue);
-    expect(Get.isRegistered<ManagePlatformNetworkUseCase?>(), isFalse);
+        expect(Get.isRegistered<ManagePlatformNetworkUseCase>(), isTrue);
+      expect(Get.isRegistered<ManagePlatformNetworkUseCase?>(), isFalse);
 
-    final controller = Get.find<PlatformNetworkDirectoryController>();
+      final controller = Get.find<PlatformNetworkDirectoryController>();
 
-    expect(controller, isA<PlatformNetworkDirectoryController>());
-  });
+      expect(controller, isA<PlatformNetworkDirectoryController>());
+    },
+  );
 }
