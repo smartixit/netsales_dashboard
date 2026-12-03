@@ -351,7 +351,7 @@ class _ReviewMetric extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 19, color: const Color(0xFFFFE7B0)),
+        Icon(icon, size: 19, color: context.colors.executiveGoldAccent),
         SizedBox(width: AppSpacing.sm),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
