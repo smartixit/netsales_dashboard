@@ -18,6 +18,7 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagina
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_dialogs.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_row_actions.dart';
 
 class PlatformNetworkDirectoryTable extends StatelessWidget {
   const PlatformNetworkDirectoryTable({
@@ -310,6 +311,12 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           _NetworkMobileTile(
                             network: network,
                             onTap: () => callbacks.onOpenNetwork(network),
+                            actions: PlatformNetworkRowActions(
+                              network: network,
+                              onStatusRequested: data.gridSource.onStatusRequested,
+                              onEditRequested: data.gridSource.onEditRequested,
+                              onDeleteRequested: data.gridSource.onDeleteRequested,
+                            ),
                           ),
                     ),
                   ),
@@ -556,18 +563,12 @@ class _NetworkStatusFilters extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onChanged;
 
-  static const filters = <(String?, String)>[
-    (null, 'كل الحالات'),
-    ('PENDING', 'قيد المراجعة'),
-    ('ACTIVE', 'نشطة'),
-    ('INACTIVE', 'غير نشطة'),
-    ('REJECTED', 'مرفوضة'),
-    ('BANNED', 'محظورة'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final statuses = NetworkStatus.values
+        .where((status) => status.isKnown)
+        .toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -579,17 +580,36 @@ class _NetworkStatusFilters extends StatelessWidget {
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
-          children: filters.map((filter) {
-            final active = selected == filter.$1;
-            return ForuiButton(
+          children: [
+            ForuiButton(
               size: .sm,
-              variant: active
+              variant: selected == null
                   ? ForuiButtonVariant.primary
                   : ForuiButtonVariant.outline,
-              onPress: () => onChanged(filter.$1),
-              child: Text(filter.$2),
-            );
-          }).toList(growable: false),
+              onPress: () => onChanged(null),
+              child: const Text('كل الحالات'),
+            ),
+            ...statuses.map((status) {
+              final presentation =
+                  EnumPresentationRegistry.resolveNetworkStatus(status);
+              final active = selected == status.wireValue;
+              return ForuiButton(
+                size: .sm,
+                variant: active
+                    ? ForuiButtonVariant.primary
+                    : ForuiButtonVariant.outline,
+                onPress: () => onChanged(status.wireValue),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(presentation.icon, size: 14),
+                    SizedBox(width: AppSpacing.xs),
+                    Text(presentation.label),
+                  ],
+                ),
+              );
+            }),
+          ],
         ),
       ],
     );
@@ -629,10 +649,12 @@ class _NetworkMobileTile extends StatelessWidget {
   const _NetworkMobileTile({
     required this.network,
     required this.onTap,
+    required this.actions,
   });
 
   final PlatformNetworkDirectoryEntity network;
   final VoidCallback onTap;
+  final Widget actions;
 
   @override
   Widget build(BuildContext context) {
@@ -704,6 +726,8 @@ class _NetworkMobileTile extends StatelessWidget {
                   ),
                   isCompact: true,
                 ),
+                SizedBox(width: AppSpacing.xs),
+                actions,
                 SizedBox(width: AppSpacing.xs),
                 Icon(
                   Icons.chevron_left_rounded,
