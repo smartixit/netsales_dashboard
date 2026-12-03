@@ -15,13 +15,15 @@ Future<Map<String, dynamic>?> showPlatformNetworkEditDialog(
   final result = await showFDialog<Map<String, dynamic>>(
     context: context,
     useSafeArea: true,
-    style: const .delta(maxWidth: 560),
+    style: const .delta(),
     builder: (context, style, animation) => FDialog(
       style: style,
       animation: animation,
-      builder: (context, style) => Form(
-        key: formKey,
-        child: Padding(
+      builder: (context, style) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Form(
+          key: formKey,
+          child: Padding(
           padding: EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
