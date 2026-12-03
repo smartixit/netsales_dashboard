@@ -332,7 +332,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                       mobileItemBuilder: (context, network) =>
                           _NetworkMobileTile(
                             network: network,
-                            onTap: () => callbacks.onOpenNetwork(network),
+                            onTap: data.isTrashView ? () {} : () => callbacks.onOpenNetwork(network),
                             actions: data.isTrashView
                                 ? PlatformNetworkRowActionsMenu(
                                     onRestore: () async =>
