@@ -184,6 +184,7 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
         pageHeaderEyebrow: pageHeaderEyebrow,
+        showPageHeader: !isNetworkDetails,
         pageHeaderMetrics: pageHeaderMetrics,
         pageHeaderActions: pageHeaderActions,
         breadcrumbs: breadcrumbs,
