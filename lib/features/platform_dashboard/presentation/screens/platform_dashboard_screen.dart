@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
+import 'package:forui_lucide/forui_lucide.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/controllers/platform_dashboard_controller.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/coordinators/platform_network_review_dialog_coordinator.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_overview_content.dart';
@@ -35,6 +36,117 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         isNetworkDetails: isNetworkDetails,
         networkName: directoryData?.selectedNetwork?.name,
       );
+      final pageHeaderMetrics = <DashboardPageHeaderMetric>[];
+      final pageHeaderActions = <Widget>[];
+      var pageHeaderEyebrow = 'PLATFORM CONSOLE';
+
+      if (isDirectoryOpen && !isNetworkDetails) {
+        pageHeaderEyebrow = directoryData!.isTrashView
+            ? 'PLATFORM NETWORK ARCHIVE'
+            : 'PLATFORM ENTITY REGISTRY';
+        pageHeaderMetrics.addAll([
+          DashboardPageHeaderMetric(
+            label: directoryData.isTrashView
+                ? 'محذوفة في الصفحة'
+                : 'المعروض في الصفحة',
+            value: directoryData.currentPageCount.toString(),
+            icon: directoryData.isTrashView
+                ? FLucideIcons.trash2
+                : FLucideIcons.network,
+          ),
+          if (!directoryData.isTrashView)
+            DashboardPageHeaderMetric(
+              label: 'نشطة في الصفحة',
+              value: directoryData.activeOnPage.toString(),
+              icon: FLucideIcons.badgeCheck,
+            ),
+          if (!directoryData.isTrashView)
+            DashboardPageHeaderMetric(
+              label: 'قيد المراجعة',
+              value: directoryData.pendingOnPage.toString(),
+              icon: FLucideIcons.clock3,
+            ),
+        ]);
+        if (directoryData.canViewTrash) {
+          final directoryCallbacks =
+              controller.networkDirectoryController.viewCallbacks;
+          pageHeaderActions.add(
+            ForuiButton(
+              size: .sm,
+              variant: ForuiButtonVariant.outline,
+              onPress: directoryData.isLoading
+                  ? null
+                  : directoryData.isTrashView
+                      ? directoryCallbacks.onExitTrash
+                      : directoryCallbacks.onOpenTrash,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    directoryData.isTrashView
+                        ? FLucideIcons.arrowLeft
+                        : FLucideIcons.trash2,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    directoryData.isTrashView
+                        ? 'العودة إلى الدليل النشط'
+                        : 'سلة المحذوفات',
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+      } else if (isReviewOpen) {
+        pageHeaderEyebrow = 'PLATFORM REVIEW WORKFLOW';
+        pageHeaderMetrics.addAll([
+          DashboardPageHeaderMetric(
+            label: 'طلبات معلقة بالمنصة',
+            value: controller.pendingNetworkCount.toString(),
+            icon: FLucideIcons.pending,
+          ),
+          DashboardPageHeaderMetric(
+            label: 'المعروض في الصفحة',
+            value: controller.networkReviewController.pendingNetworks.length
+                .toString(),
+            icon: FLucideIcons.inbox,
+          ),
+        ]);
+        pageHeaderActions.addAll([
+          ForuiButton(
+            size: .sm,
+            variant: ForuiButtonVariant.outline,
+            onPress: controller.networkReviewController.isQueueLoading.value
+                ? null
+                : controller.networkReviewController.refreshQueue,
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(FLucideIcons.refreshCw, size: 16),
+                SizedBox(width: 7),
+                Text('تحديث قائمة الانتظار'),
+              ],
+            ),
+          ),
+          ForuiButton(
+            size: .sm,
+            variant: ForuiButtonVariant.ghost,
+            onPress: controller.closeNetworkReview,
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(FLucideIcons.layoutDashboard, size: 16),
+                SizedBox(width: 7),
+                Text('العودة للوحة التحكم'),
+              ],
+            ),
+          ),
+        ]);
+      } else if (isNetworkDetails) {
+        pageHeaderEyebrow = 'PLATFORM NETWORK DOSSIER';
+      }
 
       return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
@@ -63,6 +175,9 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
         onOverviewSelected: controller.navigateToOverview,
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
+        pageHeaderEyebrow: pageHeaderEyebrow,
+        pageHeaderMetrics: pageHeaderMetrics,
+        pageHeaderActions: pageHeaderActions,
         breadcrumbs: breadcrumbs,
         onBreadcrumbTap: (id) {
           if (id == 'overview') {
@@ -72,7 +187,6 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
             controller.navigateToNetworkDirectory();
           }
         },
-        showPageHeader: !isNetworkDetails,
         isLoggingOut: controller.isLoggingOut.value,
         child: isDirectoryOpen
             ? PlatformNetworkDirectoryContent(
