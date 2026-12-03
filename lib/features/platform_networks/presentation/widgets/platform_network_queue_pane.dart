@@ -125,7 +125,9 @@ class PlatformNetworkQueuePane extends StatelessWidget {
               onClearSearch: () => onSearchChanged(''),
               headerActions: [
                 AppDataGridColumnChooser<PlatformNetworkReviewEntity>(
-                  columns: source.columns,
+                  columns: source.columns
+                      .where((column) => column.name != 'network')
+                      .toList(growable: false),
                   onVisibilityChanged: onToggleColumnVisibility,
                 ),
                 CustomButton.icon(
