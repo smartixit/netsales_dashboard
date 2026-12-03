@@ -6,6 +6,7 @@ import 'package:netsales_dashboard/features/platform_dashboard/presentation/coor
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_overview_content.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_shell.dart';
 import 'package:netsales_dashboard/features/platform_dashboard/presentation/widgets/platform_dashboard_skeleton.dart';
+import 'package:netsales_dashboard/features/platform_dashboard/presentation/models/platform_dashboard_breadcrumbs.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_review_workbench.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_directory_content.dart';
@@ -23,6 +24,17 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
       final directoryData = isDirectoryOpen
           ? controller.networkDirectoryController.viewData
           : null;
+      final isNetworkDetails = isDirectoryOpen &&
+          directoryData?.section == PlatformNetworkDirectorySection.details;
+      final breadcrumbs = buildPlatformDashboardBreadcrumbs(
+        selectedNavigationId: isDirectoryOpen
+            ? 'networks-directory'
+            : isReviewOpen
+                ? 'network-review'
+                : 'overview',
+        isNetworkDetails: isNetworkDetails,
+        networkName: directoryData?.selectedNetwork?.name,
+      );
 
       return PlatformDashboardShell(
         sidebarCollapsed: controller.sidebarCollapsed.value,
@@ -40,15 +52,27 @@ class PlatformDashboardScreen extends GetView<PlatformDashboardController> {
             : isReviewOpen
                 ? 'مراجعة الشبكات'
                 : 'لوحة تحكم المنصة',
-        pageDescription: isDirectoryOpen
-            ? 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة'
-            : isReviewOpen
-                ? 'مراجعة ملفات التسجيل واتخاذ قرارات الاعتماد أو الرفض وفق صلاحيات المنصة'
-                : 'ملخص الأداء والعمليات الفعلية في NetSales',
+        pageDescription: isNetworkDetails
+            ? 'ملف الشبكة وإدارتها وعلاقاتها التشغيلية وسجل قراراتها'
+            : isDirectoryOpen
+                ? 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة'
+                : isReviewOpen
+                    ? 'مراجعة ملفات التسجيل واتخاذ قرارات الاعتماد أو الرفض وفق صلاحيات المنصة'
+                    : 'ملخص الأداء والعمليات الفعلية في NetSales',
         showNetworkManagement: controller.canViewNetworkManagement,
         onOverviewSelected: controller.navigateToOverview,
         onNetworkDirectorySelected: controller.navigateToNetworkDirectory,
         onNetworkReviewSelected: controller.navigateToNetworkReview,
+        breadcrumbs: breadcrumbs,
+        onBreadcrumbTap: (id) {
+          if (id == 'overview') {
+            controller.navigateToOverview();
+          } else if (id == 'networks-directory') {
+            controller.networkDirectoryController.backToDirectory();
+            controller.navigateToNetworkDirectory();
+          }
+        },
+        showPageHeader: !isNetworkDetails,
         isLoggingOut: controller.isLoggingOut.value,
         child: isDirectoryOpen
             ? PlatformNetworkDirectoryContent(
