@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/widgets/data_grid/adapters/net_sales_data_grid_source.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_detail_pane.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_queue_pane.dart';
 
 class PlatformNetworkReviewWorkbench extends StatelessWidget {
   const PlatformNetworkReviewWorkbench({
+    required this.source,
     required this.networks,
     required this.selectedNetwork,
     required this.searchQuery,
@@ -36,6 +38,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
     super.key,
   });
 
+  final NetSalesDataGridSource<PlatformNetworkReviewEntity> source;
   final List<PlatformNetworkReviewEntity> networks;
   final PlatformNetworkReviewEntity? selectedNetwork;
   final String searchQuery;
@@ -65,6 +68,7 @@ class PlatformNetworkReviewWorkbench extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final queue = PlatformNetworkQueuePane(
+      source: source,
       networks: networks,
       selectedNetworkId: selectedNetwork?.id,
       searchQuery: searchQuery,
