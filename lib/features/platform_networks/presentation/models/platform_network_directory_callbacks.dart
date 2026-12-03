@@ -18,6 +18,9 @@ class PlatformNetworkDirectoryCallbacks {
     required this.onNetworkCellTap,
     required this.onOpenNetwork,
     required this.onBack,
+    required this.onOpenTrash,
+    required this.onExitTrash,
+    required this.onRestoreNetwork,
     required this.onDetailTabChanged,
     required this.onRetryRelationships,
     required this.onRetryAgreements,
@@ -52,6 +55,9 @@ class PlatformNetworkDirectoryCallbacks {
   final DataGridCellTapCallback onNetworkCellTap;
   final ValueChanged<PlatformNetworkDirectoryEntity> onOpenNetwork;
   final VoidCallback onBack;
+  final VoidCallback onOpenTrash;
+  final VoidCallback onExitTrash;
+  final ValueChanged<PlatformNetworkDirectoryEntity> onRestoreNetwork;
   final ValueChanged<PlatformNetworkDetailTab> onDetailTabChanged;
   final VoidCallback onRetryRelationships;
   final VoidCallback onRetryAgreements;
