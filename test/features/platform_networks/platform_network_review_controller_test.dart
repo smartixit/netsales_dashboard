@@ -7,6 +7,7 @@ import 'package:netsales_dashboard/core/enums/network_status.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_review_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_pending_networks_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_review_use_case.dart';

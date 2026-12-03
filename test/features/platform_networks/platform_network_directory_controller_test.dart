@@ -14,6 +14,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_relationship_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/repositories/platform_network_directory_repository.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_grid_query.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_agreements_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_directory_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_platform_network_events_use_case.dart';
