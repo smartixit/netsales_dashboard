@@ -8,6 +8,7 @@ import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/services/permission_service.dart';
 import 'package:netsales_dashboard/core/themes/app_motion.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_review_entity.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_review_grid_source.dart';
 import 'package:netsales_dashboard/features/platform_billing/presentation/controllers/platform_network_commercial_controller.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/approve_platform_network_use_case.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/usecases/get_pending_networks_use_case.dart';
@@ -48,7 +49,11 @@ class PlatformNetworkReviewController extends GetxController {
       TextEditingController();
   final RxString rejectionReason = ''.obs;
   final RxString searchQuery = ''.obs;
+  final TextEditingController searchController = TextEditingController();
   late final Worker _searchWorker;
+
+  late final PlatformNetworkReviewGridSource gridSource =
+      PlatformNetworkReviewGridSource();
 
   int _queueGeneration = 0;
   int _detailGeneration = 0;
@@ -83,7 +88,16 @@ class PlatformNetworkReviewController extends GetxController {
   }
 
   void updateSearchQuery(String value) {
+    if (searchQuery.value == value) return;
     searchQuery.value = value;
+    if (searchController.text != value) {
+      searchController.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    errorMessage.value = null;
+    isQueueLoading.value = true;
   }
 
   Future<void> loadPendingNetworks({String? cursor}) async {
@@ -104,6 +118,7 @@ class PlatformNetworkReviewController extends GetxController {
       if (isClosed || generation != _queueGeneration) return;
 
       pendingNetworks.assignAll(page.items);
+      gridSource.replaceRows(page.items);
       hasLoadedQueue.value = true;
       nextCursor.value = page.nextCursor;
       previousCursor.value = page.previousCursor;
@@ -252,6 +267,7 @@ class PlatformNetworkReviewController extends GetxController {
     _detailGeneration++;
     _searchWorker.dispose();
     rejectionReasonController.dispose();
+    searchController.dispose();
     super.onClose();
   }
 }
