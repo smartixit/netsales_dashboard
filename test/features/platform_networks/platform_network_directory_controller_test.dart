@@ -105,6 +105,29 @@ void main() {
       controller.onClose();
     });
 
+    test('clears both server filters and pagination when filters are reset', () async {
+      final controller = createController(
+        _FakePlatformNetworkDirectoryRepository(),
+      );
+      controller
+        ..search.value = 'شبكة'
+        ..searchInput.value = const TextEditingValue(text: 'شبكة')
+        ..status.value = 'PENDING'
+        ..nextCursor.value = 'next'
+        ..previousCursor.value = 'previous';
+
+      controller.clearFilters();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.search.value, isEmpty);
+      expect(controller.searchInput.value, TextEditingValue.empty);
+      expect(controller.status.value, isNull);
+      expect(controller.nextCursor.value, isNull);
+      expect(controller.previousCursor.value, isNull);
+
+      controller.onClose();
+    });
+
     test('ignores relationship results for a previously selected network', () async {
       final repository = _FakePlatformNetworkDirectoryRepository();
       final oldResponse = Completer<PlatformNetworkRelationshipsPageEntity>();
