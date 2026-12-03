@@ -13,6 +13,7 @@ enum PlatformNetworkDetailTab { overview, relationships, agreements, events, mem
 class PlatformNetworkDirectoryViewData {
   const PlatformNetworkDirectoryViewData({
     required this.section,
+    required this.selectedTab,
     required this.selectedNetwork,
     required this.networkStatusPresentation,
     required this.searchInput,
@@ -68,6 +69,7 @@ class PlatformNetworkDirectoryViewData {
   });
 
   final PlatformNetworkDirectorySection section;
+  final PlatformNetworkDetailTab selectedTab;
   final PlatformNetworkDirectoryEntity? selectedNetwork;
   final EnumPresentation networkStatusPresentation;
   final TextEditingValue searchInput;
