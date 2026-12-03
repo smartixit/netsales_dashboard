@@ -18,7 +18,7 @@ import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_pagina
 import 'package:netsales_dashboard/widgets/data_grid/models/app_data_grid_state.dart';
 import 'package:netsales_dashboard/widgets/images/custom_cached_image.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_dialogs.dart';
-import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_row_actions.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
 
 class PlatformNetworkDirectoryTable extends StatelessWidget {
   const PlatformNetworkDirectoryTable({
@@ -34,16 +34,9 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     data.gridSource.configureActions(
+      onOpen: callbacks.onOpenNetwork,
       onStatus: data.canChangeNetworkStatus
-          ? (network, target) async {
-              final reason = await showPlatformNetworkStatusReasonDialog(
-                context,
-                target,
-              );
-              if (context.mounted && reason != null) {
-                callbacks.onNetworkStatusRequested(network, target, reason);
-              }
-            }
+          ? callbacks.onNetworkStatusRequested
           : null,
       onEdit: data.canEditNetwork
           ? (network) async {
@@ -57,15 +50,7 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
             }
           : null,
       onDelete: data.canDeleteNetwork
-          ? (network) async {
-              final confirmed = await confirmPlatformNetworkDeletion(
-                context,
-                network,
-              );
-              if (context.mounted && confirmed) {
-                callbacks.onNetworkDeleteRequested(network);
-              }
-            }
+          ? callbacks.onNetworkDeleteRequested
           : null,
     );
     final hasFilters =
@@ -311,11 +296,32 @@ class PlatformNetworkDirectoryTable extends StatelessWidget {
                           _NetworkMobileTile(
                             network: network,
                             onTap: () => callbacks.onOpenNetwork(network),
-                            actions: PlatformNetworkRowActions(
-                              network: network,
-                              onStatusRequested: data.gridSource.onStatusRequested,
-                              onEditRequested: data.gridSource.onEditRequested,
-                              onDeleteRequested: data.gridSource.onDeleteRequested,
+                            actions: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PlatformNetworkStatusActionMenu(
+                                  network: network,
+                                  availableStatuses:
+                                      data.gridSource.onStatusRequested == null
+                                          ? const []
+                                          : data.gridSource.availableTransitionsFor(network),
+                                  onStatusChanged: (status, reason) =>
+                                      data.gridSource.onStatusRequested?.call(
+                                        network,
+                                        status,
+                                        reason,
+                                      ),
+                                ),
+                                PlatformNetworkRowActionsMenu(
+                                  onOpen: () => callbacks.onOpenNetwork(network),
+                                  onEdit: () async =>
+                                      data.gridSource.onEditRequested?.call(network),
+                                  onDelete: () async =>
+                                      data.gridSource.onDeleteRequested?.call(network),
+                                  canEdit: data.gridSource.onEditRequested != null,
+                                  canDelete: data.gridSource.onDeleteRequested != null,
+                                ),
+                              ],
                             ),
                           ),
                     ),
