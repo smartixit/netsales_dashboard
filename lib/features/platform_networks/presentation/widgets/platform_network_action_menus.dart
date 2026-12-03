@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:netsales_dashboard/core/constants/app_spacing.dart';
 import 'package:netsales_dashboard/core/themes/app_colors.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
-import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
+import 'package:netsales_dashboard/widgets/menus/custom_popup_menu.dart';
 
 class PlatformNetworkStatusActionMenu extends StatelessWidget {
   const PlatformNetworkStatusActionMenu({
@@ -38,39 +40,51 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
       return showStatusBadge ? badge : const SizedBox.shrink();
     }
 
-    return ForuiPopoverMenu(
-      style: const .delta(),
-      faded: null,
-      divider: .full,
-      menu: [
-        .group(
-          children: [
-            for (final status in availableStatuses)
-              .item(
-                title: Text(_actionLabel(status)),
-                onPress: () => _requestStatusChange(context, status),
-              ),
-          ],
-        ),
+    return CustomPopupMenu<NetworkStatus>(
+      tooltip: triggerLabel,
+      minWidth: 230,
+      items: [
+        for (final status in availableStatuses)
+          CustomPopupItem<NetworkStatus>(
+            value: status,
+            label: _actionLabel(status),
+            icon: _statusIcon(status),
+            isDestructive: status == NetworkStatus.banned,
+            iconColor: status == NetworkStatus.banned
+                ? context.colors.error
+                : context.colors.primary,
+          ),
       ],
-      menuBuilder: (context, controller, menu) => menu!,
-      builder: (context, controller, child) => child!,
-      child: ForuiButton(
-        size: .sm,
-        variant: ForuiButtonVariant.ghost,
-        onPress: () {},
+      onSelected: (status) =>
+          unawaited(_requestStatusChange(context, status)),
+      trigger: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (showStatusBadge)
               badge
             else ...[
-              const Icon(Icons.swap_horiz_rounded, size: 15),
+              Icon(
+                Icons.swap_horiz_rounded,
+                size: 15,
+                color: context.colors.primary,
+              ),
               const SizedBox(width: 5),
-              Text(triggerLabel),
+              Text(
+                triggerLabel,
+                style: AppTypography.labelMedium.copyWith(
+                  color: context.colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
             const SizedBox(width: 5),
-            const Icon(Icons.expand_more_rounded, size: 16),
+            Icon(
+              Icons.expand_more_rounded,
+              size: 16,
+              color: context.colors.onSurfaceVariant,
+            ),
           ],
         ),
       ),
@@ -86,21 +100,32 @@ class PlatformNetworkStatusActionMenu extends StatelessWidget {
       networkName: network.name,
       targetStatus: status,
     );
-    if (reason == null || reason.trim().length < 3) return;
+    if (!context.mounted || reason == null || reason.trim().length < 3) return;
     onStatusChanged(status, reason.trim());
   }
 
   String _actionLabel(NetworkStatus status) => switch (status) {
     NetworkStatus.active => 'إعادة تنشيط الشبكة',
     NetworkStatus.inactive => network.status == 'BANNED'
-        ? 'فك الحظر (تبقى موقوفة)'
+        ? 'رفع الحظر (تبقى موقوفة)'
         : 'إيقاف الشبكة مؤقتاً',
     NetworkStatus.banned => 'حظر الشبكة',
     NetworkStatus.pending => 'قيد المراجعة',
     NetworkStatus.rejected => 'مرفوضة',
     NetworkStatus.unknown => 'حالة غير معروفة',
   };
+
+  IconData _statusIcon(NetworkStatus status) => switch (status) {
+    NetworkStatus.active => Icons.check_circle_outline_rounded,
+    NetworkStatus.inactive => Icons.pause_circle_outline_rounded,
+    NetworkStatus.banned => Icons.block_rounded,
+    NetworkStatus.pending => Icons.hourglass_empty_rounded,
+    NetworkStatus.rejected => Icons.cancel_outlined,
+    NetworkStatus.unknown => Icons.help_outline_rounded,
+  };
 }
+
+enum _PlatformNetworkRowAction { open, edit, delete, restore }
 
 class PlatformNetworkRowActionsMenu extends StatelessWidget {
   const PlatformNetworkRowActionsMenu({
@@ -123,55 +148,87 @@ class PlatformNetworkRowActionsMenu extends StatelessWidget {
   final bool canRestore;
 
   @override
-  Widget build(BuildContext context) => ForuiPopoverMenu(
-    style: const .delta(maxWidth: 230),
-    faded: null,
-    divider: .full,
-    menu: [
-      .group(
-        children: [
-          if (onOpen != null)
-            .item(
-              title: const Text('فتح ملف الشبكة'),
-              onPress: onOpen!,
-            ),
-          if (canEdit && onEdit != null)
-            .item(
-              title: const Text('تعديل بيانات الشبكة'),
-              onPress: onEdit!,
-            ),
-          if (canDelete && onDelete != null)
-            .item(
-              title: const Text('نقل إلى سلة المحذوفات'),
-              onPress: () async {
-                final confirmed = await showPlatformNetworkDeleteConfirmation(
-                  context: context,
-                );
-                if (confirmed) await onDelete!();
-              },
-            ),
-          if (canRestore && onRestore != null)
-            .item(
-              title: const Text('استعادة الشبكة'),
-              onPress: () async {
-                final confirmed = await showPlatformNetworkRestoreConfirmation(
-                  context: context,
-                );
-                if (confirmed) await onRestore!();
-              },
-            ),
-        ],
+  Widget build(BuildContext context) {
+    final items = <CustomPopupEntry<_PlatformNetworkRowAction>>[
+      if (onOpen != null)
+        const CustomPopupItem<_PlatformNetworkRowAction>(
+          value: _PlatformNetworkRowAction.open,
+          label: 'فتح ملف الشبكة',
+          icon: Icons.open_in_new_rounded,
+        ),
+      if (canEdit && onEdit != null)
+        const CustomPopupItem<_PlatformNetworkRowAction>(
+          value: _PlatformNetworkRowAction.edit,
+          label: 'تعديل بيانات الشبكة',
+          icon: Icons.edit_outlined,
+        ),
+      if (canDelete && onDelete != null)
+        const CustomPopupItem<_PlatformNetworkRowAction>(
+          value: _PlatformNetworkRowAction.delete,
+          label: 'نقل إلى سلة المحذوفات',
+          icon: Icons.delete_outline_rounded,
+          isDestructive: true,
+        ),
+      if (canRestore && onRestore != null)
+        const CustomPopupItem<_PlatformNetworkRowAction>(
+          value: _PlatformNetworkRowAction.restore,
+          label: 'استعادة الشبكة',
+          icon: Icons.restore_rounded,
+        ),
+    ];
+
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    return CustomPopupMenu<_PlatformNetworkRowAction>(
+      tooltip: 'إدارة الشبكة',
+      minWidth: 230,
+      items: items,
+      onSelected: (action) => unawaited(_handleAction(context, action)),
+      trigger: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: context.colors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(
+            color: context.colors.outlineVariant,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.more_horiz_rounded,
+          size: 19,
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
-    ],
-    menuBuilder: (context, controller, menu) => menu!,
-    builder: (context, controller, child) => child!,
-    child: ForuiButton(
-      size: .sm,
-      variant: ForuiButtonVariant.ghost,
-      onPress: () {},
-      child: const Icon(Icons.more_horiz_rounded, size: 19),
-    ),
-  );
+    );
+  }
+
+  Future<void> _handleAction(
+    BuildContext context,
+    _PlatformNetworkRowAction action,
+  ) async {
+    switch (action) {
+      case _PlatformNetworkRowAction.open:
+        onOpen?.call();
+        return;
+      case _PlatformNetworkRowAction.edit:
+        await onEdit?.call();
+        return;
+      case _PlatformNetworkRowAction.delete:
+        final confirmed = await showPlatformNetworkDeleteConfirmation(
+          context: context,
+        );
+        if (context.mounted && confirmed) await onDelete?.call();
+        return;
+      case _PlatformNetworkRowAction.restore:
+        final confirmed = await showPlatformNetworkRestoreConfirmation(
+          context: context,
+        );
+        if (context.mounted && confirmed) await onRestore?.call();
+        return;
+    }
+  }
 }
 
 Future<String?> showPlatformNetworkStatusReasonDialog({
