@@ -147,16 +147,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
                     SizedBox(width: AppSpacing.md),
                     Expanded(flex: 6, child: statusFilters),
                     SizedBox(width: AppSpacing.sm),
-                    if (data.isLoadingMembers)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          end: AppSpacing.xs,
-                        ),
-                        child: const SizedBox.square(
-                          dimension: 18,
-                          child: ForuiCircularProgress(),
-                        ),
-                      ),
                     refreshAction,
                   ],
                 );
@@ -169,13 +159,6 @@ class PlatformNetworkMembersPanel extends StatelessWidget {
                     children: [
                       Expanded(child: searchField),
                       SizedBox(width: AppSpacing.sm),
-                      if (data.isLoadingMembers) ...[
-                        const SizedBox.square(
-                          dimension: 18,
-                          child: ForuiCircularProgress(),
-                        ),
-                        SizedBox(width: AppSpacing.xs),
-                      ],
                       refreshAction,
                     ],
                   ),
