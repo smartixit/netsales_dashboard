@@ -6,6 +6,7 @@ import 'package:netsales_dashboard/core/themes/app_elevation.dart';
 import 'package:netsales_dashboard/core/themes/app_gradients.dart';
 import 'package:netsales_dashboard/core/themes/app_typography.dart';
 import 'package:netsales_dashboard/core/enums/network_status.dart';
+import 'package:netsales_dashboard/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales_dashboard/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales_dashboard/widgets/forui/forui.dart';
 import 'package:netsales_dashboard/widgets/badges/custom_status_badge.dart';
@@ -200,7 +201,7 @@ class _ReviewNetworkIdentity extends StatelessWidget {
   });
 
   final PlatformNetworkReviewEntity network;
-  final dynamic statusPresentation;
+  final EnumPresentation statusPresentation;
 
   @override
   Widget build(BuildContext context) {
