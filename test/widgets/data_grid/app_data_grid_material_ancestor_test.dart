@@ -64,8 +64,6 @@ void main() {
           ),
         ],
       );
-      addTearDown(source.disposeColumnLayoutNotifier);
-
       await tester.pumpWidget(
         MaterialApp(
           theme: AppThemes.light,
@@ -92,6 +90,9 @@ void main() {
       );
       expect(source.columns.single.width, 260);
       expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      source.disposeColumnLayoutNotifier();
     },
   );
 }
