@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show TextEditingValue;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/constants/app_permissions.dart';
 import 'package:netsales_dashboard/core/presentation/enums/semantic_tone.dart';
