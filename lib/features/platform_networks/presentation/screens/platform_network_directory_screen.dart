@@ -33,7 +33,7 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
         onSidebarCollapsedChanged: dashboard.setSidebarCollapsed,
         selectedNavigationId: 'networks-directory',
         pageTitle: isNetworkDetails
-            ? viewData.selectedNetwork?.name ?? 'تفاصيل الشبكة'
+            ? 'ملف الشبكة'
             : viewData.isTrashView
                 ? 'سلة الشبكات المحذوفة'
                 : 'دليل الشبكات',
@@ -42,7 +42,6 @@ class PlatformNetworkDirectoryScreen extends GetView<PlatformNetworkDirectoryCon
             : viewData.isTrashView
                 ? 'إدارة الشبكات المحذوفة مؤقتاً واستعادتها دون تغيير حالتها التشغيلية'
                 : 'سجل الكيانات وروابطها التشغيلية وقراراتها المسجلة',
-        showPageHeader: !isNetworkDetails,
         pageHeaderEyebrow: isNetworkDetails
             ? 'PLATFORM NETWORK DOSSIER'
             : viewData.isTrashView
