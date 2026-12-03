@@ -30,8 +30,9 @@ class PlatformNetworkDirectoryController extends GetxController {
     this._getNetworks,
     this._getRelationships,
     this._getAgreements,
-    this._getEvents
-    [this._manageNetwork],
+    this._getEvents, [
+      this._manageNetwork,
+    ]
   );
 
   final GetPlatformNetworkDirectoryUseCase _getNetworks;
