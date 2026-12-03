@@ -333,7 +333,7 @@ class AppDataGrid<T> extends StatelessWidget {
             .map((column) => column.toGridColumn(context))
             .toList();
         return ClipRRect(
-          key: const ValueKey('data-grid-desktop'),
+          key: ValueKey('data-grid-desktop-${source.columnLayoutVersion.value}'),
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: NetSalesDataGridThemeAdapter.wrap(
             context: context,
