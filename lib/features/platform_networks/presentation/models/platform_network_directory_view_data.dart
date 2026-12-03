@@ -73,6 +73,7 @@ class PlatformNetworkDirectoryViewData {
     required this.canChangeMemberRoles,
     required this.canChangeMemberStatus,
     required this.canRemoveNetworkMembers,
+    required this.canViewMemberSecurity,
     required this.selectedHistoryTabIndex,
   });
 
@@ -140,6 +141,7 @@ class PlatformNetworkDirectoryViewData {
   final bool canChangeMemberRoles;
   final bool canChangeMemberStatus;
   final bool canRemoveNetworkMembers;
+  final bool canViewMemberSecurity;
 
   final int selectedHistoryTabIndex;
 }
