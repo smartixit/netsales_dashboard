@@ -25,6 +25,8 @@ class PlatformNetworkDirectoryGridSource
   void Function(PlatformNetworkDirectoryEntity)? onOpenRequested;
   void Function(PlatformNetworkDirectoryEntity)? onEditRequested;
   void Function(PlatformNetworkDirectoryEntity)? onDeleteRequested;
+  void Function(PlatformNetworkDirectoryEntity)? onRestoreRequested;
+  bool isTrashView = false;
 
   void configureActions({
     required void Function(PlatformNetworkDirectoryEntity)? onOpen,
@@ -32,11 +34,15 @@ class PlatformNetworkDirectoryGridSource
         onStatus,
     required void Function(PlatformNetworkDirectoryEntity)? onEdit,
     required void Function(PlatformNetworkDirectoryEntity)? onDelete,
+    required void Function(PlatformNetworkDirectoryEntity)? onRestore,
+    required bool trashView,
   }) {
     onOpenRequested = onOpen;
     onStatusRequested = onStatus;
     onEditRequested = onEdit;
     onDeleteRequested = onDelete;
+    onRestoreRequested = onRestore;
+    isTrashView = trashView;
   }
 
   List<NetworkStatus> availableTransitionsFor(
@@ -167,26 +173,34 @@ class PlatformNetworkDirectoryGridSource
       width: 205,
       allowSorting: false,
       allowFiltering: false,
-      cellBuilder: (context, item, value) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PlatformNetworkStatusActionMenu(
-            network: item,
-            availableStatuses: onStatusRequested == null
-                ? const []
-                : availableTransitionsFor(item),
-            onStatusChanged: (status, reason) =>
-                onStatusRequested?.call(item, status, reason),
-          ),
-          PlatformNetworkRowActionsMenu(
-            onOpen: () => onOpenRequested?.call(item),
-            onEdit: () async => onEditRequested?.call(item),
-            onDelete: () async => onDeleteRequested?.call(item),
-            canEdit: onEditRequested != null,
-            canDelete: onDeleteRequested != null,
-          ),
-        ],
-      ),
+      cellBuilder: (context, item, value) => isTrashView
+          ? PlatformNetworkRowActionsMenu(
+              onRestore: () async => onRestoreRequested?.call(item),
+              canEdit: false,
+              canDelete: false,
+              canRestore: onRestoreRequested != null,
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PlatformNetworkStatusActionMenu(
+                  network: item,
+                  availableStatuses: onStatusRequested == null
+                      ? const []
+                      : availableTransitionsFor(item),
+                  onStatusChanged: (status, reason) =>
+                      onStatusRequested?.call(item, status, reason),
+                ),
+                PlatformNetworkRowActionsMenu(
+                  onOpen: () => onOpenRequested?.call(item),
+                  onEdit: () async => onEditRequested?.call(item),
+                  onDelete: () async => onDeleteRequested?.call(item),
+                  canEdit: onEditRequested != null,
+                  canDelete: onDeleteRequested != null,
+                  canRestore: false,
+                ),
+              ],
+            ),
     ),
   ];
 }
