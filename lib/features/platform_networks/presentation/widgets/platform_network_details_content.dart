@@ -15,6 +15,7 @@ import 'package:netsales_dashboard/features/platform_networks/domain/entities/pl
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_callbacks.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/models/platform_network_directory_view_data.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_relationship_history.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_members_panel.dart';
 
 class PlatformNetworkDetailsContent extends StatelessWidget {
   const PlatformNetworkDetailsContent({
@@ -104,6 +105,13 @@ class PlatformNetworkDetailsContent extends StatelessWidget {
                 );
               },
             ),
+            if (data.canViewNetworkMembers) ...[
+              SizedBox(height: AppSpacing.lg),
+              PlatformNetworkMembersPanel(
+                data: data,
+                callbacks: callbacks,
+              ),
+            ],
             if (network.rejectionReason?.isNotEmpty == true) ...[
               SizedBox(height: AppSpacing.lg),
               ForuiAlert(
