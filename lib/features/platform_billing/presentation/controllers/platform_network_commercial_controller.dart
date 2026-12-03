@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/entities/platform_billing_record_entity.dart';
 import 'package:netsales_dashboard/features/platform_billing/domain/usecases/get_network_financial_records_use_case.dart';
@@ -99,7 +101,6 @@ class PlatformNetworkCommercialController extends GetxController {
   int? _networkId;
   int _loadGeneration = 0;
   int _financialRecordsGeneration = 0;
-  String? _financialRecordsCursor;
   final Set<PlatformBillingRecordType> _loadedFinancialRecordTypes = {};
 
   bool get canViewBilling => _permissions.canPlatform(AppPermissions.billingView);
@@ -350,7 +351,6 @@ class PlatformNetworkCommercialController extends GetxController {
     financialRecordsNextCursor.value = null;
     financialRecordsPreviousCursor.value = null;
     financialRecordsError.value = null;
-    _financialRecordsCursor = null;
     await loadFinancialRecords();
   }
 
@@ -394,7 +394,6 @@ class PlatformNetworkCommercialController extends GetxController {
       }
       financialRecordsNextCursor.value = page.nextCursor;
       financialRecordsPreviousCursor.value = page.previousCursor;
-      _financialRecordsCursor = cursor;
       _loadedFinancialRecordTypes.add(type);
     } catch (error) {
       if (!isClosed && generation == _financialRecordsGeneration) {
