@@ -3,6 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales_dashboard/core/themes/app_themes.dart';
 import 'package:netsales_dashboard/features/platform_networks/presentation/widgets/platform_network_action_menus.dart';
+import 'package:netsales_dashboard/features/platform_networks/presentation/adapters/platform_network_directory_grid_source.dart';
+import 'package:netsales_dashboard/features/platform_networks/domain/entities/platform_network_directory_entity.dart';
+import 'package:netsales_dashboard/widgets/data_grid/app_data_grid.dart';
 
 void main() {
   testWidgets(
@@ -40,6 +43,73 @@ void main() {
 
       expect(opened, isTrue);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'opens direct-management actions from the rendered network directory grid',
+    (tester) async {
+      var opened = false;
+      final source = PlatformNetworkDirectoryGridSource()
+        ..configureActions(
+          onOpen: (_) => opened = true,
+          onStatus: null,
+          onEdit: null,
+          onDelete: null,
+          onRestore: null,
+          trashView: false,
+        )
+        ..replaceRows([
+          const PlatformNetworkDirectoryEntity(
+            id: 901,
+            name: 'شبكة الاختبار',
+            networkUuid: 'network-901',
+            status: 'ACTIVE',
+            statusLabel: 'نشطة',
+            holderName: 'المالك',
+            phoneNumber: '777000000',
+            email: null,
+            address: null,
+            governorate: null,
+            directorate: null,
+            createdAt: '2026-12-03',
+            logoUrl: null,
+          ),
+        ]);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(1440, 900),
+          minTextAdapt: true,
+          builder: (context, child) => MaterialApp(
+            theme: AppThemes.light,
+            home: Scaffold(
+              body: SizedBox(
+                width: 1440,
+                height: 520,
+                child: AppDataGrid<PlatformNetworkDirectoryEntity>(
+                  source: source,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final trigger = find.byTooltip('إدارة الشبكة');
+      expect(trigger, findsOneWidget);
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+
+      expect(find.text('فتح ملف الشبكة'), findsOneWidget);
+      await tester.tap(find.text('فتح ملف الشبكة'));
+      await tester.pumpAndSettle();
+
+      expect(opened, isTrue);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      source.disposeColumnLayoutNotifier();
     },
   );
 
